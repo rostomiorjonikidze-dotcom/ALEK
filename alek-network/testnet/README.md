@@ -1,0 +1,30 @@
+# ALEK Network — native ALK (development only)
+Status: initial prototype, not a running testnet or mainnet. No real assets have been migrated.
+
+## Design
+- Independent EVM network using Hyperledger Besu QBFT, four initial validators.
+- Native currency ALK, 18 decimals, maximum initial issuance 1,000,000 ALK; block reward zero. This cap assumes unchanged consensus/genesis rules.
+- Provisional local chain ID 73190601; check collision and select a separate public testnet/mainnet ID before launch.
+- Two-second target blocks. Validator membership is permissioned, not decentralized proof of stake.
+- Legacy Ethereum token reference: 0x6B6Ecc1B213aF556E240290E677A09D565D085c4. Contract supply and ownership must be independently verified before migration.
+- Never commit wallet seeds, node keys, generated runtime data or real-holder allocations.
+
+## Run locally
+Install Python 3 and a supported Besu release, using a disposable test-only wallet. From this folder:
+```sh
+python3 prepare.py --self-test
+python3 prepare.py --address YOUR_TEST_PUBLIC_EVM_ADDRESS
+besu operator generate-blockchain-config --config-file=qbft-local.json --to=networkFiles --private-key-file-name=key
+```
+Replace the placeholder with your own disposable public address. Follow the official four-node QBFT tutorial to copy the generated node keys and start nodes on distinct P2P ports. Restrict HTTP RPC to localhost, enable ETH and NET only on the wallet RPC, and keep validator administration private.
+Official tutorial: https://docs.besu-eth.org/private-networks/tutorials/qbft
+Wallet settings for local testing: network name ALEK Local Devnet, chain ID 73190601, currency symbol ALK, RPC http://127.0.0.1:8545 (only after the RPC node is started). Do not use any mainnet wallet funds.
+Smoke checks: eth_chainId, eth_blockNumber (must advance), eth_getBalance for funded address, signed transfer between disposable addresses and receipt, restart recovery, one validator outage.
+The initial all-supply dev allocation is NOT the final distribution.
+
+## Migration gates
+1. Verify Ethereum contract bytecode, decimals, supply, transfer history, actual holders, liquidity/escrow and privileges at a finalized snapshot. Reconcile balances exactly.
+2. Select audited 1:1 lock-and-release or burn-and-claim design; no double counting or simultaneous spendable duplication. Preserve custody and exchange balances with explicit arrangements.
+3. Deploy a disposable testnet, test four separate validators, RPC, block explorer, wallet transfers, failure recovery and supply invariants.
+4. Obtain independent security review, legal review for public offering/listing, user approval of genesis allocations and migration process; verify chain ID and hosting budget.
+5. Launch public network only after all gates pass. No automatic transfer or burn of the old token.
