@@ -14,13 +14,17 @@ jobs:
       run:
         working-directory: alek-network/testnet
     env:
-      TEST_ADDRESS: '0xabababababababababababababababababababab'
+      TEST_ADDRESS: '0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf'
     steps:
       - uses: actions/checkout@v4
       - run: python3 prepare.py --self-test && python3 devnet.py self-test
       - run: python3 devnet.py init --address "$TEST_ADDRESS"
       - run: python3 devnet.py up
       - run: python3 smoke.py --address "$TEST_ADDRESS" --timeout 180
+      - name: Verify native ALK transfer
+        run: |
+          python3 -m pip install eth-account==0.13.7
+          python3 transfer_test.py
       - name: Test one validator outage
         run: |
           docker compose -f runtime/compose.json stop validator4
