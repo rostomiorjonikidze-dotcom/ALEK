@@ -27,17 +27,22 @@ def logs(url,lo,hi):
         if lo==hi:raise
         mid=(lo+hi)//2
         return logs(url,lo,mid)+logs(url,mid+1,hi)
-def snapshot(url,block):
+def creation_transaction():
+    url='https://eth.blockscout.com/api/v2/addresses/'+TOKEN
+    with urlopen(Request(url,headers={'User-Agent':'Mozilla/5.0'}),timeout=30) as f:d=json.load(f)
+    tx=d.get('creation_transaction_hash')
+    if not isinstance(tx,str) or not re.fullmatch(r'0x[0-9a-fA-F]{64}',tx):
+        raise ValueError('Creation transaction not verified')
+    return tx
+
+def snapshot(url,block,creation):
     assert num(rpc(url,"eth_chainId",[]))==1
     head=rpc(url,"eth_getBlockByNumber",[hex(block),False])
     assert head and code(url,block)!="0x"
-    lo,hi=0,block
-    while lo<hi:
-        mid=(lo+hi)//2
-        if code(url,mid)=="0x":lo=mid+1
-        else:hi=mid
-    first=lo
-    assert first==0 or code(url,first-1)=="0x"
+    receipt=rpc(url,"eth_getTransactionReceipt",[creation])
+    assert receipt and receipt["status"]=="0x1" and (receipt.get("contractAddress") or "").lower()==TOKEN
+    first=num(receipt["blockNumber"])
+    assert 0<first<=block
     supply=num(call(url,"18160ddd",block))
     decimals=num(call(url,"313ce567",block))
     assert supply>0 and decimals==18
@@ -68,8 +73,9 @@ def main():
     a,b=os.environ["ETH_RPC_A"],os.environ["ETH_RPC_B"]
     assert a!=b
     block=min(num(rpc(u,"eth_getBlockByNumber",["finalized",False])["number"]) for u in (a,b))
-    one=snapshot(a,block)
-    two=snapshot(b,block)
+    creation=creation_transaction()
+    one=snapshot(a,block,creation)
+    two=snapshot(b,block,creation)
     assert one==two,"Independent sources disagree"
     raw=json.dumps(one,sort_keys=True,indent=2)+"\n"
     Path(args.out).write_text(raw)
