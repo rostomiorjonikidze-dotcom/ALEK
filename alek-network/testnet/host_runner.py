@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Persistent single-host devnet runner. Private RPC; not a public testnet."""
+"""Persistent single-validator devnet runner. Private RPC; not a public testnet."""
 import json, os, re, signal, subprocess, sys, time
 from pathlib import Path
 from prepare import build
@@ -7,7 +7,7 @@ from smoke import rpc, CHAIN_ID
 
 DATA = Path(os.environ.get("ALK_DATA_DIR", "/data"))
 ROOT = DATA / "alk-devnet"
-PORTS = [30303,30304,30305,30306]
+PORTS = [30303]
 children = []
 
 def write(path, obj):
@@ -27,13 +27,13 @@ def init():
     write(ROOT/"operator.json",config)
     subprocess.run(["besu","operator","generate-blockchain-config",
         f"--config-file={ROOT/'operator.json'}",f"--to={ROOT/'generated'}",
-        "--private-key-file-name=key"],check=True)
+        "--private-key-file-name=key"],check=True,env={**os.environ,"JAVA_OPTS":"-Xms64m -Xmx192m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC"})
     g = ROOT/"generated"
     (ROOT/"genesis.json").write_bytes((g/"genesis.json").read_bytes())
     keys = sorted((g/"keys").iterdir())
-    if len(keys)!=4: raise RuntimeError("Expected 4 validators")
+    if len(keys)!=1: raise RuntimeError("Expected 1 validator")
     pubs = [(p/"key.pub").read_text().strip().removeprefix("0x") for p in keys]
-    if len(set(pubs))!=4 or any(not re.fullmatch(r"[a-fA-F0-9]{128}",p) for p in pubs):
+    if len(set(pubs))!=1 or any(not re.fullmatch(r"[a-fA-F0-9]{128}",p) for p in pubs):
         raise RuntimeError("Invalid generated validator keys")
     for i, key in enumerate(keys):
         dest=ROOT/f"validator{i+1}"
@@ -53,7 +53,7 @@ def start():
         if i==0:
             cmd+=["--rpc-http-enabled","--rpc-http-host=127.0.0.1","--rpc-http-api=ETH,NET,WEB3",
                   "--host-allowlist=localhost,127.0.0.1"]
-        children.append(subprocess.Popen(cmd,env={**os.environ,"JAVA_OPTS":"-Xmx512m"}))
+        children.append(subprocess.Popen(cmd,env={**os.environ,"JAVA_OPTS":"-Xms64m -Xmx192m -XX:MaxDirectMemorySize=64m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC"}))
     children.append(subprocess.Popen([sys.executable,str(Path(__file__).with_name("host_status.py"))]))
     while True:
         if any(c.poll() is not None for c in children):
