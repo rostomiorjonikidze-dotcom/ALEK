@@ -3,23 +3,28 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b1120;color:#e5eaf5;font:16px system-ui}main{max-width:980px;margin:auto;padding:28px 18px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:30px;margin:0}h2{font-size:19px}small,.muted{color:#9baac0}.tag{border:1px solid #ac853c;color:#f5ce7e;border-radius:20px;padding:7px 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.panel{padding:18px;border:1px solid #29384e;border-radius:14px;background:#121b2c;margin:12px 0}.metric{font-size:26px;font-weight:700;display:block;margin-top:8px}input,button{padding:12px;border-radius:8px;border:1px solid #3b4e6a;background:#19263c;color:#fff;font:inherit}button{cursor:pointer;background:#245b96}input{width:100%;margin:5px 0 10px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px 5px;border-bottom:1px solid #29384e}td:last-child{overflow-wrap:anywhere}.error{color:#ffb4a9}
 </style></head><body><main>
-<header><div><h1>ALEK <span style="color:#e6b95d">ALK</span></h1><small>Independent EVM network · QBFT</small></div><span class="tag">LOCAL DEVNET · NO REAL VALUE</span></header>
-<p id="status" role="status">Connecting to local RPC…</p>
+<header><div><h1>ALEK <span style="color:#e6b95d">ALK</span></h1><small>Independent EVM network · QBFT</small></div><span class="tag">TEST NETWORK · NO REAL VALUE</span></header>
+<p id="status" role="status">Connecting to ALEK network…</p>
 <div class="grid"><div class="panel">Block height<span class="metric" id="height">—</span></div><div class="panel">Peers<span class="metric" id="peers">—</span></div><div class="panel">Chain ID<span class="metric">73190601</span></div></div>
 <section class="panel"><h2>Recent blocks</h2><table><thead><tr><th>Height</th><th>Transactions</th><th>Hash</th></tr></thead><tbody id="blocks"></tbody></table></section>
 <section class="panel"><h2>Address lookup</h2><form id="address-form"><label for="address">Public EVM address</label><input id="address" placeholder="0x…" required><button>Check balance</button></form><pre id="address-result"></pre></section>
 <section class="panel"><h2>Transaction lookup</h2><form id="tx-form"><label for="tx">Transaction hash</label><input id="tx" placeholder="0x…" required><button>Find transaction</button></form><pre id="tx-result"></pre></section>
-<section class="panel"><h2>Wallet setup</h2><p>Use a disposable test-only wallet. Never import a real wallet seed into this project.</p><pre>Network: ALEK Local Devnet
-RPC: http://127.0.0.1:8545
-Chain ID: 73190601
-Currency symbol: ALK</pre><button id="wallet">Request network addition in wallet</button><p id="wallet-result" role="status"></p><small>Signing and transfers stay in your wallet. This explorer never collects private keys.</small></section>
+<section class="panel"><h2>Wallet setup</h2><p>Use a disposable test-only wallet. Never import a real wallet seed into this project.</p><pre id="network-config">Loading network settings…</pre><p id="relay-status" class="muted"></p><button id="wallet">Request network addition in wallet</button><p id="wallet-result" role="status"></p><small>Signing and transfers stay in your wallet. This explorer never collects private keys.</small></section>
 </main><script>
 const el=id=>document.getElementById(id);
 async function api(url){const res=await fetch(url);const data=await res.json();if(!res.ok)throw Error(data.error||'Request failed');return data}
 function alk(wei){const n=BigInt(wei),base=10n**18n;return (n/base).toString()+'.'+(n%base).toString().padStart(18,'0').replace(/0+$/,'').padEnd(1,'0')+' ALK'}
-async function refresh(){try{const d=await api('/api/status');el('status').textContent='Local RPC reachable';el('status').className='';el('height').textContent=d.height;el('peers').textContent=d.peers;el('blocks').replaceChildren();for(const b of d.blocks){if(!b)continue;const tr=document.createElement('tr');for(const v of [Number(BigInt(b.number)),b.transactions.length,b.hash]){const td=document.createElement('td');td.textContent=v;tr.append(td)}el('blocks').append(tr)}}catch(e){el('status').textContent=e.message;el('status').className='error';el('height').textContent='—';el('peers').textContent='—';el('blocks').replaceChildren()}}
+async function refresh(){try{const d=await api('/api/status');el('status').textContent='ALEK node reachable';el('status').className='';el('height').textContent=d.height;el('peers').textContent=d.peers;el('blocks').replaceChildren();for(const b of d.blocks){if(!b)continue;const tr=document.createElement('tr');for(const v of [Number(BigInt(b.number)),b.transactions.length,b.hash]){const td=document.createElement('td');td.textContent=v;tr.append(td)}el('blocks').append(tr)}}catch(e){el('status').textContent=e.message;el('status').className='error';el('height').textContent='—';el('peers').textContent='—';el('blocks').replaceChildren()}}
 el('address-form').onsubmit=async e=>{e.preventDefault();try{const d=await api('/api/address?address='+encodeURIComponent(el('address').value.trim()));el('address-result').textContent=alk(d.balanceWei)+'\nNonce: '+d.nonce}catch(e){el('address-result').textContent=e.message}};
 el('tx-form').onsubmit=async e=>{e.preventDefault();try{const d=await api('/api/transaction?hash='+encodeURIComponent(el('tx').value.trim()));el('tx-result').textContent=d.transaction?JSON.stringify(d,null,2):'Transaction not found'}catch(e){el('tx-result').textContent=e.message}};
-el('wallet').onclick=async()=>{try{if(!window.ethereum)throw Error('No compatible wallet extension detected. Use the manual network settings above.');await window.ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:'0x'+(73190601).toString(16),chainName:'ALEK Local Devnet',nativeCurrency:{name:'ALEK',symbol:'ALK',decimals:18},rpcUrls:['http://127.0.0.1:8545']}]});el('wallet-result').textContent='Wallet accepted network request.'}catch(e){el('wallet-result').textContent=e.message}};
-refresh();setInterval(refresh,5000);
+let cfg=null;
+async function loadConfig(){
+ try{cfg=await api('/api/config')}catch(e){if(location.hostname==='127.0.0.1'||location.hostname==='localhost')cfg={chainId:73190601,network:'ALEK Local Devnet',symbol:'ALK',rpcUrl:'http://127.0.0.1:8545',writes:true}}
+ if(!cfg){el('network-config').textContent='Network settings unavailable';el('wallet').disabled=true;return}
+ el('network-config').textContent='Network: '+cfg.network+'\nRPC: '+(cfg.rpcUrl||'Not enabled')+'\nChain ID: '+cfg.chainId+'\nCurrency symbol: '+cfg.symbol;
+ el('relay-status').textContent=cfg.writes?'Signed transaction relay enabled. Test funds only.':'Transaction relay disabled.';
+ el('wallet').disabled=!cfg.rpcUrl;
+}
+el('wallet').onclick=async()=>{try{if(!window.ethereum)throw Error('No compatible wallet extension detected. Use the manual network settings above.');await window.ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:'0x'+cfg.chainId.toString(16),chainName:cfg.network,nativeCurrency:{name:'ALEK',symbol:cfg.symbol,decimals:18},rpcUrls:[cfg.rpcUrl]}]});el('wallet-result').textContent='Wallet accepted network request.'}catch(e){el('wallet-result').textContent=e.message}};
+loadConfig();refresh();setInterval(refresh,5000);
 </script></body></html>
