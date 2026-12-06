@@ -1,6 +1,7 @@
 qbft-local.json
 networkFiles/
 Node-*/
+runtime/
 *.key
 *.pem
 .env
