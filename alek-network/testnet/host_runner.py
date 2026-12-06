@@ -27,7 +27,7 @@ def init():
     write(ROOT/"operator.json",config)
     subprocess.run(["besu","operator","generate-blockchain-config",
         f"--config-file={ROOT/'operator.json'}",f"--to={ROOT/'generated'}",
-        "--private-key-file-name=key"],check=True,env={**os.environ,"JAVA_OPTS":"-Xms64m -Xmx192m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC"})
+        "--private-key-file-name=key"],check=True,env={**os.environ,"JAVA_OPTS":"-Xms32m -Xmx128m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC"})
     g = ROOT/"generated"
     (ROOT/"genesis.json").write_bytes((g/"genesis.json").read_bytes())
     keys = sorted((g/"keys").iterdir())
@@ -53,7 +53,7 @@ def start():
         if i==0:
             cmd+=["--rpc-http-enabled","--rpc-http-host=127.0.0.1","--rpc-http-api=ETH,NET,WEB3",
                   "--host-allowlist=localhost,127.0.0.1"]
-        children.append(subprocess.Popen(cmd,env={**os.environ,"JAVA_OPTS":"-Xms64m -Xmx192m -XX:MaxDirectMemorySize=64m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC"}))
+        children.append(subprocess.Popen(cmd,env={**os.environ,"JAVA_OPTS":"-Xms32m -Xmx128m -XX:MaxDirectMemorySize=48m -XX:ActiveProcessorCount=1 -XX:+UseSerialGC"}))
     children.append(subprocess.Popen([sys.executable,str(Path(__file__).with_name("host_status.py"))]))
     while True:
         if any(c.poll() is not None for c in children):
