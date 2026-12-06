@@ -1,12 +1,12 @@
 {
   "genesis": {
     "config": {
-      "chainId": 73190601,
+      "chainId": 73190602,
       "berlinBlock": 0,
       "qbft": {
-        "blockperiodseconds": 2,
+        "blockperiodseconds": 15,
         "epochlength": 30000,
-        "requesttimeoutseconds": 4,
+        "requesttimeoutseconds": 30,
         "blockreward": "0"
       }
     },
@@ -21,7 +21,7 @@
   "blockchain": {
     "nodes": {
       "generate": true,
-      "count": 4
+      "count": 1
     }
   }
 }
