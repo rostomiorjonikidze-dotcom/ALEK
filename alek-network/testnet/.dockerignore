@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!prepare.py
+!qbft-template.json
+!smoke.py
+!host_runner.py
+!host_status.py
