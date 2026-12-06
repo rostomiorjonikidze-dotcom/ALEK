@@ -1,0 +1,7 @@
+# ALEK native mainnet migration — review only
+
+Ethereum legacy contract candidate: `0x6B6Ecc1B213aF556E240290E677A09D565D085c4`. Ownership and permissions must be independently verified. Do not use the testnet genesis or publicly known test key. Snapshot uses two independent finalized Ethereum RPC reads, reconstructs all Transfer logs, checks every observed account against balanceOf and reconciles totalSupply. Missing archival data, conflicting providers, nonstandard token behavior or mismatch aborts the workflow.
+
+A snapshot is not a migration. Holders retain their Ethereum tokens until they explicitly authorize a verified lock or burn. An audited escrow or migration mechanism must prove finalized unique deposits, protect against replay, bind destination addresses, and reconcile every native claim to locked/burned units. Liquidity pool and other contract addresses must be separately reviewed; copying balances to corresponding contract addresses on another chain can strand assets. No direct copy of snapshot balances into a live genesis is permitted. No private keys are required for this read-only phase.
+
+Mainnet launch gates: independently verify contract source/ownership/supply; agree migration and liquidity handling with holders; audit lock/burn and claim implementation; establish independent validators, secure custody, distinct collision-checked chain ID, backups and sustainable hosting; legal review; explicit launch approval. Current Railway Trial testnet is unchanged. No real-value assets moved, no escrow deployed, no paid resources created.
