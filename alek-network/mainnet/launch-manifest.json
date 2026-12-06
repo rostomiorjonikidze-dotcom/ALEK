@@ -1,0 +1,23 @@
+{
+  "network": "ALEK Mainnet",
+  "symbol": "ALK",
+  "decimals": 18,
+  "provisionalChainId": 73190603,
+  "launchEnabled": false,
+  "consensus": "permissioned QBFT",
+  "minimumIndependentValidators": 4,
+  "blockSeconds": 15,
+  "legacyContractCandidate": "0x6B6Ecc1B213aF556E240290E677A09D565D085c4",
+  "legacySupplyVerified": false,
+  "approvedNativeAllocationBaseUnits": "0",
+  "mainnetGenesisPublished": false,
+  "requiredBeforeLaunch": [
+    "Verify chain ID against registry",
+    "Verify source token ownership and supply",
+    "Reconcile holder balances with two independent archival sources",
+    "Audit and authorize migration mechanism and custody",
+    "Confirm four independently operated validator addresses",
+    "Confirm sustainable hosting and explicit spending limit",
+    "Approve exact genesis and publish its hash"
+  ]
+}
