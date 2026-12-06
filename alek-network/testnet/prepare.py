@@ -27,7 +27,7 @@ def self_test():
     data = build(address)
     assert int(data["genesis"]["alloc"][address[2:]]["balance"], 16) == MAX_SUPPLY
     assert data["genesis"]["config"]["qbft"]["blockreward"] == "0"
-    assert data["blockchain"]["nodes"]["count"] == 4
+    assert data["blockchain"]["nodes"]["count"] == 1
     for bad in ["0x0", "0x" + "0"*40, "not-an-address"]:
         try:
             build(bad)
