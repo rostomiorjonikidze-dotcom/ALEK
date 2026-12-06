@@ -42,3 +42,7 @@ python3 devnet.py logs
 python3 devnet.py down
 ```
 The GitHub Actions workflow attempts an isolated network launch and tests genesis allocation, chain identity, peer count, block progression and one validator outage. It does not publish an RPC or migrate any Ethereum tokens. Wallet transfer and explorer tests remain separate gates.
+
+## Local Explorer and wallet setup
+After starting the local devnet, run `python3 explorer.py` and open http://127.0.0.1:8080. The page shows actual block height, peers, recent blocks, address balances and transactions from the local node. It can request network addition in a compatible browser wallet; browser-specific localhost restrictions may require manual setup. Wallet private keys are never sent to the explorer. No public hosting is configured.
+CI uses an explicitly public disposable private key (integer 1) to sign a native 1 ALK transaction and verify the receipt, sender/receiver balances, gas fee and explorer API results. Never fund that key on a real network. No production key or token migration is involved.
