@@ -4,7 +4,7 @@ import json,sys,time
 from urllib.request import Request,urlopen
 from eth_account import Account
 BASE="http://127.0.0.1:18080"
-CHAIN=73190601
+CHAIN=73190602
 # Known disposable keys. NEVER use on mainnet.
 sender=Account.from_key(bytes.fromhex("00"*31+"01"))
 receiver=Account.from_key(bytes.fromhex("00"*31+"02"))
