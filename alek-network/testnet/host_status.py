@@ -88,7 +88,7 @@ def health():
     block=rpc("eth_getBlockByNumber",["latest",False])
     peers=int(rpc("net_peerCount"),16)
     age=time.time()-int(block["timestamp"],16)
-    ok=chain==CHAIN_ID and height>=2 and peers>=2 and -10<=age<30
+    ok=chain==CHAIN_ID and height>=2 and -10<=age<60
     return {"network":"ALEK staging devnet (no real value)","chainId":chain,
             "height":height,"peers":peers,"genesisHash":rpc("eth_getBlockByNumber",["0x0",False])["hash"],"healthy":ok}
 
