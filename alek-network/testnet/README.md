@@ -28,3 +28,17 @@ The initial all-supply dev allocation is NOT the final distribution.
 3. Deploy a disposable testnet, test four separate validators, RPC, block explorer, wallet transfers, failure recovery and supply invariants.
 4. Obtain independent security review, legal review for public offering/listing, user approval of genesis allocations and migration process; verify chain ID and hosting budget.
 5. Launch public network only after all gates pass. No automatic transfer or burn of the old token.
+
+## Automated Docker devnet
+Requires Python 3.9+, Docker and Docker Compose v2 on Linux or macOS. Uses pinned Besu 26.11.3. All keys and blockchain data remain under ignored runtime/ with restricted permissions. The RPC is available only on the local host; this is not a public testnet. Choose an unused subnet/port if the defaults conflict.
+
+```sh
+python3 prepare.py --self-test
+python3 devnet.py self-test
+python3 devnet.py init --address YOUR_TEST_PUBLIC_EVM_ADDRESS
+python3 devnet.py up
+python3 smoke.py --address YOUR_TEST_PUBLIC_EVM_ADDRESS
+python3 devnet.py logs
+python3 devnet.py down
+```
+The GitHub Actions workflow attempts an isolated network launch and tests genesis allocation, chain identity, peer count, block progression and one validator outage. It does not publish an RPC or migrate any Ethereum tokens. Wallet transfer and explorer tests remain separate gates.
