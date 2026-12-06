@@ -1,0 +1,43 @@
+name: ALEK hosted RPC verification
+on:
+  push:
+    branches: ['feature/alk-memory-tuning']
+    paths: ['.github/workflows/alk-hosted-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify live chain identity, balance and read-only security
+        run: |
+          python3 - <<'PY'
+          import json,time,urllib.request
+          base="https://alk-staging-node-testnet.up.railway.app"
+          def get(path):
+              with urllib.request.urlopen(base+path,timeout=10) as r:
+                  return json.load(r)
+          def call(method,params=[]):
+              req=urllib.request.Request(base+"/rpc",data=json.dumps({"jsonrpc":"2.0","id":1,"method":method,"params":params}).encode(),headers={"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=10) as r:
+                  return json.load(r)
+          a=get("/health")
+          assert a["healthy"] and a["chainId"]==73190602
+          assert a["genesisHash"]=="0xc8151c0e2e5037838dd8e9c1c2686bdc890f97a1d41b44c2eb8d6d52901a87cc"
+          cfg=get("/api/config")
+          assert cfg["rpcUrl"]==base+"/rpc" and cfg["writes"] is False
+          assert int(call("eth_chainId")["result"],16)==73190602
+          addr="0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf"
+          balance=int(call("eth_getBalance",[addr,"latest"])["result"],16)
+          assert balance==10**24
+          assert int(get("/api/address?address="+addr)["balanceWei"])==balance
+          assert call("admin_peers")["error"]["code"]==-32601
+          assert call("eth_sendRawTransaction",["0x00"])["error"]["code"]==-32601
+          assert call("eth_sendTransaction",[{}])["error"]["code"]==-32601
+          time.sleep(18)
+          b=get("/health")
+          assert b["healthy"] and b["height"]>a["height"]
+          print(json.dumps({"before":a,"after":b,"balanceWei":str(balance),"config":cfg}))
+          PY
