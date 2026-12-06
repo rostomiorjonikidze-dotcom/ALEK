@@ -5,3 +5,5 @@
 !smoke.py
 !host_runner.py
 !host_status.py
+!explorer.py
+!explorer.html
