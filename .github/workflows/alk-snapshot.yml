@@ -17,8 +17,12 @@ jobs:
           ETH_RPC_A: https://ethereum-rpc.publicnode.com
           ETH_RPC_B: https://eth.drpc.org
         run: python3 alek-network/migration/snapshot.py --out snapshot.json
+      - name: Produce review-only migration ledger
+        run: python3 alek-network/migration/ledger.py snapshot.json
       - uses: actions/upload-artifact@v4
         with:
           name: alk-reconciled-ethereum-snapshot
-          path: snapshot.json
+          path: |
+            snapshot.json
+            migration-review.json
           retention-days: 7
