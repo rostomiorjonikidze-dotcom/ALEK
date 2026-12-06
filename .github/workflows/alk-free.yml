@@ -1,0 +1,59 @@
+name: ALK 512MB free-tier checks
+on:
+  push:
+    branches: ['feature/alk-free-testnet']
+    paths:
+      - 'alek-network/testnet/host_*.py'
+      - 'alek-network/testnet/Dockerfile'
+      - 'alek-network/testnet/.dockerignore'
+      - 'alek-network/testnet/explorer*'
+      - '.github/workflows/alk-free.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: alk-free-test
+  cancel-in-progress: true
+jobs:
+  persistence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: alek-network/testnet
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t alk-staging-ci .
+      - name: Start persistent isolated network
+        run: |
+          docker volume create alk-ci-data
+          docker run -d --memory=512m --memory-swap=512m --cpus=1 --name alk-ci -p 127.0.0.1:18080:8080 -v alk-ci-data:/data -e ALK_TEST_TREASURY_ADDRESS=0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf -e ALK_ENABLE_RPC_GATEWAY=1 -e ALK_ENABLE_RPC_WRITES=1 -e ALK_PUBLIC_RPC_URL=http://127.0.0.1:18080/rpc alk-staging-ci
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:18080/health > /tmp/alk-before.json; then break; fi
+            sleep 3
+          done
+          python3 -c 'import json; d=json.load(open("/tmp/alk-before.json")); assert d["healthy"] and d["height"]>=2; print(d)'
+      - name: Test gateway and signed ALK payment
+        run: |
+          python3 -m pip install eth-account==0.13.7
+          python3 host_gateway_test.py
+      - name: Report resource usage
+        run: docker stats --no-stream alk-ci && docker exec alk-ci du -sh /data
+      - name: Recreate container without replacing persistent volume
+        run: |
+          docker stop alk-ci
+          docker rm alk-ci
+          docker run -d --memory=512m --memory-swap=512m --cpus=1 --name alk-ci -p 127.0.0.1:18080:8080 -v alk-ci-data:/data -e ALK_ENABLE_RPC_GATEWAY=1 -e ALK_ENABLE_RPC_WRITES=1 -e ALK_PUBLIC_RPC_URL=http://127.0.0.1:18080/rpc alk-staging-ci
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:18080/health > /tmp/alk-after.json; then break; fi
+            sleep 3
+          done
+          python3 -c 'import json; a=json.load(open("/tmp/alk-before.json")); b=json.load(open("/tmp/alk-after.json")); assert a["genesisHash"]==b["genesisHash"] and b["height"]>=a["height"] and b["healthy"]; print(b)'
+      - name: Verify transaction history after restart
+        run: python3 host_gateway_test.py after
+      - if: failure()
+        run: docker logs --tail 200 alk-ci || true
+      - if: always()
+        run: |
+          docker rm -f alk-ci || true
+          docker volume rm alk-ci-data || true
