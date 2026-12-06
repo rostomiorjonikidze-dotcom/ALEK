@@ -5,7 +5,7 @@ import json
 import time
 from urllib.request import Request, urlopen
 
-CHAIN_ID = 73190601
+CHAIN_ID = 73190602
 SUPPLY = 1_000_000 * 10**18
 URL = "http://127.0.0.1:8545"
 
