@@ -1,0 +1,24 @@
+name: ALK Ethereum snapshot
+on:
+  push:
+    branches: ['feature/alk-mainnet-migration']
+    paths: ['alek-network/migration/snapshot.py','.github/workflows/alk-snapshot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read and reconcile finalized Ethereum snapshot
+        env:
+          ETH_RPC_A: https://ethereum-rpc.publicnode.com
+          ETH_RPC_B: https://eth.drpc.org
+        run: python3 alek-network/migration/snapshot.py --out snapshot.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alk-reconciled-ethereum-snapshot
+          path: snapshot.json
+          retention-days: 7
