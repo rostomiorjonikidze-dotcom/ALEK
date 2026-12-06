@@ -34,7 +34,12 @@ def main():
     fee = int(receipt["gasUsed"],16)*int(receipt.get("effectiveGasPrice",hex(tx["gasPrice"])),16)
     assert balance(recipient)==b+VALUE
     assert balance(SENDER.address)==a-VALUE-fee
-    print("Signed native 1 ALK transfer verified:",tx_hash,"fee_wei:",fee)
+    from explorer import get_data
+    status = get_data("/api/status", {})
+    assert status["chainId"] == CHAIN_ID and status["height"] >= int(receipt["blockNumber"],16)
+    assert get_data("/api/address", {"address":[recipient]})["balanceWei"] == str(b+VALUE)
+    assert get_data("/api/transaction", {"hash":[tx_hash]})["receipt"]["status"] == "0x1"
+    print("Signed native 1 ALK transfer and explorer lookups verified:",tx_hash,"fee_wei:",fee)
 
 if __name__=="__main__":
     main()
