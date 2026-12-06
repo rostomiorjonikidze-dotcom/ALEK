@@ -1,0 +1,49 @@
+name: ALK persistent host checks
+on:
+  push:
+    branches: ['feature/aleK-native-testnet']
+    paths:
+      - 'alek-network/testnet/host_*.py'
+      - 'alek-network/testnet/Dockerfile'
+      - '.github/workflows/alk-persistent.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: alk-persistent-test
+  cancel-in-progress: true
+jobs:
+  persistence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: alek-network/testnet
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t alk-staging-ci .
+      - name: Start persistent isolated network
+        run: |
+          docker volume create alk-ci-data
+          docker run -d --name alk-ci -p 127.0.0.1:18080:8080 -v alk-ci-data:/data -e ALK_TEST_TREASURY_ADDRESS=0xabababababababababababababababababababab alk-staging-ci
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:18080/health > /tmp/alk-before.json; then break; fi
+            sleep 3
+          done
+          python3 -c 'import json; d=json.load(open("/tmp/alk-before.json")); assert d["healthy"] and d["height"]>=2; print(d)'
+      - name: Recreate container without replacing persistent volume
+        run: |
+          docker stop alk-ci
+          docker rm alk-ci
+          docker run -d --name alk-ci -p 127.0.0.1:18080:8080 -v alk-ci-data:/data alk-staging-ci
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:18080/health > /tmp/alk-after.json; then break; fi
+            sleep 3
+          done
+          python3 -c 'import json; a=json.load(open("/tmp/alk-before.json")); b=json.load(open("/tmp/alk-after.json")); assert a["genesisHash"]==b["genesisHash"] and b["height"]>=a["height"] and b["healthy"]; print(b)'
+      - if: failure()
+        run: docker logs --tail 200 alk-ci || true
+      - if: always()
+        run: |
+          docker rm -f alk-ci || true
+          docker volume rm alk-ci-data || true
