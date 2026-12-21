@@ -8,6 +8,9 @@ cd ..
 V=public/vendor; mkdir -p $V/piper $V/pdfjs $V/fonts
 N=.deps/node_modules
 cp $N/@mintplex-labs/piper-tts-web/dist/*.js $V/piper/
+# ONNX: ერთი ნაკადი (worker-ები COEP/CSP-ით იბლოკება) — სტაბილურია ყველა ბრაუზერში
+sed -i 's/ort.env.wasm.numThreads = navigator.hardwareConcurrency;/ort.env.wasm.numThreads = 1;/' $V/piper/piper-tts-web.js
+grep -q "numThreads = 1" $V/piper/piper-tts-web.js
 cp $N/@supabase/supabase-js/dist/umd/supabase.js $V/supabase.js
 cp $N/pdfjs-dist/build/pdf.min.mjs $N/pdfjs-dist/build/pdf.worker.min.mjs $V/pdfjs/
 cp $N/mammoth/mammoth.browser.min.js $N/jszip/dist/jszip.min.js $V/
