@@ -1,0 +1,1 @@
+{ "name": "mimo-ai-school", "private": true, "type": "module", "scripts": { "dev": "npx serve public" } }

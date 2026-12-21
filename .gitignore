@@ -1,0 +1,8 @@
+node_modules/
+.deps/
+.cs/
+public/vendor/
+public/assets/tutors/
+public/licenses/
+tests/shots/
+.vercel
