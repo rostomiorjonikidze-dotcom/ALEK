@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="ka"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MIMO — ხმის დიაგნოსტიკა</title>
+<script type="importmap">{ "imports": { "onnxruntime-web/wasm": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/esm/ort.wasm.min.js" } }</script>
+<style>body{font-family:system-ui;padding:20px;max-width:900px}pre{background:#f3ebdc;padding:12px;white-space:pre-wrap;font-size:13px}button{font-size:16px;padding:8px 14px}</style></head>
+<body><h1>ხმის დიაგნოსტიკა</h1><p>crossOriginIsolated: <b id="coi"></b> · hardwareConcurrency: <b id="hc"></b></p>
+<button id="go">Piper ka_GE ტესტი</button> <button id="sys">სისტემური ხმები</button><pre id="log"></pre>
+<script type="module">
+const log=(m)=>{document.getElementById('log').textContent+=`[${(performance.now()/1000).toFixed(1)}s] ${m}\n`};
+document.getElementById('coi').textContent=String(self.crossOriginIsolated);document.getElementById('hc').textContent=navigator.hardwareConcurrency;
+addEventListener('error',e=>log('ERROR '+e.message));addEventListener('unhandledrejection',e=>log('REJECT '+(e.reason?.stack||e.reason)));
+document.getElementById('sys').onclick=()=>{const v=speechSynthesis.getVoices();log('voices: '+v.length+' ka: '+v.filter(x=>x.lang.startsWith('ka')).map(x=>x.name).join(', '))};
+document.getElementById('go').onclick=async()=>{
+  try{log('import…');const m=await import('/vendor/piper/piper-tts-web.js');log('imported');
+  const s=await m.TtsSession.create({voiceId:'ka_GE-natia-medium',logger:log,progress:p=>{if(p.total&&(p.loaded===p.total||Math.random()<0.03))log(`progress ${p.url} ${p.loaded}/${p.total}`)}});
+  log('session ready');const t0=performance.now();const wav=await s.predict('გამარჯობა! მე შენი მასწავლებელი ვარ.');log(`predict ok ${wav.size} bytes in ${((performance.now()-t0)/1000).toFixed(1)}s`);
+  const a=new Audio(URL.createObjectURL(wav));a.onended=()=>log('played');await a.play().catch(e=>log('play: '+e));window.__diagDone=true;log('DONE');}catch(e){log('FAIL '+(e.stack||e))}};
+</script></body></html>
