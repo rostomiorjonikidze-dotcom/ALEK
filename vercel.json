@@ -1,4 +1,7 @@
 {
+  "buildCommand": "bash build.sh",
+  "installCommand": "echo skip",
+  "framework": null,
   "cleanUrls": false,
   "outputDirectory": "public",
   "headers": [
