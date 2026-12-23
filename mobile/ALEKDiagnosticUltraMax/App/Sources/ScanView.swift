@@ -15,7 +15,7 @@ struct ScanTab: View {
     private var start: some View {
         ScrollView {
             VStack(spacing: 20) {
-                EmptyState(icon: "waveform.path.ecg", title: "სრული დიაგნოსტიკა", text: "აპი ამოიცნობს ავტომობილს, იპოვის ბლოკებს და წაიკითხავს შეცდომებს. ამ დროს არაფერი იცვლება და არ იშლება.") {
+                EmptyState(icon: "waveform.path.ecg", title: "სრული დიაგნოსტიკა", text: "აპი ამოიცნობს ავტომობილს, იპოვის ბლოკებს და წაიკითხავს შეცდომებს. ამას რამდენიმე წუთი სჭირდება. მანქანა გაჩერებული უნდა იყოს, ანთება კი ჩართული. არაფერი იცვლება და არ იშლება.") {
                     Button("დაწყება") { app.scan() }.buttonStyle(BigButton()).disabled(app.catalog == nil).accessibilityIdentifier("startScan")
                 }
                 if let r = app.latest {
