@@ -6,7 +6,7 @@ D = sys.argv[1]; ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), 
 rd = lambda p: open(os.path.join(D, p), encoding='utf-8', errors='replace').read() if os.path.exists(os.path.join(D, p)) else ''
 NAMES = {
  'testAssets': 'ლოგო, ხატულა და სურათები აპში', 'testBundledDatabase': 'მონაცემთა ბაზა აპში', 'testContrast': 'ფერების კონტრასტი',
- 'testEverySymbolExists': 'ყველა ხატულა არსებობს', 'testFavorites': 'რჩეული სენსორები', 'testIndependentEmulatorOverTCP': 'Wi‑Fi არხი დამოუკიდებელ ემულატორთან (Ircama)',
+ 'testEverySymbolExists': 'ყველა ხატულა არსებობს', 'testFavorites': 'რჩეული სენსორები', 'testSensorWindowTakesOverReading': 'სენსორის ფანჯარა კითხვას აგრძელებს', 'testIndependentEmulatorOverTCP': 'Wi‑Fi არხი დამოუკიდებელ ემულატორთან (Ircama)',
  'testInterfaceIsGeorgian': 'ინტერფეისის ტექსტები ქართულია', 'testLiveFeedLimits': 'ცოცხალი მონაცემების ლიმიტი', 'testMemoryStaysBounded': 'მეხსიერება 7 დიაგნოსტიკის შემდეგ',
  'testScanClearHistoryAndMainThread': 'დიაგნოსტიკა, წაშლა, ისტორია და მთავარი ნაკადი', 'testUARTRanking': 'BLE ადაპტერის არხის არჩევა',
  'testHomeAndScanLight': 'მთავარი და დიაგნოსტიკა, ნათელი', 'testHomeAndScanDark': 'მთავარი და დიაგნოსტიკა, მუქი', 'testReportButtons': 'ანგარიშის ღილაკები და გაზიარება',

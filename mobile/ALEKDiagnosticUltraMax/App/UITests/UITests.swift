@@ -182,7 +182,7 @@ final class UITests: XCTestCase {
         let i = app.textFields["terminalInput"]; i.tap(); i.typeText("14FFFFFF"); app.buttons["terminalSend"].tap(); see(text("ეს ბრძანება დაბლოკილია")); see(any("simulation")); shot("light-38-ტერმინალი"); back()
         open("adapter", "ადაპტერი"); see(text("შესაძლებლობა 100-დან")); shot("light-39-ადაპტერი"); back()
         open("log", "ჟურნალი"); see(app.buttons["shareLog"], 15); shot("light-40-ჟურნალი"); back()
-        open("coverage", "მარკა: 158"); let q = app.textFields["search"]; q.tap(); q.typeText("Smart"); see(app.buttons["cover-smart"]).tap(); see(app.buttons.matching(identifier: "coverModel").firstMatch).tap(); see(text("ცნობილი ბლოკი"), 15); shot("light-41-მხარდაჭერა")
+        open("coverage", "მარკა: 161"); let q = app.textFields["search"]; q.tap(); q.typeText("Smart"); see(app.buttons["cover-smart"]).tap(); see(app.buttons.matching(identifier: "coverModel").firstMatch).tap(); see(text("ცნობილი ბლოკი"), 15); shot("light-41-მხარდაჭერა")
     }
 
     func testSettings() {

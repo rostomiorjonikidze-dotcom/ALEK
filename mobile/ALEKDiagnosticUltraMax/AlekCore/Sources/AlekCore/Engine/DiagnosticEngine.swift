@@ -618,14 +618,17 @@ public actor DiagnosticEngine {
     }
 
     /// უწყვეტი ნაკადი; თვითონ აღადგენს კავშირს
-    public nonisolated func live(_ cmds: [LiveCommand], interval: Double = 0.05) -> AsyncThrowingStream<[Reading], Error> {
+    /// `cycle`: ერთი წრის უმცირესი დრო. სწრაფ ადაპტერზე წამში 7-ზე მეტი განახლება თვალს არაფერს აძლევს, ტელეფონს კი ტვირთავს
+    public nonisolated func live(_ cmds: [LiveCommand], interval: Double = 0.05, cycle: Double = 0.15) -> AsyncThrowingStream<[Reading], Error> {
         AsyncThrowingStream(bufferingPolicy: .bufferingNewest(2)) { k in
             let t = Task {
                 do {
                     while !Task.isCancelled {
+                        let t0 = ContinuousClock.now
                         let r = try await self.poll(cmds)
                         k.yield(r)
-                        try await self.pause(r.isEmpty ? 0.5 : interval)
+                        let d = (ContinuousClock.now - t0).components
+                        try await self.pause(r.isEmpty ? 0.5 : max(interval, cycle - Double(d.seconds) - Double(d.attoseconds) / 1e18))
                     }
                     k.finish()
                 } catch is CancellationError { k.finish() } catch { k.finish(throwing: error) }

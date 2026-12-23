@@ -20,8 +20,11 @@ final class LiveFeed {
 
     func clear() { readings = []; cmds = [] }
     func resume(_ app: AppModel) async {
-        try? await Task.sleep(for: .milliseconds(600))
-        if running == 0, !Task.isCancelled { await run(app, cmds) }
+        // წინა გვერდი კითხვას მხოლოდ გადასვლის ბოლოს წყვეტს და ნელ მოწყობილობაზე ეს წამები გრძელდება: ველოდებით, სანამ მართლა გაჩერდება
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(300))
+            if running == 0, !Task.isCancelled { return await run(app, cmds) }
+        }
     }
 
     func run(_ app: AppModel, _ cmds: [LiveCommand]) async {

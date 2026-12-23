@@ -149,6 +149,20 @@ final class AppTests: XCTestCase {
         XCTAssertEqual(f.readings.first?.text, "999")
     }
 
+    /// ბლოკის გვერდი კითხვას დაგვიანებით წყვეტს (ნელი გადასვლა): სენსორის ფანჯარამ კითხვა მაინც უნდა გააგრძელოს
+    func testSensorWindowTakesOverReading() async throws {
+        let a = AppModel(); await a.start(); await a.connectDemo()
+        let std = try await a.use { try await $0.saeCommands() }, f = LiveFeed()
+        let page = Task { await f.run(a, DiagnosticEngine.key(std)) }
+        try await wait(20, "პირველი მონაცემი") { !f.readings.isEmpty }
+        let detail = Task { await f.resume(a) }
+        try await Task.sleep(for: .seconds(2)); XCTAssertEqual(f.running, 1, "ორი კითხვა ერთდროულად")
+        page.cancel(); await page.value
+        let t = Date()
+        try await wait(10, "სენსორის ფანჯარა გაჩერდა") { f.readings.contains { $0.time > t.addingTimeInterval(1) } }
+        detail.cancel(); await detail.value; XCTAssertEqual(f.running, 0)
+    }
+
     func testFavorites() {
         var s = ""; s = Favorites.toggle(s, "a.1"); s = Favorites.toggle(s, "b.2"); XCTAssertEqual(Favorites.list(s), ["a.1", "b.2"])
         s = Favorites.toggle(s, "a.1"); XCTAssertFalse(Favorites.has(s, "a.1")); XCTAssertTrue(Favorites.has(s, "b.2"))
