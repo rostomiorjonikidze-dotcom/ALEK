@@ -63,7 +63,7 @@ public final class SimELM: ByteLink, @unchecked Sendable {
     private var cra: UInt32?, cf: UInt32?, cm: UInt32?
     private var cea: UInt8?
     private var iia: UInt32 = 0x33, unit: SimECU?       // K-Line: 5-ბოდიანი მისამართი და გახსნილი ბლოკი
-    private var pb = "", raw20: SimTP?                  // პროტოკოლი B და TP 2.0-ის გახსნილი არხი
+    private var cfc = true, pb = "", raw20: SimTP?                  // პროტოკოლი B და TP 2.0-ის გახსნილი არხი
     private var fcMode = 0, fcHeader: UInt32?, fcData: [UInt8] = []
 
     public init(vehicle: SimVehicle, profile: AdapterProfile = .genuine15, plan: FaultPlan = FaultPlan(), seed: UInt64 = 1) {
@@ -72,7 +72,7 @@ public final class SimELM: ByteLink, @unchecked Sendable {
 
     private func reset() {
         echo = true; lf = profile.linefeeds; spaces = true; headers = false; caf = true
-        sp = .auto; active = .auto; header = 0x7DF; headerSet = false; priority = 0x18; cra = nil; cf = nil; cm = nil; cea = nil; fcMode = 0; fcHeader = nil; fcData = []; iia = 0x33; unit = nil; pb = ""; raw20 = nil
+        sp = .auto; active = .auto; header = 0x7DF; headerSet = false; priority = 0x18; cra = nil; cf = nil; cm = nil; cea = nil; fcMode = 0; fcHeader = nil; fcData = []; iia = 0x33; unit = nil; cfc = true; pb = ""; raw20 = nil
     }
 
     /// ATFI / ATSI: მისამართი სათაურიდან ან ATIIA-დან; 33 — საერთო OBD მისამართი
@@ -161,6 +161,7 @@ public final class SimELM: ByteLink, @unchecked Sendable {
         case a == "CEA": cea = nil; return ["OK"]
         case a.hasPrefix("CEA"): guard let h = hex(3) else { return ["?"] }; cea = UInt8(h); return ["OK"]
         case a.hasPrefix("CAF"): caf = a == "CAF1"; return ["OK"]
+        case a == "CFC0", a == "CFC1": cfc = a == "CFC1"; return ["OK"]
         case a.hasPrefix("FCSH"): fcHeader = hex(4); return ["OK"]
         case a.hasPrefix("FCSD"): fcData = ResponseParser.bytes(a.dropFirst(4)) ?? []; return fcData.isEmpty ? ["?"] : ["OK"]
         case a.hasPrefix("FCSM"): guard let m = hex(4), m <= 2 else { return ["?"] }; if m > 0 && (fcHeader == nil || fcData.isEmpty) { return ["?"] }; fcMode = Int(m); return ["OK"]
@@ -208,7 +209,9 @@ public final class SimELM: ByteLink, @unchecked Sendable {
             // C0 01: 11 ბიტი, ცვლადი სიგრძე, ფორმატირების გარეშე, 500 კბიტ/წმ
             guard vehicle.ignition, pb == "C001", vehicle.proto == .can11_500 else { return pre + ["CAN ERROR"] }
             guard payload.count <= 8 else { return ["?"] }
-            let l = tp20(payload).filter { pass($0.0, false) }.map { show($0.0, false, $0.1) }
+            let f = tp20(payload)
+            if cfc, f.contains(where: { $0.1.first.map { $0 >> 4 == 1 } ?? false }) { raw20 = nil }      // ადაპტერმა Flow Control გააგზავნა: ბლოკი არხს ხურავს
+            let l = f.filter { pass($0.0, false) }.map { show($0.0, false, $0.1) }
             return pre + (l.isEmpty ? ["NO DATA"] : damage(l))
         }
         if active == .j1850vpw, headerSet, header >> 16 == 0x6C {

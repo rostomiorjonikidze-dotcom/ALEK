@@ -259,7 +259,7 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(w.titleKA.contains("ძაბვა"), w.titleKA)       // 00532 — კვების ძაბვა
         let c = try await e.session.request([0x14, 0xFF, 0x00], to: abs, retries: 0); XCTAssertEqual(c, [0x54, 0xFF, 0x00])
         try await e.session.leaveUnits()
-        XCTAssertTrue(l.sent.contains("A8")); XCTAssertEqual(l.sent.suffix(2), ["ATCAF1", "ATSP6"])
+        XCTAssertTrue(l.sent.contains("A8")); XCTAssertEqual(l.sent.suffix(3), ["ATCAF1", "ATCFC1", "ATSP6"])
     }
     func testVAGAndClass2Codes() {
         // VCDS-ის ცნობილი წყვილები: 17704 — P1296, 16684 — P0300

@@ -1,5 +1,17 @@
 {
  "groups": {
+  "GM J1850 VPW ბლოკები": {
+   "passed": 72,
+   "total": 72
+  },
+  "VAG და Renault K-Line ბლოკები": {
+   "passed": 80,
+   "total": 80
+  },
+  "VW TP 2.0 ბლოკები": {
+   "passed": 84,
+   "total": 84
+  },
   "ადაპტერები": {
    "passed": 1134,
    "total": 1134
@@ -44,6 +56,14 @@
    "passed": 252,
    "total": 252
   },
+  "ბაზაში არარსებული ბლოკების ძებნა": {
+   "passed": 486,
+   "total": 486
+  },
+  "დადუმებული ბლოკები ნაცრისფრად": {
+   "passed": 1134,
+   "total": 1134
+  },
   "K-Line-ის ცალკეული ბლოკები": {
    "passed": 468,
    "total": 468
@@ -87,9 +107,9 @@
  },
  "makes": 162,
  "models": 1989,
- "commands": 3264751,
- "injectedFaults": 10474,
- "modules": 93188,
+ "commands": 12777854,
+ "injectedFaults": 16425,
+ "modules": 98343,
  "skipped": 543,
  "failures": []
 }

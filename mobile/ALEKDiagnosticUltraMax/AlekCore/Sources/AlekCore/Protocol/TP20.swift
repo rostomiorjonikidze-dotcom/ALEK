@@ -23,10 +23,13 @@ extension ELMSession {
         guard home == .can11_500, info.headers, info.supports("ATPB") else { throw ELMFault.unknownCommand }
         touched = true; raw20 = true
         guard try await at("ATPBC001", key: "ATPB"), try await at("ATSPB", key: "ATSPB"), try await at("ATCAF0", key: "ATCAF") else { throw ELMFault.unknownCommand }
+        // TP 2.0-ის ბოლო პაკეტი (1x) ISO-TP-ის პირველ კადრს ჰგავს და ადაპტერმა მასზე თავისით არ უნდა გასცეს პასუხი (30 00 00)
+        try await at("ATCFC0", key: "ATCFC")
         proto = .userB; resetTarget()
     }
     func leaveRaw() async throws {
         try await at("ATCAF1", key: "ATCAF")
+        try await at("ATCFC1", key: "ATCFC")
         try await at("ATSP\(String(home.rawValue, radix: 16, uppercase: true))", key: "ATSP")
         proto = home; resetTarget(); st = ""; touched = false; raw20 = false; tp = nil
     }
