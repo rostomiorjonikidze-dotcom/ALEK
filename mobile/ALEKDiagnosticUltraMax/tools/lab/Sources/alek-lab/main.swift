@@ -12,5 +12,6 @@ case "debug": try await DebugRun.run(catalog)
 case "decode": try DecodeServer.run(catalog)
 case "tcp": try await TCPRun.run(catalog)
 case "smoke": try await Smoke.run(catalog)
+case "catalog": try CatalogExport.run(catalog, args[1])
 default: print("alek-lab recordings <jsonl> [--db dir] [--report file]")
 }

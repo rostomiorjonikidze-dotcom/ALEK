@@ -124,7 +124,9 @@ public struct ScanProgress: Sendable, Equatable {
     public var detail: String
     public var found: Int
     public var dtcs: Int
-    public var reconnecting = false
+    public init(phase: Phase, fraction: Double, detail: String = "", found: Int = 0, dtcs: Int = 0) {
+        self.phase = phase; self.fraction = fraction; self.detail = detail; self.found = found; self.dtcs = dtcs
+    }
 }
 
 public struct Reading: Sendable, Identifiable, Equatable {
@@ -137,4 +139,7 @@ public struct Reading: Sendable, Identifiable, Equatable {
     public var unit: String
     public var metric: String?
     public var time: Date
+    public init(id: String, titleKA: String, titleEN: String, groupKA: String, text: String, number: Double?, unit: String, metric: String?, time: Date) {
+        self.id = id; self.titleKA = titleKA; self.titleEN = titleEN; self.groupKA = groupKA; self.text = text; self.number = number; self.unit = unit; self.metric = metric; self.time = time
+    }
 }

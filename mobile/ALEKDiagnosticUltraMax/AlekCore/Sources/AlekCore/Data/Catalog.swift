@@ -54,7 +54,9 @@ public final class Catalog: @unchecked Sendable {
         return s.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
-    public struct Model: Sendable, Equatable, Identifiable, Hashable { public var id: String { name }; public let name: String; public let y0: Int?; public let y1: Int? }
+    public struct Model: Sendable, Equatable, Identifiable, Hashable { public var id: String { name }; public let name: String; public let y0: Int?; public let y1: Int?
+        public init(name: String, y0: Int?, y1: Int?) { self.name = name; self.y0 = y0; self.y1 = y1 }
+    }
 
     public static func norm(_ s: String) -> String {
         s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX")).lowercased().filter { $0.isLetter || $0.isNumber }
