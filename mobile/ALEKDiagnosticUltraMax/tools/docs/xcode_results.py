@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""GitHub Actions-ის ნამდვილი შედეგებიდან → TestResults/xcode.json. xcode_results.py <შედეგების საქაღალდე> [<აუდიტის გაშვება> <ვერსია> <ჩანაწერი.log> …]
+"""GitHub Actions-ის ნამდვილი შედეგებიდან → TestResults/xcode.json. xcode_results.py <შედეგების საქაღალდე> [<აუდიტის გაშვება> <ვერსია> <ჩანაწერი.log> …]; გარემოს AUDIT_NOTE ემატება შენიშვნას
 ტესტი, რომელიც არ გაშვებულა ან ჩავარდა, ანგარიშში ასევე იწერება."""
 import html, json, os, re, sys
 D = sys.argv[1]; ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
@@ -30,9 +30,9 @@ if len(sys.argv) > 4:
     got = [g[-1] for g in got if g]
     first = [x for x in rows if x[1] == NAMES['testAccessibilityAudit']]
     if got:
-        ok = all(g[0] == 'passed' for g in got); rows = [x for x in rows if x not in first] + [('audit', NAMES['testAccessibilityAudit'], 'გავიდა' if ok else 'ჩავარდა', max((g[1] for g in got), key=float))]
+        ok = all(g[0] == 'passed' for g in got); rows = [x for x in rows if x not in first] + [('audit', NAMES['testAccessibilityAudit'] + (f' (ვერსია {sys.argv[3][:7]}, ცალკე გაშვება)' if sys.argv[3][:7] != run[0][:7] else ''), 'გავიდა' if ok else 'ჩავარდა', max((g[1] for g in got), key=float))]
         bad = sum(x[2] != 'გავიდა' for x in rows)
-        note = f'<p><b>ხელმისაწვდომობის შემოწმება</b> ცალკე გაეშვა {len(got)} Mac-ზე (გაშვება {sys.argv[2]}, ვერსია {sys.argv[3][:7]}).' + (' საერთო გაშვებაში Apple-ის ხელსაწყომ ნელ Intel-ის სიმულატორზე ვადაში ვერ ჩაასწრო („Audit failed to complete in time“), ამიტომ ტესტი ნაწილებად გაიყო. აპის კოდი მათ შორის არ შეცვლილა.' if first and first[0][2] != 'გავიდა' else '') + '</p>'
+        note = f'<p><b>ხელმისაწვდომობის შემოწმება</b> ცალკე გაეშვა {len(got)} Mac-ზე (გაშვება {sys.argv[2]}, ვერსია {sys.argv[3][:7]}).' + (' საერთო გაშვებაში Apple-ის ხელსაწყომ ნელ Intel-ის სიმულატორზე ვადაში ვერ ჩაასწრო („Audit failed to complete in time“), ამიტომ ტესტი ნაწილებად გაიყო. აპის კოდი მათ შორის არ შეცვლილა.' if first and first[0][2] != 'გავიდა' else '') + ' ' + html.escape(os.environ.get('AUDIT_NOTE', '')) + '</p>'
 core = re.findall(r'Executed (\d+) tests?, with (\d+) failures?', rd('build-intel/core-tests.txt'))
 dev, sim = 'BUILD SUCCEEDED' in rd('build-intel/build-device.txt'), 'TEST BUILD SUCCEEDED' in rd('build-intel/build-sim.txt')
 envi, envs = rd('build-intel/environment.txt'), rd('test-unit/environment.txt') or rd('test-ui-a/environment.txt')
