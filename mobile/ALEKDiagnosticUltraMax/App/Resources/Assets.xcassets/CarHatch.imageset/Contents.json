@@ -1,0 +1,18 @@
+{
+ "images": [
+  {
+   "filename": "CarHatch@2x.png",
+   "idiom": "universal",
+   "scale": "2x"
+  },
+  {
+   "filename": "CarHatch@3x.png",
+   "idiom": "universal",
+   "scale": "3x"
+  }
+ ],
+ "info": {
+  "author": "xcode",
+  "version": 1
+ }
+}

@@ -29,15 +29,15 @@ public enum SimBuilder {
 
     /// დემო: Peugeot 308 — ძრავა, ABS, კუზოვი და სხვა; მონაცემები დროში იცვლება
     public static func demo(catalog: Catalog) throws -> (SimVehicle, VehicleProfile) {
-        var r = SeededRNG(308)
-        let prof = VehicleProfile(make: "Peugeot", model: "308", year: 2015, engine: "1.6 e-HDi")
-        let cars = try catalog.psaCars(make: "Peugeot", model: "308", year: 2015)
+        var r = SeededRNG(3008)
+        let prof = VehicleProfile(make: "Peugeot", model: "3008", year: 2018, engine: "1.5 BlueHDi")
+        let cars = try catalog.psaCars(make: "Peugeot", model: "3008", year: 2018)
         var ecus: [SimECU] = []
         let start = Date()
         let e = SimECU(name: "ძრავა", address: ECUAddress(req: 0x7E0, resp: 0x7E8), style: .uds, obd: true)
         e.pids = enginePIDs(diesel: true, &r)
         e.pids[0x01] = [0x82, 0x0F, 0xEB, 0x00]
-        e.info = [2: infoVIN("VF3LBBHZHES123456"), 4: [1] + Array("9807843480".utf8) + [UInt8](repeating: 0, count: 6), 6: [1, 0x1A, 0x2B, 0x3C, 0x4D]]
+        e.info = [2: infoVIN("VF3MCYHZRJS123456"), 4: [1] + Array("9807843480".utf8) + [UInt8](repeating: 0, count: 6), 6: [1, 0x1A, 0x2B, 0x3C, 0x4D]]
         e.stored = [SimDTC("P0299", ftb: 0x00, status: 0x2F)]
         e.pending = [SimDTC("P2463", ftb: 0x00, status: 0x04)]
         e.freeze = (SimDTC("P0299"), [0x04: [200], 0x05: [132], 0x0B: [120], 0x0C: [0x21, 0x10], 0x0D: [87], 0x0F: [70]])
@@ -61,15 +61,20 @@ public enum SimBuilder {
         ecus.append(e)
         var used: Set<UInt32> = [0x7E0]
         var zones: [String: Int] = [:]
-        for c in try catalog.psaCandidates(cars: Array(cars.prefix(1))) where !c.address.is29 && used.insert(c.address.req).inserted {
+        let order = ["brakes", "airbag", "steering", "body", "climate", "transmission", "cluster", "lights", "battery", "tires", "media", "adas", "doors", "suspension", "engine"]
+        let all = try catalog.psaCandidates(cars: Array(cars.prefix(1))).enumerated().sorted { a, b in
+            let x = order.firstIndex(of: a.element.zone) ?? 99, y = order.firstIndex(of: b.element.zone) ?? 99
+            return x != y ? x < y : a.offset < b.offset
+        }.map(\.element)
+        for c in all where !c.address.is29 && used.insert(c.address.req).inserted {
             zones[c.zone, default: 0] += 1
-            guard zones[c.zone]! <= 2, let id = try catalog.psaIdents(c.psaIDs).first else { continue }
+            guard zones[c.zone]! <= 1, let id = try catalog.psaIdents(c.psaIDs).first else { continue }
             let s = SimECU(name: c.titleKA, address: c.address, style: id.ident.count == 3 ? .uds : .kwp)
             fill(s, ident: id, part: try part(catalog, id.id) ?? "9800000080")
             if let l = try? catalog.psaCommands(ecu: id.id, address: c.address).prefix(12) { for x in l { s.data[x.payload] = r.bytes(max(1, x.signals.map(\.needsBytes).max() ?? 1)) } }
-            if c.zone == "brakes", !ecus.contains(where: { !$0.stored.isEmpty && $0.name != "ძრავა" }) { s.stored = try codes(catalog, id.id, 1, &r) }
+            if c.zone == "brakes" || c.zone == "climate" { s.stored = try codes(catalog, id.id, 1, &r); if c.zone == "climate" { s.stored = s.stored.map { var d = $0; d.status = s.style == .uds ? 0x08 : 0x21; return d } } }
             ecus.append(s)
-            if ecus.count >= 18 { break }
+            if ecus.count >= 14 { break }
         }
         let v = SimVehicle(proto: .can11_500, ecus: ecus)
         return (v, prof)

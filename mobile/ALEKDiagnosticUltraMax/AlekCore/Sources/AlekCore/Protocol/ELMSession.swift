@@ -68,6 +68,20 @@ public actor ELMSession {
 
     public init(channel: ELMChannel) { self.channel = channel }
 
+    // MARK: ერთდროული მოთხოვნები
+
+    /// მისამართის დაყენება და მოთხოვნა ერთი განუყოფელი ნაბიჯია: ორი პარალელური ამოცანა ერთმანეთს სათაურს ვერ შეუცვლის.
+    @TaskLocal private static var holding = false
+    private var held = false
+    private var waiting: [CheckedContinuation<Void, Never>] = []
+
+    private func exclusive<T: Sendable>(_ f: () async throws -> T) async throws -> T {
+        if Self.holding { return try await f() }
+        if held { await withCheckedContinuation { waiting.append($0) } } else { held = true }
+        defer { if waiting.isEmpty { held = false } else { waiting.removeFirst().resume() } }
+        return try await Self.$holding.withValue(true) { try await f() }
+    }
+
     // MARK: ქვედა დონე
 
     private func resetState() { header = ""; filter = ""; flow = ""; priority = ""; cea = ""; st = "" }
@@ -91,12 +105,13 @@ public actor ELMSession {
         return false
     }
 
-    public func raw(_ cmd: String, timeout: Double = 5) async throws -> String { try await channel.send(cmd, timeout: timeout).text }
+    public func raw(_ cmd: String, timeout: Double = 5) async throws -> String { try await exclusive { try await self.channel.send(cmd, timeout: timeout).text } }
 
     // MARK: ადაპტერის მომზადება
 
     @discardableResult
-    public func initialize() async throws -> AdapterInfo {
+    public func initialize() async throws -> AdapterInfo { try await exclusive { try await self.initializeNow() } }
+    private func initializeNow() async throws -> AdapterInfo {
         resetState()
         info = AdapterInfo()
         var id = ""
@@ -123,7 +138,8 @@ public actor ELMSession {
         do { return try await f() } catch ELMFault.linkClosed { throw ELMFault.linkClosed } catch { return nil }
     }
 
-    public func readVoltage() async throws -> Double? {
+    public func readVoltage() async throws -> Double? { try await exclusive { try await self.voltageNow() } }
+    private func voltageNow() async throws -> Double? {
         let t = try await channel.send("ATRV", timeout: 2).text.uppercased().replacingOccurrences(of: "V", with: "").trimmingCharacters(in: .whitespaces)
         guard let v = Double(t), v > 0.5, v < 40 else { return nil }
         info.voltage = v
@@ -135,7 +151,8 @@ public actor ELMSession {
     public struct Detection: Sendable, Equatable { public let proto: OBDProtocol; public let obdResponds: Bool }
 
     /// ჯერ ბოლო ცნობილი, შემდეგ ავტომატური, ბოლოს სათითაოდ ყველა პროტოკოლი.
-    public func detectProtocol(preferred: OBDProtocol? = nil) async throws -> Detection {
+    public func detectProtocol(preferred: OBDProtocol? = nil) async throws -> Detection { try await exclusive { try await self.detectNow(preferred: preferred) } }
+    private func detectNow(preferred: OBDProtocol? = nil) async throws -> Detection {
         var alive: OBDProtocol?
         func probe(_ p: OBDProtocol, timeout: Double) async throws -> Bool {
             guard try await at("ATSP\(String(p.rawValue, radix: 16, uppercase: true))", key: "ATSP") else { return false }
@@ -190,7 +207,8 @@ public actor ELMSession {
     }
 
     /// კავშირის აღდგენა იმავე პროტოკოლით
-    public func reconnect() async throws {
+    public func reconnect() async throws { try await exclusive { try await self.reconnectNow() } }
+    private func reconnectNow() async throws {
         let p = proto, o = obdResponds
         await channel.close()
         try await channel.open()
@@ -264,7 +282,8 @@ public actor ELMSession {
     public static func hex(_ b: [UInt8]) -> String { b.map { String(format: "%02X", Int($0)) }.joined() }
 
     /// გაგზავნა მისამართზე; აბრუნებს ყველა ბლოკის შეტყობინებას.
-    public func exchange(_ payload: [UInt8], to a: ECUAddress, timeout: Double = 6, responseMs: Int = 200, retries: Int = 2, frames: Int? = nil) async throws -> ParsedReply {
+    public func exchange(_ payload: [UInt8], to a: ECUAddress, timeout: Double = 6, responseMs: Int = 200, retries: Int = 2, frames: Int? = nil) async throws -> ParsedReply { try await exclusive { try await self.exchangeNow(payload, to: a, timeout: timeout, responseMs: responseMs, retries: retries, frames: frames) } }
+    private func exchangeNow(_ payload: [UInt8], to a: ECUAddress, timeout: Double = 6, responseMs: Int = 200, retries: Int = 2, frames: Int? = nil) async throws -> ParsedReply {
         guard payload.count <= (a.ext == nil ? 7 : 6) else { throw ELMFault.malformed("მოთხოვნა ძალიან გრძელია") }
         var last: ELMFault = .timeout
         for attempt in 0...retries {
@@ -333,7 +352,8 @@ public actor ELMSession {
     public var functional: ECUAddress { home.is29bit ? .functional29 : .functional11 }
 
     /// ფუნქციური OBD მოთხოვნა: ყველა ბლოკის დადებითი პასუხი
-    public func obd(_ payload: [UInt8], timeout: Double = 8, frames: Int? = nil) async throws -> [ECUMessage] {
+    public func obd(_ payload: [UInt8], timeout: Double = 8, frames: Int? = nil) async throws -> [ECUMessage] { try await exclusive { try await self.obdNow(payload, timeout: timeout, frames: frames) } }
+    private func obdNow(_ payload: [UInt8], timeout: Double = 8, frames: Int? = nil) async throws -> [ECUMessage] {
         let r: ParsedReply
         if proto.isCAN { r = try await exchange(payload, to: functional, timeout: timeout, frames: frames) }
         else {
@@ -364,7 +384,8 @@ public actor ELMSession {
     }
 
     /// GMLAN $A9: შეცდომები მოდის ცალკეული UUDT კადრებით (0x5xx), ამიტომ ფორმატირება დროებით გამოირთვება
-    public func gmlanDTC(_ a: ECUAddress, uudt: UInt32, mask: UInt8 = 0x12) async throws -> [[UInt8]] {
+    public func gmlanDTC(_ a: ECUAddress, uudt: UInt32, mask: UInt8 = 0x12) async throws -> [[UInt8]] { try await exclusive { try await self.gmlanNow(a, uudt: uudt, mask: mask) } }
+    private func gmlanNow(_ a: ECUAddress, uudt: UInt32, mask: UInt8 = 0x12) async throws -> [[UInt8]] {
         try await select(ECUAddress(req: a.req, resp: uudt), responseMs: 400)
         guard try await at("ATCAF0", key: "ATCAF") else { throw ELMFault.unknownCommand }
         defer { filter = "?" }

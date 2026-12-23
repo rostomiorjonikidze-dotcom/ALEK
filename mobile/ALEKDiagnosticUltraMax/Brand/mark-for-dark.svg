@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><title>ALEK DIAGNOSTIC</title><defs><linearGradient id="b" gradientUnits="userSpaceOnUse" x1="150" y1="250" x2="878" y2="740"><stop stop-color="#7FD8FF"/><stop offset="1" stop-color="#2E9BFF"/></linearGradient><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="150" y1="250" x2="878" y2="740"><stop stop-color="#3DF2A0"/><stop offset="1" stop-color="#12C46F"/></linearGradient></defs><g transform="translate(-61.4 -98.4) scale(1.12)"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="38">
+<path d="M190 664 H160 Q124 664 124 628 V572 Q124 536 158 526 L262 494 L366 388 Q388 366 420 366 H574 Q606 366 632 386 L764 490 L858 512 Q900 522 900 564 V628 Q900 664 864 664 H836" stroke="url(#b)"/>
+<circle cx="296" cy="664" r="68" stroke="url(#b)"/><circle cx="730" cy="664" r="68" stroke="url(#b)"/>
+<path d="M404 664 H452 L494 548 L548 756 L586 664 H622" stroke="url(#g)"/>
+<path d="M352 500 L410 442 H578 L646 500" stroke="#6B7C8C" stroke-width="23"/>
+<g stroke="url(#g)" stroke-width="23"><circle cx="336" cy="516" r="21"/><circle cx="662" cy="516" r="21"/></g>
+</g></g></svg>
