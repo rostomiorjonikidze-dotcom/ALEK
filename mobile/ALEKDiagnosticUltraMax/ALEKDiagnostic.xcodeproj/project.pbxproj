@@ -1,0 +1,423 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		225782386DEC778F5D29ABF6 = {
+			isa = PBXBuildFile;
+			productRef = 5D70B7656A2ED5F7BD2E28F3;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		C258820544D628E9248F71F2 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D172AE34E55D0757E05D8482;
+			proxyType = 1;
+			remoteGlobalIDString = 7E17D31853F8716BB2BB9997;
+			remoteInfo = ALEKDiagnostic;
+		};
+		E566E7B2599EFBFB89932E93 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D172AE34E55D0757E05D8482;
+			proxyType = 1;
+			remoteGlobalIDString = 7E17D31853F8716BB2BB9997;
+			remoteInfo = ALEKDiagnostic;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0627697950489AA1E3AB4D19 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = ALEKDiagnostic.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		3CA644502AD62CDAAF8F1F51 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = ALEKUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		630D65844198C09B90FB8D52 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Info.plist;
+			sourceTree = "<group>";
+		};
+		AE9937AECEBE990934395596 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = ALEKUnitTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		20BACCE6F9D958948310F274 = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		23CC10F977623C826133045E = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		691299BB631A413C497DCA0F = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		DEF8CFCB86C996217100667A = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		1094ECC0858238BC2E1DF8B3 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3D6B892C3B3A2DD5A328217C = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DEF9AEB950C2AB868983FFE2 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (225782386DEC778F5D29ABF6,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		6AD45C2F1786A113CF15B408 = {
+			isa = PBXGroup;
+			children = (20BACCE6F9D958948310F274, 23CC10F977623C826133045E, 630D65844198C09B90FB8D52, 691299BB631A413C497DCA0F, DEF8CFCB86C996217100667A);
+			path = App;
+			sourceTree = "<group>";
+		};
+		6F8A0C4CAE32673B2652E821 = {
+			isa = PBXGroup;
+			children = (0627697950489AA1E3AB4D19, AE9937AECEBE990934395596, 3CA644502AD62CDAAF8F1F51);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		F2451368B1B97B6AFED8E1F0 = {
+			isa = PBXGroup;
+			children = (6AD45C2F1786A113CF15B408, 6F8A0C4CAE32673B2652E821);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7E17D31853F8716BB2BB9997 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4D857BFF300C8C78424EE1DB;
+			buildPhases = (5FE5E33FCBE077ADD36AB8C7, DEF9AEB950C2AB868983FFE2, 02EBC5CAF2038A0494270A28);
+			buildRules = ();
+			dependencies = ();
+			fileSystemSynchronizedGroups = (20BACCE6F9D958948310F274, 23CC10F977623C826133045E);
+			name = ALEKDiagnostic;
+			packageProductDependencies = (5D70B7656A2ED5F7BD2E28F3);
+			productName = ALEKDiagnostic;
+			productReference = 0627697950489AA1E3AB4D19;
+			productType = "com.apple.product-type.application";
+		};
+		9EA28F170495B1F79262507C = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B4CD051CD3F8730B3946761E;
+			buildPhases = (57A7D3C7AA01FA77FE177D61, 3D6B892C3B3A2DD5A328217C, F89BE2DF5B096058B67E4DB4);
+			buildRules = ();
+			dependencies = (785C700D9584C6A4B53DCD77);
+			fileSystemSynchronizedGroups = (691299BB631A413C497DCA0F);
+			name = ALEKUnitTests;
+			packageProductDependencies = ();
+			productName = ALEKUnitTests;
+			productReference = AE9937AECEBE990934395596;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		B87B7C2B1E85AB92000302F9 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E6D955BD9D77D6B0B719FA96;
+			buildPhases = (02BC94F761977FF680EF3C27, 1094ECC0858238BC2E1DF8B3, 1410E29323E8B882F371F55B);
+			buildRules = ();
+			dependencies = (A223184F0B2E386ADCD3C9DB);
+			fileSystemSynchronizedGroups = (DEF8CFCB86C996217100667A);
+			name = ALEKUITests;
+			packageProductDependencies = ();
+			productName = ALEKUITests;
+			productReference = 3CA644502AD62CDAAF8F1F51;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D172AE34E55D0757E05D8482 = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1640; LastUpgradeCheck = 1640; TargetAttributes = {9EA28F170495B1F79262507C = {TestTargetID = 7E17D31853F8716BB2BB9997;}; B87B7C2B1E85AB92000302F9 = {TestTargetID = 7E17D31853F8716BB2BB9997;};};};
+			buildConfigurationList = BE23C5BA353941313DCB1A23;
+			developmentRegion = ka;
+			hasScannedForEncodings = 0;
+			knownRegions = (ka, Base);
+			mainGroup = F2451368B1B97B6AFED8E1F0;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (256CB24451565B455629DC74);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6F8A0C4CAE32673B2652E821;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (7E17D31853F8716BB2BB9997, 9EA28F170495B1F79262507C, B87B7C2B1E85AB92000302F9);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		02EBC5CAF2038A0494270A28 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1410E29323E8B882F371F55B = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F89BE2DF5B096058B67E4DB4 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		02BC94F761977FF680EF3C27 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		57A7D3C7AA01FA77FE177D61 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5FE5E33FCBE077ADD36AB8C7 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		785C700D9584C6A4B53DCD77 = {
+			isa = PBXTargetDependency;
+			target = 7E17D31853F8716BB2BB9997;
+			targetProxy = E566E7B2599EFBFB89932E93;
+		};
+		A223184F0B2E386ADCD3C9DB = {
+			isa = PBXTargetDependency;
+			target = 7E17D31853F8716BB2BB9997;
+			targetProxy = C258820544D628E9248F71F2;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		56101FBB8EF46BC9DB3739B9 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 900;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 9.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		6B988FAE974DF87BE4AD77F7 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = best.alek.diagnosticmobile.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ALEKDiagnostic.app/ALEKDiagnostic";
+			};
+			name = Debug;
+		};
+		74CE6FA7F750AAF1BF566CC8 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = AppIconLight;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+				PRODUCT_BUNDLE_IDENTIFIER = best.alek.diagnosticmobile;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		7E5167E2FF858A49273DFD88 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = best.alek.diagnosticmobile.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ALEKDiagnostic.app/ALEKDiagnostic";
+			};
+			name = Release;
+		};
+		991B9724054887D705412949 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = AppIconLight;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks",);
+				PRODUCT_BUNDLE_IDENTIFIER = best.alek.diagnosticmobile;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A11493C1548ED3F29D5AFCB8 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 900;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 9.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		C2F950A0C6EF82FD86C1395B = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = best.alek.diagnosticmobile.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ALEKDiagnostic;
+			};
+			name = Release;
+		};
+		F521A84CF45080FA96E50EB9 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = best.alek.diagnosticmobile.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = ALEKDiagnostic;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4D857BFF300C8C78424EE1DB = {
+			isa = XCConfigurationList;
+			buildConfigurations = (991B9724054887D705412949, 74CE6FA7F750AAF1BF566CC8);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B4CD051CD3F8730B3946761E = {
+			isa = XCConfigurationList;
+			buildConfigurations = (6B988FAE974DF87BE4AD77F7, 7E5167E2FF858A49273DFD88);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BE23C5BA353941313DCB1A23 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (A11493C1548ED3F29D5AFCB8, 56101FBB8EF46BC9DB3739B9);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E6D955BD9D77D6B0B719FA96 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (F521A84CF45080FA96E50EB9, C2F950A0C6EF82FD86C1395B);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		256CB24451565B455629DC74 = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = AlekCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		5D70B7656A2ED5F7BD2E28F3 = {
+			isa = XCSwiftPackageProductDependency;
+			productName = AlekCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = D172AE34E55D0757E05D8482;
+}

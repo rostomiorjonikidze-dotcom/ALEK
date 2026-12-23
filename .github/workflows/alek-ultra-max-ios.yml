@@ -1,0 +1,84 @@
+name: ALEK ULTRA MAX iOS
+on:
+  push:
+    branches: [claude/alek-diagnostic-ultra-max]
+    paths: ['mobile/ALEKDiagnosticUltraMax/**', '.github/workflows/alek-ultra-max-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ultra-max-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    shell: bash
+    working-directory: mobile/ALEKDiagnosticUltraMax
+env:
+  DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+jobs:
+  build-intel:
+    name: აწყობა Intel Mac-ზე (Xcode 16.4)
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: გარემო
+        run: |
+          mkdir -p out
+          { uname -m; sw_vers; xcodebuild -version; swift --version; } 2>&1 | tee out/environment.txt
+      - name: AlekCore ტესტები (macOS)
+        run: |
+          set -o pipefail
+          cd AlekCore && swift test 2>&1 | tee ../out/core-tests.txt | grep -E "error|failed|Executed"
+      - name: iPhone (Release, ხელმოწერის გარეშე)
+        run: |
+          set -o pipefail
+          xcodebuild -project ALEKDiagnostic.xcodeproj -scheme ALEKDiagnostic -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee out/build-device.txt | grep -E "error:|warning: .*swift|BUILD" || { grep -E "error" out/build-device.txt | head -40; exit 1; }
+          A=build/Build/Products/Release-iphoneos/ALEKDiagnostic.app
+          { du -sh $A; file $A/ALEKDiagnostic; ls $A; plutil -p $A/Info.plist; } | tee out/app.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: build-intel, path: mobile/ALEKDiagnosticUltraMax/out, retention-days: 14 }
+  test:
+    name: ტესტები iPhone 15 სიმულატორზე
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: unit, only: '-only-testing:ALEKUnitTests' }
+          - { name: ui-a, only: '-only-testing:ALEKUITests/UITests/testHomeAndScanLight -only-testing:ALEKUITests/UITests/testHomeAndScanDark -only-testing:ALEKUITests/UITests/testReportButtons -only-testing:ALEKUITests/UITests/testModuleWindow -only-testing:ALEKUITests/UITests/testClearFlow' }
+          - { name: ui-b, only: '-only-testing:ALEKUITests/UITests/testSensors -only-testing:ALEKUITests/UITests/testExtendedSensors -only-testing:ALEKUITests/UITests/testVehiclePicker -only-testing:ALEKUITests/UITests/testHistory' }
+          - { name: ui-c, only: '-only-testing:ALEKUITests/UITests/testMechanicTools -only-testing:ALEKUITests/UITests/testMechanicSpecialist -only-testing:ALEKUITests/UITests/testSettings -only-testing:ALEKUITests/UITests/testAdapterSheet -only-testing:ALEKUITests/UITests/testAccessibilityAudit -only-testing:ALEKUITests/UITests/testLargestText -only-testing:ALEKUITests/UITests/testLaunchTime' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: iPhone 15
+        run: |
+          mkdir -p out
+          R=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and x["isAvailable"] and x["version"].startswith("18")]; print(sorted(r,key=lambda x:[int(n) for n in x["version"].split(".")])[-1]["identifier"])')
+          ID=$(xcrun simctl create "ALEK iPhone 15" com.apple.CoreSimulator.SimDeviceType.iPhone-15 "$R")
+          echo "SIM=$ID" >> "$GITHUB_ENV"
+          { xcodebuild -version; echo "$R"; } | tee out/environment.txt
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" >/dev/null
+      - name: დამოუკიდებელი ემულატორი
+        if: matrix.name == 'unit'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install ELM327-emulator
+          nohup "$RUNNER_TEMP/venv/bin/python" -m elm -n 35000 -s car -d >"$RUNNER_TEMP/elm.log" 2>&1 &
+          for i in $(seq 20); do nc -z 127.0.0.1 35000 && break; sleep 1; done
+          nc -z 127.0.0.1 35000 && echo "TEST_RUNNER_ELM_TCP_PORT=35000" >> "$GITHUB_ENV" || cat "$RUNNER_TEMP/elm.log"
+      - name: ტესტები
+        run: |
+          set -o pipefail
+          xcodebuild -project ALEKDiagnostic.xcodeproj -scheme ALEKDiagnostic -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath build -resultBundlePath out/${{ matrix.name }}.xcresult ${{ matrix.only }} CODE_SIGNING_ALLOWED=NO test > out/log.txt 2>&1 || F=1
+          grep -E "error:|Test Case.*(passed|failed|skipped)|MEASURE|AUDIT|measured|Executed|\*\* " out/log.txt | cut -c1-600 | tee out/summary.txt
+          xcrun xcresulttool export attachments --path out/${{ matrix.name }}.xcresult --output-path out/shots || true
+          xcrun xcresulttool get test-results summary --path out/${{ matrix.name }}.xcresult > out/summary.json || true
+          exit ${F:-0}
+      - name: შეფუთვა
+        if: always()
+        run: rm -rf out/*.xcresult; tail -c 3000000 out/log.txt > out/log-tail.txt; rm -f out/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'test-${{ matrix.name }}', path: mobile/ALEKDiagnosticUltraMax/out, retention-days: 14 }
