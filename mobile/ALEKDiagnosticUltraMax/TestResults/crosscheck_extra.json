@@ -1,0 +1,32 @@
+{
+ "Esco: რეალური პასუხები": {
+  "checks": 133,
+  "failed": 0,
+  "examples": [],
+  "note": "სულ ჩანაწერი 136"
+ },
+ "CanZE: საწყისი CSV": {
+  "checks": 18464,
+  "failed": 0,
+  "examples": [],
+  "note": "წყაროში ორნაირად აღწერილი ველი 51"
+ },
+ "WiCAN: გამოსახულებები ნამდვილ კადრებზე": {
+  "checks": 984,
+  "failed": 0,
+  "examples": [],
+  "note": "შემოწმდა 214 ბრძანება 214-დან; ვერ დაითვალა {}"
+ },
+ "ED_BMSdiag: ადგილები C++ კოდიდან": {
+  "checks": 6000,
+  "failed": 0,
+  "examples": [],
+  "note": ""
+ },
+ "evDash: BMW i3": {
+  "checks": 900,
+  "failed": 0,
+  "examples": [],
+  "note": ""
+ }
+}

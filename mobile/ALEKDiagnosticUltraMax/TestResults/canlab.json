@@ -1,8 +1,8 @@
 {
  "tool": "python-can + can-isotp + udsoncan",
- "vehicles": 42,
- "passed": 42,
- "checks": 726,
+ "vehicles": 48,
+ "passed": 48,
+ "checks": 834,
  "runs": [
   {
    "seed": 0,
@@ -18,7 +18,7 @@
    "car": "smart ForTwo",
    "ext29": false,
    "ecus": 3,
-   "commands": 177,
+   "commands": 699,
    "checks": 20,
    "problems": []
   },
@@ -54,7 +54,7 @@
    "car": "Opel Corsa",
    "ext29": true,
    "ecus": 1,
-   "commands": 396,
+   "commands": 420,
    "checks": 14,
    "problems": []
   },
@@ -63,7 +63,7 @@
    "car": "Volkswagen Golf",
    "ext29": false,
    "ecus": 3,
-   "commands": 326,
+   "commands": 328,
    "checks": 20,
    "problems": []
   },
@@ -72,7 +72,7 @@
    "car": "Ford Focus",
    "ext29": false,
    "ecus": 1,
-   "commands": 163,
+   "commands": 166,
    "checks": 14,
    "problems": []
   },
@@ -81,7 +81,7 @@
    "car": "Renault Clio",
    "ext29": true,
    "ecus": 2,
-   "commands": 243,
+   "commands": 1292,
    "checks": 17,
    "problems": []
   },
@@ -90,7 +90,7 @@
    "car": "Hyundai Tucson",
    "ext29": false,
    "ecus": 3,
-   "commands": 224,
+   "commands": 232,
    "checks": 20,
    "problems": []
   },
@@ -99,7 +99,7 @@
    "car": "Alfa Romeo Giulia",
    "ext29": false,
    "ecus": 3,
-   "commands": 236,
+   "commands": 238,
    "checks": 20,
    "problems": []
   },
@@ -108,7 +108,7 @@
    "car": "smart ForTwo",
    "ext29": true,
    "ecus": 3,
-   "commands": 251,
+   "commands": 782,
    "checks": 20,
    "problems": []
   },
@@ -144,7 +144,7 @@
    "car": "Opel Corsa",
    "ext29": false,
    "ecus": 2,
-   "commands": 363,
+   "commands": 390,
    "checks": 17,
    "problems": []
   },
@@ -153,7 +153,7 @@
    "car": "Volkswagen Golf",
    "ext29": false,
    "ecus": 2,
-   "commands": 318,
+   "commands": 321,
    "checks": 17,
    "problems": []
   },
@@ -171,7 +171,7 @@
    "car": "Renault Clio",
    "ext29": false,
    "ecus": 2,
-   "commands": 186,
+   "commands": 1244,
    "checks": 17,
    "problems": []
   },
@@ -180,7 +180,7 @@
    "car": "Hyundai Tucson",
    "ext29": false,
    "ecus": 1,
-   "commands": 198,
+   "commands": 201,
    "checks": 14,
    "problems": []
   },
@@ -189,7 +189,7 @@
    "car": "Alfa Romeo Giulia",
    "ext29": true,
    "ecus": 2,
-   "commands": 231,
+   "commands": 237,
    "checks": 17,
    "problems": []
   },
@@ -198,7 +198,7 @@
    "car": "smart ForTwo",
    "ext29": false,
    "ecus": 3,
-   "commands": 172,
+   "commands": 698,
    "checks": 20,
    "problems": []
   },
@@ -234,7 +234,7 @@
    "car": "Opel Corsa",
    "ext29": false,
    "ecus": 3,
-   "commands": 371,
+   "commands": 397,
    "checks": 20,
    "problems": []
   },
@@ -252,7 +252,7 @@
    "car": "Ford Focus",
    "ext29": false,
    "ecus": 2,
-   "commands": 176,
+   "commands": 181,
    "checks": 17,
    "problems": []
   },
@@ -261,7 +261,7 @@
    "car": "Renault Clio",
    "ext29": false,
    "ecus": 1,
-   "commands": 178,
+   "commands": 1228,
    "checks": 14,
    "problems": []
   },
@@ -288,7 +288,7 @@
    "car": "smart ForTwo",
    "ext29": false,
    "ecus": 1,
-   "commands": 156,
+   "commands": 677,
    "checks": 14,
    "problems": []
   },
@@ -324,7 +324,7 @@
    "car": "Opel Corsa",
    "ext29": true,
    "ecus": 1,
-   "commands": 401,
+   "commands": 424,
    "checks": 14,
    "problems": []
   },
@@ -333,7 +333,7 @@
    "car": "Volkswagen Golf",
    "ext29": false,
    "ecus": 3,
-   "commands": 331,
+   "commands": 334,
    "checks": 20,
    "problems": []
   },
@@ -342,7 +342,7 @@
    "car": "Ford Focus",
    "ext29": false,
    "ecus": 2,
-   "commands": 181,
+   "commands": 186,
    "checks": 17,
    "problems": []
   },
@@ -351,7 +351,7 @@
    "car": "Renault Clio",
    "ext29": true,
    "ecus": 2,
-   "commands": 243,
+   "commands": 1292,
    "checks": 17,
    "problems": []
   },
@@ -360,7 +360,7 @@
    "car": "Hyundai Tucson",
    "ext29": false,
    "ecus": 2,
-   "commands": 211,
+   "commands": 214,
    "checks": 17,
    "problems": []
   },
@@ -378,8 +378,62 @@
    "car": "smart ForTwo",
    "ext29": true,
    "ecus": 3,
-   "commands": 256,
+   "commands": 790,
    "checks": 20,
+   "problems": []
+  },
+  {
+   "seed": 42,
+   "car": "Peugeot 308",
+   "ext29": false,
+   "ecus": 3,
+   "commands": 271,
+   "checks": 20,
+   "problems": []
+  },
+  {
+   "seed": 43,
+   "car": "Citroën C4",
+   "ext29": false,
+   "ecus": 1,
+   "commands": 392,
+   "checks": 14,
+   "problems": []
+  },
+  {
+   "seed": 44,
+   "car": "DS DS3",
+   "ext29": true,
+   "ecus": 3,
+   "commands": 304,
+   "checks": 20,
+   "problems": []
+  },
+  {
+   "seed": 45,
+   "car": "Opel Corsa",
+   "ext29": false,
+   "ecus": 2,
+   "commands": 387,
+   "checks": 17,
+   "problems": []
+  },
+  {
+   "seed": 46,
+   "car": "Volkswagen Golf",
+   "ext29": false,
+   "ecus": 3,
+   "commands": 333,
+   "checks": 20,
+   "problems": []
+  },
+  {
+   "seed": 47,
+   "car": "Ford Focus",
+   "ext29": true,
+   "ecus": 2,
+   "commands": 231,
+   "checks": 17,
    "problems": []
   }
  ]
