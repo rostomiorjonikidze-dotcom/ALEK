@@ -34,7 +34,7 @@ public enum ReportBuilder {
             if !m.dtcs.isEmpty {
                 b += "<table>"
                 for d in m.dtcs {
-                    b += "<tr><td class='c' width='16%'>\(esc(d.raw.full))</td><td>\(esc(d.info.titleKA))"
+                    b += "<tr><td class='c' width='16%'>\(esc(d.raw.full))</td><td>\(esc(d.info.mainKA))" + (d.info.factoryKA.map { "<br><span class='m'>ქარხნული: \(esc($0))</span>" } ?? "")
                     if let t = d.info.typeKA { b += "<br><span class='m'>\(esc(t))</span>" }
                     b += "<br><span class='m'>\(d.raw.states.map(\.titleKA).sorted().joined(separator: ", "))</span>"
                     if let c = d.info.causes.first { b += "<br>სავარაუდო მიზეზი: \(esc(c.ka))" }
@@ -65,7 +65,7 @@ public enum ReportBuilder {
         for m in r.modules {
             let head = [m.titleKA, m.isMissing ? "" : m.address.label, m.health.titleKA]
             if m.dtcs.isEmpty { o += (head + ["", "", "", "", r.simulation ? "კი" : "არა"]).map(csvField).joined(separator: ",") + "\r\n" }
-            for d in m.dtcs { o += (head + [d.raw.full, d.info.titleKA, d.info.typeKA ?? "", d.raw.states.map(\.titleKA).sorted().joined(separator: "; "), r.simulation ? "კი" : "არა"]).map(csvField).joined(separator: ",") + "\r\n" }
+            for d in m.dtcs { o += (head + [d.raw.full, d.info.mainKA, d.info.typeKA ?? "", d.raw.states.map(\.titleKA).sorted().joined(separator: "; "), r.simulation ? "კი" : "არა"]).map(csvField).joined(separator: ",") + "\r\n" }
         }
         return o
     }
@@ -80,7 +80,7 @@ public enum ReportBuilder {
         l.append("ბლოკი: \(r.reachable.count), შეცდომა: \(r.dtcCount)")
         if let u = r.uncheckedKA { l.append(u) }
         for c in Diagnosis(r).conclusions.prefix(6) { l.append(""); l.append("დასკვნა: \(c.title) (\(c.level.titleKA))"); for e in c.evidence { l.append("  – " + e.text) } }
-        for m in r.modules where !m.dtcs.isEmpty { l.append(""); l.append(m.titleKA); for d in m.dtcs { l.append("• \(d.raw.full) — \(d.info.titleKA)") } }
+        for m in r.modules where !m.dtcs.isEmpty { l.append(""); l.append(m.titleKA); for d in m.dtcs { l.append("• \(d.raw.full) — \(d.info.mainKA)") } }
         return l.joined(separator: "\n")
     }
 }

@@ -45,7 +45,7 @@ struct ModuleView: View {
                         Image(systemName: d.health.icon).font(.title2).foregroundStyle(d.health.color).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(d.raw.full).font(.title3.weight(.bold).monospaced())
-                            Text(d.info.titleKA).font(.body)
+                            Text(d.info.mainKA).font(.body)
                             Text(d.raw.states.map(\.titleKA).sorted().joined(separator: ", ")).font(.subheadline).foregroundStyle(.secondary)
                         }.foregroundStyle(.primary).multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
@@ -78,7 +78,8 @@ struct DTCView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack { Text(code).font(.largeTitle.weight(.bold).monospaced()).textSelection(.enabled); Spacer(); Image(systemName: health.icon).font(.title).foregroundStyle(health.color).accessibilityHidden(true) }
-                    Text(info.titleKA).font(.title3.weight(.semibold))
+                    Text(info.mainKA).font(.title3.weight(.semibold))
+                    if let t = info.factoryKA { Text("ქარხნული: \(t)").font(.body) }
                     if let t = info.typeKA { Text(t).font(.body) }
                     if !states.isEmpty { Text(states.joined(separator: ", ")).font(.body).foregroundStyle(.secondary) }
                 }.card()

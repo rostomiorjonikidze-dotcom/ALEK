@@ -13,7 +13,10 @@ public struct DTCInfo: Sendable, Equatable, Codable {
     public var typeKA: String?          // ხარვეზის ტიპი (FTB ან მწარმოებლის)
     public var source: String
     /// სტანდარტული (SAE) აღწერა, თუ სათაური მწარმოებლისაა
-    public var standardEN: String?
+    public var standardEN: String?, standardKA: String?
+    /// მთავარი ტექსტი: P0, P2, U0… კოდის მნიშვნელობას სტანდარტი განსაზღვრავს; ქარხნული სათაური („ნარევის მართვა“) დამატებითია
+    public var mainKA: String { standardKA ?? titleKA }
+    public var factoryKA: String? { standardKA == nil || standardKA == titleKA ? nil : titleKA }
     public struct Cause: Sendable, Equatable, Codable { public let ka: String; public let action: String; public let likelihood: Int }
 }
 
@@ -641,7 +644,7 @@ public final class Catalog: @unchecked Sendable {
         if let o = own, info == nil || o.2 == "PSA-RE" || o.2 == "arduino-psa-diag" || specific {
             var i = info ?? DTCInfo(titleKA: "", titleEN: "", severity: Self.severity(o.1), source: o.2)
             if info != nil && specific && info!.titleEN != o.1 { i.causes = []; i.components = []; i.symptoms = []; i.related = []; i.severity = Self.severity(o.1) }
-            if !specific, !i.titleEN.isEmpty { i.standardEN = i.titleEN }
+            if !specific, !i.titleEN.isEmpty { i.standardEN = i.titleEN; i.standardKA = i.titleKA.isEmpty ? nil : i.titleKA }
             // „CAN“ ან „ECU“ მარტო არაფერს ამბობს: ვუმატებთ ქართულ განმარტებას
             let words = o.0.unicodeScalars.contains { (0x10D0...0x10FF).contains($0.value) }
             if !o.0.isEmpty { i.titleKA = words ? o.0 : "\(i.titleKA.isEmpty ? Self.genericTitle(d.code) : i.titleKA): \(o.0.replacingOccurrences(of: "_", with: " "))" }

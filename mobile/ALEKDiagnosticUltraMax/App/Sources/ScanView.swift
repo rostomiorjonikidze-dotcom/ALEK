@@ -261,7 +261,7 @@ struct CompareView: View {
                 ForEach(l) { x in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(x.dtc.raw.full).font(.headline.monospaced())
-                        Text(x.dtc.info.titleKA).font(.body)
+                        Text(x.dtc.info.mainKA).font(.body)
                         Text(x.module).font(.subheadline).foregroundStyle(.secondary)
                     }
                 }

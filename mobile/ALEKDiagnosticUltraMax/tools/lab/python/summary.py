@@ -2,7 +2,7 @@ import json, sys, collections
 g = collections.defaultdict(lambda: [0, 0]); bad = []; cmds = inj = mods = 0; makes = set(); models = set(); skipped = 0
 for l in sys.stdin:
     o = json.loads(l)
-    if o['passed'] and o['faults'] and o['commands'] == 0 and o['group'] != 'უარყოფითი კონტროლი': skipped += 1; continue   # შესამოწმებელი არაფერი იყო: გავლილად არ ითვლება
+    if 'გამოტოვებული' in o['group'] or not o['group'].startswith('დასკვნ') and o['passed'] and o['faults'] and o['commands'] == 0 and o['group'] != 'უარყოფითი კონტროლი': skipped += 1; continue   # შესამოწმებელი არაფერი იყო: გავლილად არ ითვლება
     g[o['group']][0] += o['passed']; g[o['group']][1] += 1; cmds += o['commands']; inj += o['injected']; mods += o['modules']; makes.add(o['make']); models.add((o['make'], o['model']))
     if not o['passed']: bad.append(o)
 for k, v in sorted(g.items()): print(f'{k}: {v[0]}/{v[1]}')

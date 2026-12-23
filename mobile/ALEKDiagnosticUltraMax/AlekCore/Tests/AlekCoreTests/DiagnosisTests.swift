@@ -27,6 +27,16 @@ final class DiagnosisTests: XCTestCase {
         XCTAssertEqual(bare.main?.id, "lean"); XCTAssertNotEqual(bare.main?.level, .confirmed); XCTAssertTrue(bare.suggestTest)
     }
 
+    /// ქარხნული სათაური ბუნდოვანია („ნარევის მართვა“): დასკვნა სტანდარტულ აღწერას აჩვენებს
+    func testStandardTextWins() throws {
+        let d = RawDTC(code: "P0171", raw: "0171", states: [.confirmed])
+        let ecu = try XCTUnwrap(try Self.catalog.core.query("select ecu from psa_dtc where raw='0171' limit 1", []) { $0.int(0)! }.first)
+        let i = try Self.catalog.dtc(d, make: "Peugeot", psaECU: [ecu])
+        XCTAssertEqual(i.source, "PSA-RE"); XCTAssertTrue(try XCTUnwrap(i.standardKA).contains("ღარიბ"))
+        var r = try report(["P0171"], make: "Peugeot"); r.modules[0].dtcs = [FoundDTC(raw: d, info: i)]
+        XCTAssertTrue(try XCTUnwrap(Diagnosis(r).main).evidence.contains { $0.text.contains("ღარიბ") })
+    }
+
     func testSensorCodeAgainstLiveValue() throws {
         let cut = Diagnosis(try report(["P0113"], live: at(["IAT": -40]))), fine = Diagnosis(try report(["P0113"], live: at(["IAT": 33])))
         let a = try XCTUnwrap(cut.main), b = try XCTUnwrap(fine.main)

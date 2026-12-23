@@ -117,7 +117,7 @@ struct Facts {
         self.r = r; s = r.live ?? Snapshot(); frozen = r.freeze?.values ?? [:]
         var seen = Set<String>()
         codes = r.modules.flatMap { m in m.dtcs.map { d in
-            Code(code: d.raw.code, full: d.raw.full, title: d.info.titleKA, en: d.info.standardEN ?? d.info.titleEN, ftb: d.raw.ftb, live: d.raw.states.isEmpty || !d.raw.states.isDisjoint(with: [.confirmed, .active, .permanent, .pending]),
+            Code(code: d.raw.code, full: d.raw.full, title: d.info.mainKA, en: d.info.standardEN ?? d.info.titleEN, ftb: d.raw.ftb, live: d.raw.states.isEmpty || !d.raw.states.isDisjoint(with: [.confirmed, .active, .permanent, .pending]),
                  permanent: d.raw.states.contains(.permanent), severity: d.info.severity, module: m.titleKA, zone: m.zone, address: m.address, info: d.info, health: d.health)
         } }.sorted { ($0.live ? 1 : 0, $0.severity, $1.full) > ($1.live ? 1 : 0, $1.severity, $0.full) }.filter { seen.insert($0.full + $0.module).inserted }
         let fuel = s.any("FUEL_TYP")?.last, e = (r.vehicle.engine).lowercased()

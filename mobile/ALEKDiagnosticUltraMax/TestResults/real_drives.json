@@ -1,0 +1,389 @@
+{
+  "cars" : 40,
+  "check" : 0,
+  "clean" : 2349,
+  "coded" : 155,
+  "confirmed" : 0,
+  "found" : [
+    {
+      "example" : "ფანჯარა 0: P0133: ჟანგბადის სენსორი ნელა რეაგირებს (ბანკი 1, სენსორი 1)",
+      "what" : "cephasax/dailyRoutes · volkswagen polo car6 | P0133 | ჟანგბადის სენსორი (ბანკი 1, სენსორი 1) ან მისი სადენი | likely",
+      "windows" : 153
+    },
+    {
+      "example" : "ფანჯარა 0: P0113: შემავალი ჰაერის ტემპერატურის სენსორი — სიგნალი მაღალია; ახლა ჩვენება ჩვეულებრივია (40 °C): კონტაქტი წყვეტილია ან ხარვეზი უკვე გასწორდა",
+      "what" : "lyna-ismil · peugeot_partner/trip_20260519_172354.csv | P0113 | შემავალი ჰაერის ტემპერატურის სენსორი (ბანკი 1, სენსორი 1): სიგნალი მაღალია | check",
+      "windows" : 1
+    },
+    {
+      "example" : "ფანჯარა 0: P0100: ჰაერის ხარჯმზომის (MAF) წრედი",
+      "what" : "lyna-ismil · volkswagen_polo_7/trip_20260519_201808.csv | P0100 | ჰაერის ხარჯმზომის (MAF) წრედი | likely",
+      "windows" : 1
+    }
+  ],
+  "garbled" : 201,
+  "likely" : 0,
+  "perCar" : {
+    "carOBD · Toyota Etios" : {
+      "check" : 0,
+      "clean" : 1564,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 1564
+    },
+    "cephasax/4drivers · control1" : {
+      "check" : 0,
+      "clean" : 15,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 15
+    },
+    "cephasax/4drivers · control2" : {
+      "check" : 0,
+      "clean" : 11,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 11
+    },
+    "cephasax/4drivers · control3" : {
+      "check" : 0,
+      "clean" : 9,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 9
+    },
+    "cephasax/4drivers · control4" : {
+      "check" : 0,
+      "clean" : 9,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 9
+    },
+    "cephasax/19drivers · s1" : {
+      "check" : 0,
+      "clean" : 8,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 8
+    },
+    "cephasax/19drivers · s2" : {
+      "check" : 0,
+      "clean" : 13,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 13
+    },
+    "cephasax/19drivers · s3" : {
+      "check" : 0,
+      "clean" : 4,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 4
+    },
+    "cephasax/19drivers · s4" : {
+      "check" : 0,
+      "clean" : 12,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 12
+    },
+    "cephasax/19drivers · s5" : {
+      "check" : 0,
+      "clean" : 12,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 12
+    },
+    "cephasax/19drivers · s6" : {
+      "check" : 0,
+      "clean" : 12,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 12
+    },
+    "cephasax/19drivers · s7" : {
+      "check" : 0,
+      "clean" : 11,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 11
+    },
+    "cephasax/19drivers · s8" : {
+      "check" : 0,
+      "clean" : 14,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 14
+    },
+    "cephasax/19drivers · s9" : {
+      "check" : 0,
+      "clean" : 4,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 4
+    },
+    "cephasax/19drivers · s10" : {
+      "check" : 0,
+      "clean" : 12,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 12
+    },
+    "cephasax/19drivers · s11" : {
+      "check" : 0,
+      "clean" : 14,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 14
+    },
+    "cephasax/19drivers · s12" : {
+      "check" : 0,
+      "clean" : 17,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 17
+    },
+    "cephasax/19drivers · s13" : {
+      "check" : 0,
+      "clean" : 14,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 14
+    },
+    "cephasax/19drivers · s14" : {
+      "check" : 0,
+      "clean" : 12,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 12
+    },
+    "cephasax/19drivers · s15" : {
+      "check" : 0,
+      "clean" : 16,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 16
+    },
+    "cephasax/19drivers · s16" : {
+      "check" : 0,
+      "clean" : 13,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 13
+    },
+    "cephasax/19drivers · s17" : {
+      "check" : 0,
+      "clean" : 5,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 5
+    },
+    "cephasax/19drivers · s18" : {
+      "check" : 0,
+      "clean" : 10,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 10
+    },
+    "cephasax/19drivers · s19" : {
+      "check" : 0,
+      "clean" : 11,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 11
+    },
+    "cephasax/dailyRoutes · car5" : {
+      "check" : 0,
+      "clean" : 2,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 2
+    },
+    "cephasax/dailyRoutes · chevrolet agile car1" : {
+      "check" : 0,
+      "clean" : 74,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 74
+    },
+    "cephasax/dailyRoutes · citroen c3 car13" : {
+      "check" : 0,
+      "clean" : 0,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 51,
+      "likely" : 0,
+      "windows" : 51
+    },
+    "cephasax/dailyRoutes · fiat palio car8" : {
+      "check" : 0,
+      "clean" : 101,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 101
+    },
+    "cephasax/dailyRoutes · ford eco_sport car2" : {
+      "check" : 0,
+      "clean" : 4,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 4
+    },
+    "cephasax/dailyRoutes · ford focus car7" : {
+      "check" : 0,
+      "clean" : 13,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 13
+    },
+    "cephasax/dailyRoutes · honda fit car3" : {
+      "check" : 0,
+      "clean" : 23,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 23
+    },
+    "cephasax/dailyRoutes · nissan versa car12" : {
+      "check" : 0,
+      "clean" : 47,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 47
+    },
+    "cephasax/dailyRoutes · peugeot 208_allure car9" : {
+      "check" : 0,
+      "clean" : 0,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 150,
+      "likely" : 0,
+      "windows" : 150
+    },
+    "cephasax/dailyRoutes · renault duster car4" : {
+      "check" : 0,
+      "clean" : 73,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 73
+    },
+    "cephasax/dailyRoutes · toyota corolla car11" : {
+      "check" : 0,
+      "clean" : 184,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 184
+    },
+    "cephasax/dailyRoutes · volkswagen polo car6" : {
+      "check" : 0,
+      "clean" : 0,
+      "coded" : 153,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 153
+    },
+    "cephasax/dailyRoutes · volkswagen voyage car14" : {
+      "check" : 0,
+      "clean" : 5,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 5
+    },
+    "lyna-ismil · peugeot_partner/trip_20260519_172354.csv" : {
+      "check" : 0,
+      "clean" : 0,
+      "coded" : 1,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 1
+    },
+    "lyna-ismil · volkswagen_polo_7/trip_20260519_201808.csv" : {
+      "check" : 0,
+      "clean" : 0,
+      "coded" : 1,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 1
+    },
+    "lyna-ismil · volkswagen_polo_7/trip_20260520_174250.csv" : {
+      "check" : 0,
+      "clean" : 1,
+      "coded" : 0,
+      "confirmed" : 0,
+      "garbled" : 0,
+      "likely" : 0,
+      "windows" : 1
+    }
+  },
+  "windows" : 2705
+}
