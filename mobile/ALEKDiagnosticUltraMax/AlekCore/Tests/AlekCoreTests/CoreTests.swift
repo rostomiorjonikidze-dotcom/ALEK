@@ -89,6 +89,30 @@ final class CoreTests: XCTestCase {
         XCTAssertGreaterThan(try cat.dtcCodesCount(), 9500)
         XCTAssertFalse(try cat.psaCandidates(cars: cat.psaCars(make: "Opel", model: "Corsa", year: 2021)).isEmpty)
     }
+    /// ყოველი PSA მანქანა, რომელსაც წყაროში ABS-ის კვანძი აქვს: აპმა მისი მისამართი უნდა იცოდეს
+    func testEveryPSACarKnowsItsABS() throws {
+        var n = 0, bags = 0
+        for (car, brand) in try cat.allPSACars() where car.arch.hasPrefix("AEE2004") || car.arch.hasPrefix("AEE2010") {
+            let nodes = Set(try cat.core.query("select node from psa_node where car=?", [.int(car.id)]) { $0.str(0) }), c = try cat.psaCandidates(cars: [car])
+            XCTAssertEqual(Set(c.map(\.id)).count, c.count, car.name)
+            if nodes.contains("ABS") { n += 1; XCTAssertTrue(c.contains { $0.zone == "brakes" && $0.titleKA.contains("ABS") }, "\(brand) \(car.name) \(car.arch)") }
+            if nodes.contains("RBG") { bags += 1; XCTAssertTrue(c.contains { $0.zone == "airbag" && $0.titleKA.contains("ბალიშ") }, "\(brand) \(car.name) \(car.arch)") }
+        }
+        XCTAssertGreaterThan(n, 300); XCTAssertGreaterThan(bags, 300)
+    }
+    func testPSAGenerationFollowsYear() throws {
+        func names(_ mk: String, _ m: String, _ y: Int?) throws -> Set<String> { Set(try cat.psaCars(make: mk, model: m, year: y).map(\.name)) }
+        XCTAssertEqual(try names("Peugeot", "3008", 2018), ["3008 II"])
+        XCTAssertEqual(try names("Peugeot", "3008", 2012).filter { !$0.contains("China") }, ["3008"])
+        XCTAssertEqual(try names("Peugeot", "3008", 2025), ["3008 III"])
+        XCTAssertTrue(try names("Peugeot", "3008", nil).isSuperset(of: ["3008", "3008 II", "3008 III"]))
+        XCTAssertTrue(try names("Citroën", "C4", 2022).contains("C4 III")); XCTAssertFalse(try names("Citroën", "C4", 2022).contains("C4 Cactus"))
+        XCTAssertTrue(try names("Opel", "Corsa", 2021).contains("Corsa F"))
+        XCTAssertTrue(try names("Opel", "Corsa", 2010).isEmpty)        // GM-ის Corsa D: PSA-ს მისამართები არ ეკითხება
+        XCTAssertFalse(try names("Peugeot", "3008", 2008).isEmpty)
+        XCTAssertTrue(try cat.candidates(make: "Peugeot", model: "3008", year: 2018, is29: false).contains { $0.address.req == 0x6AD && $0.zone == "brakes" })
+        XCTAssertTrue(try cat.candidates(make: "Peugeot", model: "3008", year: 2018, is29: false).contains { $0.address.req == 0x744 && $0.zone == "airbag" })
+    }
     func testEveryDTCIsGeorgian() throws {
         let rows = try cat.core.query("select code from dtc") { $0.text(0) }
         for c in rows {

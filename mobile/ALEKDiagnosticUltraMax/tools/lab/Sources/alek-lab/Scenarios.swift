@@ -261,8 +261,8 @@ enum Scenarios {
             var ecus: [SimECU] = [], idents: [ECUAddress: Set<Int>] = [:]
             let cand = try cat.psaCandidates(cars: [car])
             for c in cand where !c.address.is29 {
-                let ids = only.map { [$0] } ?? c.psaIDs
-                guard c.psaIDs.contains(ids[0]), !ecus.contains(where: { $0.address.req == c.address.req || $0.address.resp == c.address.resp }) else { continue }
+                let all = c.psaIDs + c.psaGuess, ids = only.map { [$0] } ?? all
+                guard let first = ids.first, all.contains(first), !ecus.contains(where: { $0.address.req == c.address.req || $0.address.resp == c.address.resp }) else { continue }
                 let pick = ids.randomElement(using: &r)!
                 let ident = try cat.psaIdents([pick]).first
                 let protoRow = try cat.core.query("select proto from psa_addr where ecu=? and req=?", [.int(pick), .int(Int(c.address.req))]) { $0.text(0) }
@@ -274,6 +274,15 @@ enum Scenarios {
                 e.stored = try SimBuilder.codes(cat, pick, Int.random(in: 0...6, using: &r), &r).map { var q = $0; if e.style == .uds && q.status == 0x61 { q.status = 0x09 }; if e.style == .kwp { q.status = 0x61 }; return q }
                 if Int.random(in: 0..<3, using: &r) == 0 { e.needsSession = e.style == .uds ? 0x03 : 0xC0 }
                 ecus.append(e)
+            }
+            // დამოუკიდებლად კანდიდატების სიისგან: ყოველი კვანძი, რომელიც წყაროს ამ მანქანაში და ამ მისამართზე უწერია, უნდა მოიძებნოს
+            if only == nil {
+                for (q, p, ka) in try cat.core.query("select d.req,d.resp,d.ka from psa_node n join psa_diag d on d.node=n.node and d.arch=? where n.car=? order by d.node", [.text(car.arch), .int(car.id)], { x in (UInt32(x.int(0)!), UInt32(x.int(1)!), x.str(2)) })
+                where !ecus.contains(where: { $0.address.req == q || $0.address.resp == p }) {
+                    let e = SimECU(name: ka, address: ECUAddress(req: q, resp: p), style: Bool.random(using: &r) ? .uds : .kwp)
+                    e.stored = [SimDTC(["U1003", "U1213", "C1380", "B1003"].randomElement(using: &r)!, status: e.style == .uds ? 0x09 : 0x61)]
+                    ecus.append(e)
+                }
             }
             let v = SimVehicle(proto: .can11_500, ecus: ecus)
             if ecus.isEmpty { o.problems = ["ავტომობილს 11-ბიტიანი ბლოკი არ აქვს"]; o.passed = cand.isEmpty || cand.allSatisfy { $0.address.is29 }; if o.passed { o.problems = []; o.faults = "მხოლოდ 29-ბიტიანი ან უცნობი მისამართები" }; return o }

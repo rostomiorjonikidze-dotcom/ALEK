@@ -35,10 +35,16 @@ ECU_TYPES = {  # ტიპი: (ქართული სახელი, ჯგ
     'epb': ('ელექტრო სადგომი მუხრუჭის ბლოკი', 'brakes'), 'other': ('ელექტრონული ბლოკი', 'other'),
 }
 PSA_ZONE = {  # PSA კვანძი → ზონა (ყოველი კვანძი მისი ინგლისური აღწერითაა შედარებული)
-    'engine': 'CMM ADDGO SCR STT BPV BEBA', 'transmission': 'BVA SBW AWD EDL EPLU ESM', 'brakes': 'ABS ASR FSE EBB', 'steering': 'DAE CAV', 'suspension': 'AIR_SUSPENSION AMVAR CSS',
-    'airbag': 'RBG ECR OSS', 'body': 'BSI BSM BPL CDPL ALARM MUS SIR DEF BRHF BIR BSP BSG BLVV BSR AVE BML BECB DMTR LVNSD MAE MCM BPGA CAFR ESV FMUX CSP HDC LCE REMOTE_EV', 'cluster': 'CMB VTH CLOCK TACHO EMF MATT BCD TNB',
-    'climate': 'CLIM_AV CLIM_AR CCE ECOMP CTPA CTPE BECH', 'media': 'RAD NAV BTEL BTA CDC AMPLI IDVR CRT AVAS KML MDS', 'lights': 'AFS LED_DRIVER FEU_AR BSE BSS', 'adas': 'AAS ARTIV AVP BDCP SAM CVM BSTL IVC_D BVN', 'tires': 'DSG',
-    'battery': 'HCU1 HCU2 OBC DCDC RMCU VCU TBMU CMU PIU CMEL', 'doors': 'EDP_AR EDP_C EDP_P MDPLC MDPLC_D PDS_C PDS_P BDM_A BDM_C BDM_P BCM BSC BAAS BTE CDSP TO1 BRNC SPB',
+    'engine': 'CMM ADDGO SCR STT BPV BEBA AR2S BDSGS CGPL IHU MEAP MJP', 'transmission': 'BVA SBW AWD EDL EPLU ESM AUTO_GEARBOX_SWITCH', 'brakes': 'ABS ASR FSE EBB', 'steering': 'DAE CAV', 'suspension': 'AIR_SUSPENSION AMVAR CSS BHI CAAR',
+    'airbag': 'RBG ECR OSS OCS', 'body': 'BSI BSM BPL CDPL ALARM MUS SIR DEF BRHF BIR BSP BSG BLVV BSR AVE BML BECB DMTR LVNSD MAE MCM BPGA CAFR ESV FMUX CSP HDC LCE REMOTE_EV ECB HSW', 'cluster': 'CMB VTH CLOCK TACHO EMF MATT BCD TNB TELLTALE_BOX',
+    'climate': 'CLIM_AV CLIM_AR CCE ECOMP CTPA CTPE BECH', 'media': 'RAD NAV BTEL BTA CDC AMPLI IDVR CRT AVAS KML MDS BSRF WLC', 'lights': 'AFS LED_DRIVER FEU_AR BSE BSS BCP', 'adas': 'AAS ARTIV AVP BDCP SAM CVM BSTL IVC_D BVN', 'tires': 'DSG',
+    'battery': 'HCU1 HCU2 OBC DCDC RMCU VCU TBMU CMU PIU CMEL', 'doors': 'EDP_AR EDP_C EDP_P MDPLC MDPLC_D PDS_C PDS_P BDM_A BDM_C BDM_P BCM BSC BAAS BTE CDSP TO1 TO2 TO3 BRNC SPB SDCM',
+}
+PSA_NODE = {  # კვანძები, რომელთა ბლოკის აღწერა წყაროში ცალკე არ არის: მხოლოდ მისამართი და სახელი
+    'AR2S': 'Stop & Start სისტემის ბლოკი', 'AUTO_GEARBOX_SWITCH': 'ავტომატური კოლოფის სელექტორი', 'BCP': 'ფარების კორექტორის ბლოკი', 'BDSGS': '48 ვ სტარტერ-გენერატორი', 'BHI': 'ჰიდრავლიკური საკიდარის ბლოკი (Hydractive)',
+    'BSRF': 'რადიოსიგნალის ბლოკი (ჭკვიანი ანტენა)', 'CAAR': 'უკანა საკიდარის სიმაღლის კორექტორი', 'CGPL': 'აირის (LPG) სისტემის ბლოკი', 'ECB': 'ელექტრონული დამცველების ბლოკი', 'HSW': 'საჭის გათბობა', 'IHU': 'ინჟექტორების გამათბობელი',
+    'MEAP': 'რადიატორის აქტიური ცხაური', 'MJP': 'საწვავის ტუმბოსა და დონის მოდული', 'OCS': 'მგზავრის ამოცნობის სენსორი', 'SDCM': 'უგასაღებო შესვლის ბლოკი', 'TELLTALE_BOX': 'საკონტროლო ნათურების ბლოკი', 'TO2': 'ლუქი, მეორე რიგი', 'TO3': 'ლუქი, მესამე რიგი',
+    'WLC': 'ტელეფონის უსადენო დამტენი',
 }
 PSA_NAME = {  # ავტომატური თარგმანის შეცდომები ბლოკების სახელებში
     'Motorised seatbelt retractor': 'უსაფრთხოების ღვედის ელექტროდამჭიმი', 'Inside rear view mirror': 'სალონის სარკე', 'On-board charger / DC-DC': 'ბორტის დამტენი და DC-DC გარდამქმნელი',

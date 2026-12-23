@@ -27,7 +27,7 @@
    "car": "Peugeot 308",
    "ext29": true,
    "ecus": 3,
-   "commands": 1282,
+   "commands": 1561,
    "checks": 20,
    "problems": []
   },
@@ -36,7 +36,7 @@
    "car": "Citroën C4",
    "ext29": false,
    "ecus": 1,
-   "commands": 1407,
+   "commands": 1451,
    "checks": 14,
    "problems": []
   },
@@ -45,7 +45,7 @@
    "car": "DS DS3",
    "ext29": false,
    "ecus": 2,
-   "commands": 1290,
+   "commands": 1459,
    "checks": 17,
    "problems": []
   },
@@ -54,7 +54,7 @@
    "car": "Opel Corsa",
    "ext29": true,
    "ecus": 1,
-   "commands": 1400,
+   "commands": 1474,
    "checks": 14,
    "problems": []
   },
@@ -117,7 +117,7 @@
    "car": "Peugeot 308",
    "ext29": false,
    "ecus": 2,
-   "commands": 1300,
+   "commands": 1597,
    "checks": 17,
    "problems": []
   },
@@ -126,7 +126,7 @@
    "car": "Citroën C4",
    "ext29": false,
    "ecus": 3,
-   "commands": 1425,
+   "commands": 1469,
    "checks": 20,
    "problems": []
   },
@@ -135,7 +135,7 @@
    "car": "DS DS3",
    "ext29": true,
    "ecus": 2,
-   "commands": 1270,
+   "commands": 1411,
    "checks": 17,
    "problems": []
   },
@@ -144,7 +144,7 @@
    "car": "Opel Corsa",
    "ext29": false,
    "ecus": 2,
-   "commands": 1364,
+   "commands": 1438,
    "checks": 17,
    "problems": []
   },
@@ -207,7 +207,7 @@
    "car": "Peugeot 308",
    "ext29": false,
    "ecus": 3,
-   "commands": 1304,
+   "commands": 1601,
    "checks": 20,
    "problems": []
   },
@@ -216,7 +216,7 @@
    "car": "Citroën C4",
    "ext29": true,
    "ecus": 1,
-   "commands": 1392,
+   "commands": 1408,
    "checks": 14,
    "problems": []
   },
@@ -225,7 +225,7 @@
    "car": "DS DS3",
    "ext29": false,
    "ecus": 3,
-   "commands": 1299,
+   "commands": 1468,
    "checks": 20,
    "problems": []
   },
@@ -234,7 +234,7 @@
    "car": "Opel Corsa",
    "ext29": false,
    "ecus": 3,
-   "commands": 1372,
+   "commands": 1446,
    "checks": 20,
    "problems": []
   },
@@ -297,7 +297,7 @@
    "car": "Peugeot 308",
    "ext29": true,
    "ecus": 2,
-   "commands": 1268,
+   "commands": 1544,
    "checks": 17,
    "problems": []
   },
@@ -306,7 +306,7 @@
    "car": "Citroën C4",
    "ext29": false,
    "ecus": 3,
-   "commands": 1425,
+   "commands": 1469,
    "checks": 20,
    "problems": []
   },
@@ -315,7 +315,7 @@
    "car": "DS DS3",
    "ext29": false,
    "ecus": 2,
-   "commands": 1290,
+   "commands": 1459,
    "checks": 17,
    "problems": []
   },
@@ -324,7 +324,7 @@
    "car": "Opel Corsa",
    "ext29": true,
    "ecus": 1,
-   "commands": 1404,
+   "commands": 1478,
    "checks": 14,
    "problems": []
   },
@@ -387,7 +387,7 @@
    "car": "Peugeot 308",
    "ext29": false,
    "ecus": 3,
-   "commands": 1309,
+   "commands": 1606,
    "checks": 20,
    "problems": []
   },
@@ -396,7 +396,7 @@
    "car": "Citroën C4",
    "ext29": false,
    "ecus": 1,
-   "commands": 1407,
+   "commands": 1451,
    "checks": 14,
    "problems": []
   },
@@ -405,7 +405,7 @@
    "car": "DS DS3",
    "ext29": true,
    "ecus": 3,
-   "commands": 1279,
+   "commands": 1420,
    "checks": 20,
    "problems": []
   },
@@ -414,7 +414,7 @@
    "car": "Opel Corsa",
    "ext29": false,
    "ecus": 2,
-   "commands": 1361,
+   "commands": 1435,
    "checks": 17,
    "problems": []
   },

@@ -68,7 +68,7 @@ public enum SimBuilder {
         }.map(\.element)
         for c in all where !c.address.is29 && used.insert(c.address.req).inserted {
             zones[c.zone, default: 0] += 1
-            guard zones[c.zone]! <= 1, let id = try catalog.psaIdents(c.psaIDs).first else { continue }
+            guard zones[c.zone]! <= 1, let id = try catalog.psaIdents(c.psaIDs + c.psaGuess).first else { continue }
             let s = SimECU(name: c.titleKA, address: c.address, style: id.ident.count == 3 ? .uds : .kwp)
             fill(s, ident: id, part: try part(catalog, id.id) ?? "9800000080")
             if let l = try? catalog.psaCommands(ecu: id.id, address: c.address).prefix(12) { for x in l { s.data[x.payload] = r.bytes(max(1, x.signals.map(\.needsBytes).max() ?? 1)) } }

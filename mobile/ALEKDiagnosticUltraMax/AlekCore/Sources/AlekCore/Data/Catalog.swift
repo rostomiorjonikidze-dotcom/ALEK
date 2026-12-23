@@ -29,6 +29,8 @@ public struct ECUCandidate: Sendable, Equatable, Identifiable {
     public var protos: [Proto]
     public var source: String
     public var psaIDs: [Int] = []
+    /// იმავე კვანძის ბლოკები სხვა მოდელებიდან: მხოლოდ ნაწილის ნომრით ამოსაცნობად. შეცდომის ტექსტი მათგან არ აიღება, სანამ ნომერი არ დაემთხვა
+    public var psaGuess: [Int] = []
     /// მონათესავე მოდელის ან კომპლექტაციაზე დამოკიდებული ბლოკი: მოწმდება, მაგრამ თუ არ პასუხობს, სიაში არ ჩანს
     public var quiet = false
 }
@@ -348,12 +350,24 @@ public final class Catalog: @unchecked Sendable {
     }
 
     public func psaCars(make: String, model: String, year: Int?) throws -> [PSACar] {
-        let k = Self.norm(model)
+        let k = Self.norm(model), g = Self.generation(model)
         let all = try core.query("select id,code,name,y0,y1,arch from psa_car where brand=?", [.text(make)]) { r in PSACar(id: r.int(0)!, code: r.str(1), name: r.str(2), y0: r.int(3), y1: r.int(4), arch: r.str(5)) }
-        var c = all.filter { Self.norm($0.name) == k }
+        // „3008“ არჩეულია, წყაროში კი „3008“, „3008 II“ და „3008 III“ ცალკეა: თაობას წელი ირჩევს
+        var c = all.filter { Self.norm($0.name) == k || Self.generation($0.name) == g }
         if c.isEmpty { c = all.filter { let n = Self.norm($0.name); return n.count >= 2 && (k.hasPrefix(n) || n.hasPrefix(k)) } }
-        if let y = year { let f = c.filter { ($0.y0 ?? 0) <= y && y <= ($0.y1 ?? 9999) }; if !f.isEmpty { c = f } }
-        return c
+        guard let y = year else { return c }
+        func far(_ x: PSACar) -> Int { max((x.y0 ?? 0) - y, y - (x.y1 ?? 9999), 0) }
+        let m = c.map(far).min() ?? 0
+        // 2017 წლამდე Opel, ასევე Fiat და Toyota მხოლოდ ზოგ მოდელს იზიარებს: სხვა წლის მანქანას PSA-ს მისამართებს არ ვეკითხებით
+        if m > 1, !["Peugeot", "Citroën", "DS"].contains(make) { return [] }
+        return c.filter { far($0) == m }
+    }
+
+    /// მოდელის სახელი თაობის, რესტაილინგისა და ბაზრის გარეშე: „3008 II“ → 3008, „C4 ph2“ → c4, „308S (China)“ → 308s
+    static func generation(_ s: String) -> String {
+        let t = s.replacingOccurrences(of: "\\([^)]*\\)", with: " ", options: .regularExpression).split(separator: " ").map(String.init)
+        let r = t.enumerated().filter { i, w in i == 0 || w.range(of: "^(I{1,3}|IV|V|VI|ph[0-9])$", options: .regularExpression) == nil }.map(\.element)
+        return norm(r.joined())
     }
 
     public func psaCandidates(cars: [PSACar]) throws -> [ECUCandidate] {
@@ -362,10 +376,11 @@ public final class Catalog: @unchecked Sendable {
         var order: [Key] = []
         for car in cars {
             let rows = try core.query("""
-                select a.req,a.resp,a.proto,e.id,e.ka,e.zone from psa_node n join psa_ecu e on e.node=n.node and e.arch=? join psa_addr a on a.ecu=e.id
+                select a.req,a.resp,a.proto,e.id,e.ka,e.zone from psa_node n join psa_ecu e on e.node=n.node join psa_addr a on a.ecu=e.id
                 where n.car=? and a.req is not null and a.resp is not null
-                and (not exists(select 1 from psa_ecu_car x where x.ecu=e.id) or exists(select 1 from psa_ecu_car x where x.ecu=e.id and x.code=?))
-                """, [.text(car.arch), .int(car.id), .text(car.code)]) { r in (r.int(0)!, r.int(1)!, r.str(2), r.int(3)!, r.str(4), r.str(5)) }
+                and (exists(select 1 from psa_ecu_car x where x.ecu=e.id and x.code=?)
+                  or not exists(select 1 from psa_ecu_car x where x.ecu=e.id) and exists(select 1 from psa_arch p where p.arch=? and p.anc=e.arch))
+                """, [.int(car.id), .text(car.code), .text(car.arch)]) { r in (r.int(0)!, r.int(1)!, r.str(2), r.int(3)!, r.str(4), r.str(5)) }
             for (q, p, pr, id, ka, z) in rows {
                 let k = Key(req: q, resp: p)
                 let proto: ECUCandidate.Proto = pr == "UDS" ? .uds : .kwp
@@ -375,6 +390,18 @@ public final class Catalog: @unchecked Sendable {
                     if !by[k]!.protos.contains(proto) { by[k]!.protos.append(proto) }
                     if !by[k]!.psaIDs.contains(id) { by[k]!.psaIDs.append(id) }
                 }
+            }
+        }
+        // ბლოკის აღწერა ამ მოდელისთვის არ არის, მაგრამ მისი კვანძის სტანდარტული მისამართი ცნობილია
+        for car in cars {
+            for (q, p, ka, z, node) in try core.query("select d.req,d.resp,d.ka,d.zone,d.node from psa_node n join psa_diag d on d.node=n.node and d.arch=? where n.car=?", [.text(car.arch), .int(car.id)], { r in (r.int(0)!, r.int(1)!, r.str(2), r.str(3), r.str(4)) }) {
+                let k = Key(req: q, resp: p)
+                let same = try core.query("select e.id from psa_ecu e join psa_addr a on a.ecu=e.id where e.node=? and a.req=? and a.resp=? group by e.id", [.text(node), .int(q), .int(p)]) { $0.int(0)! }
+                if let known = by[k] { by[k]!.psaGuess += same.filter { !known.psaIDs.contains($0) && !known.psaGuess.contains($0) }; continue }
+                var c = ECUCandidate(address: ECUAddress(req: UInt32(q), resp: UInt32(p)), titleKA: ka, zone: z, protos: car.arch.hasPrefix("AEE2004") ? [.kwp, .uds] : [.uds, .kwp], source: "PSA-RE")
+                c.psaGuess = same
+                c.quiet = true
+                by[k] = c; order.append(k)
             }
         }
         return order.map { by[$0]! }
@@ -435,7 +462,7 @@ public final class Catalog: @unchecked Sendable {
         }
         // PSA-ში ერთ მოთხოვნას სხვადასხვა მოდელზე სხვადასხვა პასუხის მისამართი აქვს — ვინახავთ ყველას
         let types = Dictionary(uniqueKeysWithValues: try core.query("select id,ka,zone from ecu_type") { r in (r.str(0), (r.str(1), r.str(2))) })
-        if !make.isEmpty { for c in try psaCandidates(cars: psaCars(make: make, model: model, year: year)) { seen.insert("\(c.address.req)/0"); out.append(c) } }
+        if !make.isEmpty { for var c in try psaCandidates(cars: psaCars(make: make, model: model, year: year)) { if year == nil { c.quiet = true }; seen.insert("\(c.address.req)/0"); out.append(c) } }
         let more = try extraCandidates(make: make, model: model, year: year, is29: is29)
         let known = try units(make: make)
         func title(_ a: ECUAddress) -> (String, String) { known.first { $0.address.req == a.req && $0.address.ext == a.ext }.map { ($0.titleKA, $0.zone) } ?? Self.defaultTitle(a) }

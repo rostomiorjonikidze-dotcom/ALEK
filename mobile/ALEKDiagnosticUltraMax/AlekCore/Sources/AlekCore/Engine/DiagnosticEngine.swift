@@ -382,7 +382,7 @@ public actor DiagnosticEngine {
                     if let i = raw.firstIndex(where: { $0.code == d.code && $0.ftb == nil }) { raw[i] = RawDTC(code: d.code, raw: d.raw, ftb: d.ftb, status: d.status, states: raw[i].states.union(d.states), symptom: d.symptom) } else { raw.append(d) }
                 }
             } else if !m.dtcRead { m.noteKA = "ბლოკი ქსელშია, მაგრამ შეცდომების სია არ გასცა" }
-            let idn = try await identify(c.address, m.proto == .obd ? .uds : m.proto, psa: c.psaIDs)
+            let idn = try await identify(c.address, m.proto == .obd ? .uds : m.proto, psa: c.psaIDs + c.psaGuess)
             m.ident = idn.items
             if let h = idn.ecu { m.psaECU = h.id; m.titleKA = h.titleKA; m.zone = h.zone } else if m.zone == "other", let k = Coverage.classify(idn.items) { m.titleKA = k.titleKA; m.zone = k.zone }
             await endSession(c.address, kwp: m.proto == .kwp)
@@ -535,7 +535,7 @@ public actor DiagnosticEngine {
         rep.modules = mods.filter { $0.reachable || shown.insert($0.address.label).inserted }
         rep.adapter = await session.info
         Coverage.explain(&rep, line: units != nil, lineOK: units?.ok ?? true, scope: scope)
-        rep.notes = Self.notes(rep, car: car, psaExpected: cand.contains { !$0.psaIDs.isEmpty })
+        rep.notes = Self.notes(rep, car: car, psaExpected: cand.contains { $0.source == "PSA-RE" })
         rep.reconnects = reconnects - startReconnects
         rep.seconds = Date().timeIntervalSince(start)
         rep.complete = true

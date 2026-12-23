@@ -106,6 +106,12 @@ def apply(path):
     assert not miss, miss
     db.executemany('update psa_ecu set zone=? where node=?', [(z, n) for n, z in {**zone, 'OLVI': 'other'}.items()])
     db.executemany('update psa_ecu set ka=? where en=?', [(k, e) for e, k in T.PSA_NAME.items()])
+    # კვანძის სტანდარტული მისამართი: მუშაობს მაშინაც, როცა კონკრეტული ბლოკის აღწერა ამ მოდელისთვის არ არსებობს
+    db.executescript('drop table if exists psa_diag; create table psa_diag(arch text, node text, req int, resp int, ka text, zone text, primary key(arch, node)) without rowid;'
+                     'drop table if exists psa_arch; create table psa_arch(arch text, anc text, primary key(arch, anc)) without rowid;')
+    ka = {n: k for n, k, _ in db.execute('select node,ka,count(*) c from psa_ecu group by 1,2 order by c')} | T.PSA_NODE
+    db.executemany('insert into psa_diag values(?,?,?,?,?,?)', [(r['arch'], r['node'], int(r['req'], 16), int(r['resp'], 16), ka[r['node']], zone[r['node']]) for r in csv.DictReader(open(f'{HERE}/psa_diag.csv', encoding='utf-8'))])
+    db.executemany('insert into psa_arch values(?,?)', [(r['arch'], r['ancestor']) for r in csv.DictReader(open(f'{HERE}/psa_arch.csv', encoding='utf-8'))])
     have = {(m, q, e) for m, q, e in db.execute('select make,req,ext from make_ecu')}
     rows, bad = [], []
     for r in csv.DictReader(open(f'{HERE}/units.csv', encoding='utf-8')):

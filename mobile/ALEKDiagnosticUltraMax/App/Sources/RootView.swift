@@ -72,7 +72,7 @@ struct HomeView: View {
             VStack(spacing: 10) {
                 Image(BodyType.of(make: app.car.make, model: app.car.model).image).resizable().scaledToFit().frame(maxHeight: 190)
                     .offset(x: appeared ? 0 : -60).opacity(appeared ? 1 : 0).accessibilityHidden(true)
-                Text(app.car.title.isEmpty ? "აირჩიე ავტომობილი" : app.car.title).font(.title.weight(.bold)).foregroundStyle(.primary).multilineTextAlignment(.center)
+                Text(app.car.title.isEmpty ? "აირჩიე ავტომობილი" : app.car.title).font(.title.weight(.bold)).foregroundStyle(.primary).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 let s = [app.car.year.map(String.init) ?? "", app.car.engine].filter { !$0.isEmpty }.joined(separator: " · ")
                 if !s.isEmpty { Text(s).font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center) }
             }.frame(maxWidth: .infinity)
@@ -109,7 +109,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(r == nil ? "ჯერ არ შემოწმებულა" : "აღმოჩენილი შეცდომა").font(.headline).foregroundStyle(.primary)
                     if let r { Text(r.uncheckedKA ?? ReportBuilder.date(r.date)).font(.subheadline).foregroundStyle(.secondary) }
-                }.multilineTextAlignment(.leading)
+                }.multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)      // ორსტრიქონიანი ტექსტი ვიწრო ეკრანზე არ იჭრება
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)
             }.frame(minHeight: 44).card()

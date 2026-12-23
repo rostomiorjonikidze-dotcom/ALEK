@@ -81,12 +81,12 @@
    "total": 5238
   },
   "PSA/Opel/DS ავტომობილები": {
-   "passed": 267,
-   "total": 267
+   "passed": 368,
+   "total": 368
   },
   "PSA/Opel/DS ბლოკის ვარიანტები": {
-   "passed": 316,
-   "total": 316
+   "passed": 346,
+   "total": 346
   },
   "რეალური ჩანაწერების გაშვება": {
    "passed": 2541,
@@ -107,9 +107,9 @@
  },
  "makes": 162,
  "models": 1989,
- "commands": 12778504,
- "injectedFaults": 16425,
- "modules": 98343,
- "skipped": 543,
+ "commands": 13202608,
+ "injectedFaults": 16484,
+ "modules": 108314,
+ "skipped": 442,
  "failures": []
 }

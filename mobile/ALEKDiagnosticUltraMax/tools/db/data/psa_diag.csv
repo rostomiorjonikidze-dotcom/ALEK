@@ -1,0 +1,911 @@
+arch,node,req,resp,name
+AEE2004.eco,AAS,75D,65D,Parking sensor
+AEE2004.eco,ABS,6AD,68D,Anti-lock Break System
+AEE2004.eco,ADDGO,775,675,AdBlue sensor
+AEE2004.eco,ALARM,75C,65C,Alarm module
+AEE2004.eco,AMPLI,77D,67D,Audio Amplifier
+AEE2004.eco,AR2S,6A2,682,Stop & Start supervisor
+AEE2004.eco,ARTIV,6B6,696,Front radar (distance alert / ACC / AEB)
+AEE2004.eco,AVAS,5B0,5AF,Pedestrian warning sound generator
+AEE2004.eco,AVE,74F,64F,Electric steering lock
+AEE2004.eco,AVP,733,713,Surround view camera
+AEE2004.eco,BCD,766,666,Remote Display
+AEE2004.eco,BCM,76B,66B,Power trunk
+AEE2004.eco,BCP,6B7,697,Front lights correction
+AEE2004.eco,BDCP,749,649,Pedestrian Impact Detection
+AEE2004.eco,BDM_C,76E,66E,Memory Unit - driver/left
+AEE2004.eco,BDM_P,76F,66F,Memory Unit - passenger/right
+AEE2004.eco,BEBA,6BB,69B,Active engine mount / vibration cancelling
+AEE2004.eco,BECB,6C4,604,Battery state sensor
+AEE2004.eco,BECH,731,711,Fuel operated heater
+AEE2004.eco,BHI,6B1,691,Hydractive suspension unit
+AEE2004.eco,BPL,6C2,602,Interior lighting module
+AEE2004.eco,BRHF,746,646,Japan HF controller
+AEE2004.eco,BSG,748,648,Generic body control module
+AEE2004.eco,BSI,752,652,Built-In System
+AEE2004.eco,BSM,747,647,Engine bay control unit
+AEE2004.eco,BSR,76C,66C,Trailer control unit
+AEE2004.eco,BSTL,762,662,Departure Warning sensor
+AEE2004.eco,BTA,77C,67C,Standalone telematics unit
+AEE2004.eco,BTE,767,667,Retractable roof
+AEE2004.eco,BTEL,764,664,Radio (phone and navigation)
+AEE2004.eco,BVA,6A9,689,Gearbox control unit
+AEE2004.eco,CAAR,6B8,698,Rear height corrector
+AEE2004.eco,CCE,737,717,Electric A/C compressor
+AEE2004.eco,CDC,771,671,CD Changer
+AEE2004.eco,CDPL,74A,64A,Luminosity and rain sensor
+AEE2004.eco,CGPL,6AC,68C,LPG control unit
+AEE2004.eco,CLIM_AR,778,678,Climate Control - read
+AEE2004.eco,CLIM_AV,76D,66D,Climate Control - front
+AEE2004.eco,CMB,75F,65F,Instruments cluster
+AEE2004.eco,CMEL,6A6,686,Electric motor control unit
+AEE2004.eco,CMM,6A8,688,Engine ECU
+AEE2004.eco,CSS,6B0,690,Suspension control unit
+AEE2004.eco,CTPA,737,717,Air PTC heater
+AEE2004.eco,DAE,6B5,695,Power steering
+AEE2004.eco,DEF,774,674,Mobile Deflector
+AEE2004.eco,DMTR,6BC,69C,Network voltage stabiliser
+AEE2004.eco,DSG,6AF,68F,Tire Pressure Monitoring System
+AEE2004.eco,EDP_C,74B,64B,Door electronics - driver/left
+AEE2004.eco,EMF,765,665,Display
+AEE2004.eco,ESV,779,679,Wiper motor
+AEE2004.eco,FSE,6B3,693,Electric parking brake
+AEE2004.eco,HCU1,6A7,687,Hybrid control unit 1
+AEE2004.eco,HCU2,6A6,686,Hybrid control unit 2
+AEE2004.eco,HDC,742,642,Steering wheel controls
+AEE2004.eco,IDVR,763,663,Driving video recorder
+AEE2004.eco,KML,773,673,Hands-free
+AEE2004.eco,MAE,75E,65E,Passenger-side controls (driving school)
+AEE2004.eco,MATT,772,672,Cluster matrix display
+AEE2004.eco,MCM,6BD,69D,Multifunction switch wheel
+AEE2004.eco,MDPLC,755,655,Lateral sliding doors
+AEE2004.eco,MEAP,6E7,627,Active grille shutter
+AEE2004.eco,MUS,6E6,626,Ultrasonic intrusion module
+AEE2004.eco,OBC,6A5,685,On-board charger / DC-DC
+AEE2004.eco,PIU,6A8,688,Power interface unit (electric drive)
+AEE2004.eco,RAD,760,660,Radio (audio/fm/cd only)
+AEE2004.eco,RBG,744,644,Airbags
+AEE2004.eco,SAM,75B,65B,Blind spot monitoring
+AEE2004.eco,SCR,6A1,681,Urea injection (SCR) control unit
+AEE2004.eco,SIR,6E5,625,Alarm siren
+AEE2004.eco,TBMU,6B4,694,Traction battery management
+AEE2004.eco,TNB,6C3,603,Seatbelt indicators
+AEE2004.eco,TO1,768,668,Sunroof row 1
+AEE2004.eco,TO2,769,669,Sunroof row 2
+AEE2004.eco,TO3,76A,66A,Sunroof row 3
+AEE2004.eco,VCU,6A2,682,Vehicle control unit
+AEE2004.eco,VTH,770,670,Heads up display
+AEE2004.electric,ABS,6AD,68D,ABS/ESP brake control unit
+AEE2004.electric,AR2S,6A2,682,Stop & Start supervisor
+AEE2004.electric,BSI,752,652,Body control module / main gateway
+AEE2004.electric,BVA,6A9,689,Gearbox control unit
+AEE2004.electric,CSS,6B0,690,Suspension control unit
+AEE2004.electric,HCU1,6A7,687,Hybrid control unit 1
+AEE2004.electric,PIU,6A8,688,Power interface unit (electric drive)
+AEE2004.electric,AAS,75D,65D,Parking sensors
+AEE2004.electric,ADDGO,775,675,Diesel additive (FAP) pump
+AEE2004.electric,ALARM,75C,65C,Alarm module
+AEE2004.electric,AMPLI,77D,67D,Audio amplifier
+AEE2004.electric,ARTIV,6B6,696,Front radar (distance alert / ACC / AEB)
+AEE2004.electric,AVAS,5B0,5AF,Pedestrian warning sound generator
+AEE2004.electric,AVE,74F,64F,Electric steering lock
+AEE2004.electric,BCD,766,666,Remote display / warning lights box
+AEE2004.electric,BCM,76B,66B,Power tailgate
+AEE2004.electric,BCP,6B7,697,Headlamp controller (levelling / directional)
+AEE2004.electric,BDCP,749,649,Pedestrian impact detection
+AEE2004.electric,BDM_C,76E,66E,Driver seat memory
+AEE2004.electric,BEBA,6BB,69B,Active engine mount / vibration cancelling
+AEE2004.electric,BHI,6B1,691,Hydractive suspension unit
+AEE2004.electric,BRHF,746,646,Remote control receiver
+AEE2004.electric,BSM,747,647,Engine bay fuse/relay box
+AEE2004.electric,BSR,76C,66C,Trailer control module
+AEE2004.electric,BSTL,762,662,Lane departure warning
+AEE2004.electric,BTE,767,667,Retractable hardtop controller
+AEE2004.electric,BTEL,764,664,"Head unit (radio, phone, navigation)"
+AEE2004.electric,CAAR,6B8,698,Rear height corrector
+AEE2004.electric,CDC,771,671,CD changer
+AEE2004.electric,CDPL,74A,64A,Rain and light sensor
+AEE2004.electric,CGPL,6AC,68C,LPG control unit
+AEE2004.electric,CLIM_AR,778,678,Rear climate control
+AEE2004.electric,CLIM_AV,76D,66D,Climate control
+AEE2004.electric,CMB,75F,65F,Instrument cluster
+AEE2004.electric,CMEL,6A6,686,Electric motor control unit
+AEE2004.electric,CMM,6A8,688,Engine control unit
+AEE2004.electric,DAE,6B5,695,Electric power steering
+AEE2004.electric,DEF,774,674,Mobile rear spoiler
+AEE2004.electric,DMTR,6BC,69C,Network voltage stabiliser
+AEE2004.electric,DSG,6AF,68F,Tyre pressure monitoring
+AEE2004.electric,EDP_C,74B,64B,Driver door module
+AEE2004.electric,EMF,765,665,Multifunction display
+AEE2004.electric,FSE,6B3,693,Electric parking brake
+AEE2004.electric,HCU2,6A6,686,Hybrid control unit 2
+AEE2004.electric,HDC,742,642,Steering column switch module
+AEE2004.electric,KML,773,673,Hands-free kit / USB box
+AEE2004.electric,MAE,75E,65E,Driving school controls
+AEE2004.electric,MATT,772,672,Cluster matrix display
+AEE2004.electric,MCM,6BD,69D,Multifunction switch wheel
+AEE2004.electric,MDPLC,755,655,Sliding side door module
+AEE2004.electric,OBC,6A5,685,On-board charger / DC-DC
+AEE2004.electric,RAD,760,660,Radio
+AEE2004.electric,RBG,744,644,Airbag control unit
+AEE2004.electric,SAM,75B,65B,Blind spot monitoring
+AEE2004.electric,SCR,6A1,681,Urea injection (SCR) control unit
+AEE2004.electric,TBMU,6B4,694,Traction battery management
+AEE2004.electric,TNB,6C3,603,Seatbelt/door warning display
+AEE2004.electric,TO1,768,668,Sunroof
+AEE2004.electric,VCU,6A2,682,Vehicle control unit
+AEE2004.electric,VTH,770,670,Head-up display
+AEE2004.electric,AVP,733,713,Surround view camera
+AEE2004.electric,BDM_P,76F,66F,Memory Unit - passenger/right
+AEE2004.electric,BECB,6C4,604,Battery state sensor
+AEE2004.electric,BECH,731,711,Fuel operated heater
+AEE2004.electric,BPL,6C2,602,Interior lighting module
+AEE2004.electric,BSG,748,648,Generic body control module
+AEE2004.electric,BTA,77C,67C,Standalone telematics unit
+AEE2004.electric,CCE,737,717,Electric A/C compressor
+AEE2004.electric,CTPA,737,717,Air PTC heater
+AEE2004.electric,ESV,779,679,Wiper motor
+AEE2004.electric,IDVR,763,663,Driving video recorder
+AEE2004.electric,MEAP,6E7,627,Active grille shutter
+AEE2004.electric,MUS,6E6,626,Ultrasonic intrusion module
+AEE2004.electric,SIR,6E5,625,Alarm siren
+AEE2004.electric,TO2,769,669,Sunroof row 2
+AEE2004.electric,TO3,76A,66A,Sunroof row 3
+AEE2004.ev,AAS,75D,65D,Parking sensors
+AEE2004.ev,ABS,6AD,68D,ABS/ESP brake control unit
+AEE2004.ev,ADDGO,775,675,Diesel additive (FAP) pump
+AEE2004.ev,ALARM,75C,65C,Alarm module
+AEE2004.ev,AMPLI,77D,67D,Audio amplifier
+AEE2004.ev,AR2S,6A2,682,Stop & Start supervisor
+AEE2004.ev,ARTIV,6B6,696,Front radar (distance alert / ACC / AEB)
+AEE2004.ev,AVAS,5B0,5AF,Pedestrian warning sound generator
+AEE2004.ev,AVE,74F,64F,Electric steering lock
+AEE2004.ev,BCD,766,666,Remote display / warning lights box
+AEE2004.ev,BCM,76B,66B,Power tailgate
+AEE2004.ev,BCP,6B7,697,Headlamp controller (levelling / directional)
+AEE2004.ev,BDCP,749,649,Pedestrian impact detection
+AEE2004.ev,BDM_C,76E,66E,Driver seat memory
+AEE2004.ev,BEBA,6BB,69B,Active engine mount / vibration cancelling
+AEE2004.ev,BHI,6B1,691,Hydractive suspension unit
+AEE2004.ev,BRHF,746,646,Remote control receiver
+AEE2004.ev,BSI,752,652,Body control module / main gateway
+AEE2004.ev,BSM,747,647,Engine bay fuse/relay box
+AEE2004.ev,BSR,76C,66C,Trailer control module
+AEE2004.ev,BSTL,762,662,Lane departure warning
+AEE2004.ev,BTE,767,667,Retractable hardtop controller
+AEE2004.ev,BTEL,764,664,"Head unit (radio, phone, navigation)"
+AEE2004.ev,BVA,6A9,689,Gearbox control unit
+AEE2004.ev,CAAR,6B8,698,Rear height corrector
+AEE2004.ev,CDC,771,671,CD changer
+AEE2004.ev,CDPL,74A,64A,Rain and light sensor
+AEE2004.ev,CGPL,6AC,68C,LPG control unit
+AEE2004.ev,CLIM_AR,778,678,Rear climate control
+AEE2004.ev,CLIM_AV,76D,66D,Climate control
+AEE2004.ev,CMB,75F,65F,Instrument cluster
+AEE2004.ev,CMEL,6A6,686,Electric motor control unit
+AEE2004.ev,CMM,6A8,688,Engine control unit
+AEE2004.ev,CSS,6B0,690,Suspension control unit
+AEE2004.ev,DAE,6B5,695,Electric power steering
+AEE2004.ev,DEF,774,674,Mobile rear spoiler
+AEE2004.ev,DMTR,6BC,69C,Network voltage stabiliser
+AEE2004.ev,DSG,6AF,68F,Tyre pressure monitoring
+AEE2004.ev,EDP_C,74B,64B,Driver door module
+AEE2004.ev,EMF,765,665,Multifunction display
+AEE2004.ev,FSE,6B3,693,Electric parking brake
+AEE2004.ev,HCU1,6A7,687,Hybrid control unit 1
+AEE2004.ev,HCU2,6A6,686,Hybrid control unit 2
+AEE2004.ev,HDC,742,642,Steering column switch module
+AEE2004.ev,KML,773,673,Hands-free kit / USB box
+AEE2004.ev,MAE,75E,65E,Driving school controls
+AEE2004.ev,MATT,772,672,Cluster matrix display
+AEE2004.ev,MCM,6BD,69D,Multifunction switch wheel
+AEE2004.ev,MDPLC,755,655,Sliding side door module
+AEE2004.ev,OBC,6A5,685,On-board charger / DC-DC
+AEE2004.ev,PIU,6A8,688,Power interface unit (electric drive)
+AEE2004.ev,RAD,760,660,Radio
+AEE2004.ev,RBG,744,644,Airbag control unit
+AEE2004.ev,SAM,75B,65B,Blind spot monitoring
+AEE2004.ev,SCR,6A1,681,Urea injection (SCR) control unit
+AEE2004.ev,TBMU,6B4,694,Traction battery management
+AEE2004.ev,TNB,6C3,603,Seatbelt/door warning display
+AEE2004.ev,TO1,768,668,Sunroof
+AEE2004.ev,VCU,6A2,682,Vehicle control unit
+AEE2004.ev,VTH,770,670,Head-up display
+AEE2004.ev,AVP,733,713,Surround view camera
+AEE2004.ev,BDM_P,76F,66F,Memory Unit - passenger/right
+AEE2004.ev,BECB,6C4,604,Battery state sensor
+AEE2004.ev,BECH,731,711,Fuel operated heater
+AEE2004.ev,BPL,6C2,602,Interior lighting module
+AEE2004.ev,BSG,748,648,Generic body control module
+AEE2004.ev,BTA,77C,67C,Standalone telematics unit
+AEE2004.ev,CCE,737,717,Electric A/C compressor
+AEE2004.ev,CTPA,737,717,Air PTC heater
+AEE2004.ev,ESV,779,679,Wiper motor
+AEE2004.ev,IDVR,763,663,Driving video recorder
+AEE2004.ev,MEAP,6E7,627,Active grille shutter
+AEE2004.ev,MUS,6E6,626,Ultrasonic intrusion module
+AEE2004.ev,SIR,6E5,625,Alarm siren
+AEE2004.ev,TO2,769,669,Sunroof row 2
+AEE2004.ev,TO3,76A,66A,Sunroof row 3
+AEE2004.full,AAS,75D,65D,Parking sensor
+AEE2004.full,ABS,6AD,68D,Anti-lock Break System
+AEE2004.full,ADDGO,775,675,AdBlue sensor
+AEE2004.full,ALARM,75C,65C,Alarm module
+AEE2004.full,AMPLI,77D,67D,Audio Amplifier
+AEE2004.full,AR2S,6A2,682,Stop & Start supervisor
+AEE2004.full,ARTIV,6B6,696,Front radar (distance alert / ACC / AEB)
+AEE2004.full,AVAS,5B0,5AF,Pedestrian warning sound generator
+AEE2004.full,AVE,74F,64F,Electric steering lock
+AEE2004.full,AVP,733,713,Surround view camera
+AEE2004.full,BCD,766,666,Remote Display
+AEE2004.full,BCM,76B,66B,Power trunk
+AEE2004.full,BCP,6B7,697,Front lights correction
+AEE2004.full,BDCP,749,649,Pedestrian Impact Detection
+AEE2004.full,BDM_C,76E,66E,Memory Unit - driver/left
+AEE2004.full,BDM_P,76F,66F,Memory Unit - passenger/right
+AEE2004.full,BEBA,6BB,69B,Active engine mount / vibration cancelling
+AEE2004.full,BECB,6C4,604,Battery state sensor
+AEE2004.full,BECH,731,711,Fuel operated heater
+AEE2004.full,BHI,6B1,691,Hydractive suspension unit
+AEE2004.full,BPL,6C2,602,Interior lighting module
+AEE2004.full,BRHF,746,646,Japan HF controller
+AEE2004.full,BSG,748,648,Generic body control module
+AEE2004.full,BSI,752,652,Built-In System
+AEE2004.full,BSM,747,647,Engine bay control unit
+AEE2004.full,BSR,76C,66C,Trailer control unit
+AEE2004.full,BSTL,762,662,Departure Warning sensor
+AEE2004.full,BTA,77C,67C,Standalone telematics unit
+AEE2004.full,BTE,767,667,Retractable roof
+AEE2004.full,BTEL,764,664,Radio (phone and navigation)
+AEE2004.full,BVA,6A9,689,Gearbox control unit
+AEE2004.full,CAAR,6B8,698,Rear height corrector
+AEE2004.full,CCE,737,717,Electric A/C compressor
+AEE2004.full,CDC,771,671,CD Changer
+AEE2004.full,CDPL,74A,64A,Luminosity and rain sensor
+AEE2004.full,CGPL,6AC,68C,LPG control unit
+AEE2004.full,CLIM_AR,778,678,Climate Control - read
+AEE2004.full,CLIM_AV,76D,66D,Climate Control - front
+AEE2004.full,CMB,75F,65F,Instruments cluster
+AEE2004.full,CMEL,6A6,686,Electric motor control unit
+AEE2004.full,CMM,6A8,688,Engine ECU
+AEE2004.full,CSS,6B0,690,Suspension control unit
+AEE2004.full,CTPA,737,717,Air PTC heater
+AEE2004.full,DAE,6B5,695,Power steering
+AEE2004.full,DEF,774,674,Mobile Deflector
+AEE2004.full,DMTR,6BC,69C,Network voltage stabiliser
+AEE2004.full,DSG,6AF,68F,Tire Pressure Monitoring System
+AEE2004.full,EDP_C,74B,64B,Door electronics - driver/left
+AEE2004.full,EMF,765,665,Display
+AEE2004.full,ESV,779,679,Wiper motor
+AEE2004.full,FSE,6B3,693,Electric parking brake
+AEE2004.full,HCU1,6A7,687,Hybrid control unit 1
+AEE2004.full,HCU2,6A6,686,Hybrid control unit 2
+AEE2004.full,HDC,742,642,Steering wheel controls
+AEE2004.full,IDVR,763,663,Driving video recorder
+AEE2004.full,KML,773,673,Hands-free
+AEE2004.full,MAE,75E,65E,Passenger-side controls (driving school)
+AEE2004.full,MATT,772,672,Cluster matrix display
+AEE2004.full,MCM,6BD,69D,Multifunction switch wheel
+AEE2004.full,MDPLC,755,655,Lateral sliding doors
+AEE2004.full,MEAP,6E7,627,Active grille shutter
+AEE2004.full,MUS,6E6,626,Ultrasonic intrusion module
+AEE2004.full,OBC,6A5,685,On-board charger / DC-DC
+AEE2004.full,PIU,6A8,688,Power interface unit (electric drive)
+AEE2004.full,RAD,760,660,Radio (audio/fm/cd only)
+AEE2004.full,RBG,744,644,Airbags
+AEE2004.full,SAM,75B,65B,Blind spot monitoring
+AEE2004.full,SCR,6A1,681,Urea injection (SCR) control unit
+AEE2004.full,SIR,6E5,625,Alarm siren
+AEE2004.full,TBMU,6B4,694,Traction battery management
+AEE2004.full,TNB,6C3,603,Seatbelt indicators
+AEE2004.full,TO1,768,668,Sunroof row 1
+AEE2004.full,TO2,769,669,Sunroof row 2
+AEE2004.full,TO3,76A,66A,Sunroof row 3
+AEE2004.full,VCU,6A2,682,Vehicle control unit
+AEE2004.full,VTH,770,670,Heads up display
+AEE2004.hybrid,AAS,75D,65D,Parking sensors
+AEE2004.hybrid,ABS,6AD,68D,ABS/ESP brake control unit
+AEE2004.hybrid,AR2S,6A2,682,Stop & Start supervisor
+AEE2004.hybrid,ARTIV,6B6,696,Front radar (distance alert / ACC / AEB)
+AEE2004.hybrid,BCP,6B7,697,Headlamp controller (levelling / directional)
+AEE2004.hybrid,BEBA,6BB,69B,Active engine mount / vibration cancelling
+AEE2004.hybrid,BHI,6B1,691,Hydractive suspension unit
+AEE2004.hybrid,BSI,752,652,Body control module / main gateway
+AEE2004.hybrid,BVA,6A9,689,Gearbox control unit
+AEE2004.hybrid,CAAR,6B8,698,Rear height corrector
+AEE2004.hybrid,CMM,6A8,688,Engine control unit
+AEE2004.hybrid,CSS,6B0,690,Suspension control unit
+AEE2004.hybrid,DAE,6B5,695,Electric power steering
+AEE2004.hybrid,DSG,6AF,68F,Tyre pressure monitoring
+AEE2004.hybrid,FSE,6B3,693,Electric parking brake
+AEE2004.hybrid,HCU1,6A7,687,Hybrid control unit 1
+AEE2004.hybrid,HCU2,6A6,686,Hybrid control unit 2
+AEE2004.hybrid,TBMU,6B4,694,Traction battery management
+AEE2004.hybrid,ADDGO,775,675,Diesel additive (FAP) pump
+AEE2004.hybrid,ALARM,75C,65C,Alarm module
+AEE2004.hybrid,AMPLI,77D,67D,Audio amplifier
+AEE2004.hybrid,AVAS,5B0,5AF,Pedestrian warning sound generator
+AEE2004.hybrid,AVE,74F,64F,Electric steering lock
+AEE2004.hybrid,BCD,766,666,Remote display / warning lights box
+AEE2004.hybrid,BCM,76B,66B,Power tailgate
+AEE2004.hybrid,BDCP,749,649,Pedestrian impact detection
+AEE2004.hybrid,BDM_C,76E,66E,Driver seat memory
+AEE2004.hybrid,BRHF,746,646,Remote control receiver
+AEE2004.hybrid,BSM,747,647,Engine bay fuse/relay box
+AEE2004.hybrid,BSR,76C,66C,Trailer control module
+AEE2004.hybrid,BSTL,762,662,Lane departure warning
+AEE2004.hybrid,BTE,767,667,Retractable hardtop controller
+AEE2004.hybrid,BTEL,764,664,"Head unit (radio, phone, navigation)"
+AEE2004.hybrid,CDC,771,671,CD changer
+AEE2004.hybrid,CDPL,74A,64A,Rain and light sensor
+AEE2004.hybrid,CGPL,6AC,68C,LPG control unit
+AEE2004.hybrid,CLIM_AR,778,678,Rear climate control
+AEE2004.hybrid,CLIM_AV,76D,66D,Climate control
+AEE2004.hybrid,CMB,75F,65F,Instrument cluster
+AEE2004.hybrid,CMEL,6A6,686,Electric motor control unit
+AEE2004.hybrid,DEF,774,674,Mobile rear spoiler
+AEE2004.hybrid,DMTR,6BC,69C,Network voltage stabiliser
+AEE2004.hybrid,EDP_C,74B,64B,Driver door module
+AEE2004.hybrid,EMF,765,665,Multifunction display
+AEE2004.hybrid,HDC,742,642,Steering column switch module
+AEE2004.hybrid,KML,773,673,Hands-free kit / USB box
+AEE2004.hybrid,MAE,75E,65E,Driving school controls
+AEE2004.hybrid,MATT,772,672,Cluster matrix display
+AEE2004.hybrid,MCM,6BD,69D,Multifunction switch wheel
+AEE2004.hybrid,MDPLC,755,655,Sliding side door module
+AEE2004.hybrid,OBC,6A5,685,On-board charger / DC-DC
+AEE2004.hybrid,PIU,6A8,688,Power interface unit (electric drive)
+AEE2004.hybrid,RAD,760,660,Radio
+AEE2004.hybrid,RBG,744,644,Airbag control unit
+AEE2004.hybrid,SAM,75B,65B,Blind spot monitoring
+AEE2004.hybrid,SCR,6A1,681,Urea injection (SCR) control unit
+AEE2004.hybrid,TNB,6C3,603,Seatbelt/door warning display
+AEE2004.hybrid,TO1,768,668,Sunroof
+AEE2004.hybrid,VCU,6A2,682,Vehicle control unit
+AEE2004.hybrid,VTH,770,670,Head-up display
+AEE2004.hybrid,AVP,733,713,Surround view camera
+AEE2004.hybrid,BDM_P,76F,66F,Memory Unit - passenger/right
+AEE2004.hybrid,BECB,6C4,604,Battery state sensor
+AEE2004.hybrid,BECH,731,711,Fuel operated heater
+AEE2004.hybrid,BPL,6C2,602,Interior lighting module
+AEE2004.hybrid,BSG,748,648,Generic body control module
+AEE2004.hybrid,BTA,77C,67C,Standalone telematics unit
+AEE2004.hybrid,CCE,737,717,Electric A/C compressor
+AEE2004.hybrid,CTPA,737,717,Air PTC heater
+AEE2004.hybrid,ESV,779,679,Wiper motor
+AEE2004.hybrid,IDVR,763,663,Driving video recorder
+AEE2004.hybrid,MEAP,6E7,627,Active grille shutter
+AEE2004.hybrid,MUS,6E6,626,Ultrasonic intrusion module
+AEE2004.hybrid,SIR,6E5,625,Alarm siren
+AEE2004.hybrid,TO2,769,669,Sunroof row 2
+AEE2004.hybrid,TO3,76A,66A,Sunroof row 3
+AEE2010.eco,AAS,75D,65D,Parking sensors
+AEE2010.eco,ABS,6AD,68D,ABS/ESP brake control unit
+AEE2010.eco,ADDGO,775,675,Diesel additive (FAP) pump
+AEE2010.eco,ALARM,75C,65C,Alarm module
+AEE2010.eco,AMPLI,77D,67D,Audio amplifier
+AEE2010.eco,AR2S,6A2,682,Stop & Start supervisor
+AEE2010.eco,ARTIV,6B6,696,Front radar (distance alert / ACC / AEB)
+AEE2010.eco,AVE,74F,64F,Electric steering lock
+AEE2010.eco,AVP,733,713,Surround view camera
+AEE2010.eco,BAAS,732,712,Hands-free tailgate kick sensor
+AEE2010.eco,BCM,76B,66B,Power tailgate
+AEE2010.eco,BCP,6B7,697,Headlamp controller (levelling / directional)
+AEE2010.eco,BDM_C,76E,66E,Driver seat memory
+AEE2010.eco,BECB,6C4,604,Battery state sensor
+AEE2010.eco,BECH,731,711,Fuel operated heater
+AEE2010.eco,BML,741,641,Keyless entry and start module
+AEE2010.eco,BPGA,731,711,Power supply protection module
+AEE2010.eco,BSE,759,659,Lighting control module
+AEE2010.eco,BSI,752,652,Body control module / main gateway
+AEE2010.eco,BSM,747,647,Engine bay fuse/relay box
+AEE2010.eco,BSR,76C,66C,Trailer control module
+AEE2010.eco,BSS,754,654,Signalling control module
+AEE2010.eco,BTA,77C,67C,Standalone telematics unit
+AEE2010.eco,BTE,767,667,Retractable hardtop controller
+AEE2010.eco,BTEL,764,664,"Head unit (radio, phone, navigation)"
+AEE2010.eco,BVA,6A9,689,Gearbox control unit
+AEE2010.eco,CDC,771,671,CD changer
+AEE2010.eco,CDPL,74A,64A,Rain and light sensor
+AEE2010.eco,CLIM_AV,76D,66D,Climate control
+AEE2010.eco,CMB,75F,65F,Instrument cluster
+AEE2010.eco,CMM,6A8,688,Engine control unit
+AEE2010.eco,CSS,6B0,690,Suspension control unit
+AEE2010.eco,CVM,74A,64A,Multifunction windscreen camera
+AEE2010.eco,DAE,6B5,695,Electric power steering
+AEE2010.eco,DMTR,6BC,69C,Network voltage stabiliser
+AEE2010.eco,DSG,6AF,68F,Tyre pressure monitoring
+AEE2010.eco,ECR,71E,73E,Motorised seatbelt retractor
+AEE2010.eco,EDP_C,74B,64B,Driver door module
+AEE2010.eco,EMF,765,665,Multifunction display
+AEE2010.eco,ESM,58B,58A,Electronic shifter module
+AEE2010.eco,ESV,779,679,Wiper motor
+AEE2010.eco,FMUX,77B,67B,Centre console multiplexed controls
+AEE2010.eco,FSE,6B3,693,Electric parking brake
+AEE2010.eco,HDC,742,642,Steering column switch module
+AEE2010.eco,IDVR,763,663,Driving video recorder
+AEE2010.eco,LCE,745,645,Electronic key reader
+AEE2010.eco,MAE,75E,65E,Driving school controls
+AEE2010.eco,MATT,772,672,Cluster matrix display
+AEE2010.eco,MUS,6E6,626,Ultrasonic intrusion module
+AEE2010.eco,RAD,760,660,Radio
+AEE2010.eco,RBG,744,644,Airbag control unit
+AEE2010.eco,SCR,6A1,681,Urea injection (SCR) control unit
+AEE2010.eco,SIR,6E5,625,Alarm siren
+AEE2010.eco,TNB,6C3,603,Seatbelt/door warning display
+AEE2010.eco,VTH,770,670,Head-up display
+AEE2010.electric,AAS,75D,65D,Parking sensors
+AEE2010.electric,ABS,6AD,68D,ABS/ESP brake control unit
+AEE2010.electric,ARTIV,6B6,696,Front radar (distance alert / ACC / AEB)
+AEE2010.electric,AVAS,5B0,5AF,Pedestrian warning sound generator
+AEE2010.electric,BSI,752,652,Body control module / main gateway
+AEE2010.electric,BVA,6A9,689,Gearbox control unit
+AEE2010.electric,CMEL,6A6,686,Electric motor control unit
+AEE2010.electric,CMM,6A8,688,Engine control unit
+AEE2010.electric,CSS,6B0,690,Suspension control unit
+AEE2010.electric,EBB,5D0,5CF,Electric brake booster
+AEE2010.electric,HCU1,6A7,687,Hybrid control unit 1
+AEE2010.electric,OBC,6A5,685,On-board charger / DC-DC
+AEE2010.electric,RBG,744,644,Airbag control unit
+AEE2010.electric,TBMU,6B4,694,Traction battery management
+AEE2010.electric,VCU,6A2,682,Vehicle control unit
+AEE2010.electric,AVP,733,713,Surround view camera
+AEE2010.electric,BCP,6B7,697,Headlamp controller (levelling / directional)
+AEE2010.electric,BSM,747,647,Engine bay fuse/relay box
+AEE2010.electric,BTEL,764,664,"Head unit (radio, phone, navigation)"
+AEE2010.electric,CMB,75F,65F,Instrument cluster
+AEE2010.electric,CVM,74A,64A,Multifunction windscreen camera
+AEE2010.electric,ECR,71E,73E,Motorised seatbelt retractor
+AEE2010.electric,HCU2,6A6,686,Hybrid control unit 2
+AEE2010.electric,IDVR,763,663,Driving video recorder
+AEE2010.electric,RAD,760,660,Radio
+AEE2010.electric,RMCU,6A7,687,Rear electric motor control unit
+AEE2010.electric,ADDGO,775,675,Diesel additive (FAP) pump
+AEE2010.electric,ALARM,75C,65C,Alarm module
+AEE2010.electric,AMPLI,77D,67D,Audio amplifier
+AEE2010.electric,AR2S,6A2,682,Stop & Start supervisor
+AEE2010.electric,AUTO_GEARBOX_SWITCH,74D,64D,Gear selector (auto gearbox switch)
+AEE2010.electric,AVE,74F,64F,Electric steering lock
+AEE2010.electric,BAAS,732,712,Hands-free tailgate kick sensor
+AEE2010.electric,BCM,76B,66B,Power tailgate
+AEE2010.electric,BDCP,749,649,Pedestrian impact detection
+AEE2010.electric,BDM_C,76E,66E,Driver seat memory
+AEE2010.electric,BDM_P,76F,66F,Passenger seat memory
+AEE2010.electric,BDSGS,6BB,69B,48V belt starter generator
+AEE2010.electric,BEBA,6BB,69B,Active engine mount / vibration cancelling
+AEE2010.electric,BECB,6C4,604,Battery state sensor
+AEE2010.electric,BECH,731,711,Fuel operated heater
+AEE2010.electric,BHI,6B1,691,Hydractive suspension unit
+AEE2010.electric,BML,741,641,Keyless entry and start module
+AEE2010.electric,BPGA,731,711,Power supply protection module
+AEE2010.electric,BPL,6C2,602,Interior lighting module
+AEE2010.electric,BRHF,746,646,Remote control receiver
+AEE2010.electric,BRNC,733,713,Seat heating module
+AEE2010.electric,BSE,759,659,Lighting control module
+AEE2010.electric,BSG,748,648,Generic body control module
+AEE2010.electric,BSR,76C,66C,Trailer control module
+AEE2010.electric,BSRF,77F,67F,Radio frequency supervision (smart antenna)
+AEE2010.electric,BSS,754,654,Signalling control module
+AEE2010.electric,BSTL,762,662,Lane departure warning
+AEE2010.electric,BTA,77C,67C,Standalone telematics unit
+AEE2010.electric,BTE,767,667,Retractable hardtop controller
+AEE2010.electric,BVN,5AC,58C,Night vision
+AEE2010.electric,CAAR,6B8,698,Rear height corrector
+AEE2010.electric,CAFR,753,653,Inside rear view mirror
+AEE2010.electric,CCE,737,717,Electric A/C compressor
+AEE2010.electric,CDC,771,671,CD changer
+AEE2010.electric,CDPL,74A,64A,Rain and light sensor
+AEE2010.electric,CGPL,6AC,68C,LPG control unit
+AEE2010.electric,CLIM_AR,778,678,Rear climate control
+AEE2010.electric,CLIM_AV,76D,66D,Climate control
+AEE2010.electric,CTPA,737,717,Air PTC heater
+AEE2010.electric,CTPE,731,711,Water PTC heater
+AEE2010.electric,DAE,6B5,695,Electric power steering
+AEE2010.electric,DEF,774,674,Mobile rear spoiler
+AEE2010.electric,DMTR,6BC,69C,Network voltage stabiliser
+AEE2010.electric,DSG,6AF,68F,Tyre pressure monitoring
+AEE2010.electric,ECB,6A3,683,Electronic circuit breaker
+AEE2010.electric,EDP_C,74B,64B,Driver door module
+AEE2010.electric,EMF,765,665,Multifunction display
+AEE2010.electric,EPLU,5CA,5AA,Electric park lock
+AEE2010.electric,ESM,58B,58A,Electronic shifter module
+AEE2010.electric,ESV,779,679,Wiper motor
+AEE2010.electric,FEU_AR,732,712,Rear lamps (animated)
+AEE2010.electric,FMUX,77B,67B,Centre console multiplexed controls
+AEE2010.electric,FSE,6B3,693,Electric parking brake
+AEE2010.electric,HDC,742,642,Steering column switch module
+AEE2010.electric,HSW,6C8,628,Heated steering wheel
+AEE2010.electric,IHU,6AC,68C,Injector heater unit
+AEE2010.electric,IVC_D,761,661,Driver monitoring camera
+AEE2010.electric,LCE,745,645,Electronic key reader
+AEE2010.electric,MAE,75E,65E,Driving school controls
+AEE2010.electric,MATT,772,672,Cluster matrix display
+AEE2010.electric,MCM,6BD,69D,Multifunction switch wheel
+AEE2010.electric,MDPLC,755,655,Sliding side door module
+AEE2010.electric,MDPLC_D,756,656,Right sliding side door module
+AEE2010.electric,MEAP,6E7,627,Active grille shutter
+AEE2010.electric,MJP,731,711,Fuel pump / gauge module
+AEE2010.electric,MUS,6E6,626,Ultrasonic intrusion module
+AEE2010.electric,OCS,733,713,Occupant classification sensor
+AEE2010.electric,PIU,6A8,688,Power interface unit (electric drive)
+AEE2010.electric,SAM,75B,65B,Blind spot monitoring
+AEE2010.electric,SCR,6A1,681,Urea injection (SCR) control unit
+AEE2010.electric,SDCM,741,641,Short distance communication module (keyless)
+AEE2010.electric,SIR,6E5,625,Alarm siren
+AEE2010.electric,SPB,733,713,Pneumatic seat module (massage/lumbar)
+AEE2010.electric,TELLTALE_BOX,72E,70E,Telltale box
+AEE2010.electric,TNB,6C3,603,Seatbelt/door warning display
+AEE2010.electric,TO1,768,668,Sunroof
+AEE2010.electric,VTH,770,670,Head-up display
+AEE2010.electric,WLC,766,666,Wireless phone charger
+AEE2010.ev,AAS,75D,65D,Parking sensors
+AEE2010.ev,ABS,6AD,68D,ABS/ESP brake control unit
+AEE2010.ev,ARTIV,6B6,696,Front radar (distance alert / ACC / AEB)
+AEE2010.ev,AVP,733,713,Surround view camera
+AEE2010.ev,BCP,6B7,697,Headlamp controller (levelling / directional)
+AEE2010.ev,BSI,752,652,Body control module / main gateway
+AEE2010.ev,BSM,747,647,Engine bay fuse/relay box
+AEE2010.ev,BTEL,764,664,"Head unit (radio, phone, navigation)"
+AEE2010.ev,BVA,6A9,689,Gearbox control unit
+AEE2010.ev,CMB,75F,65F,Instrument cluster
+AEE2010.ev,CMM,6A8,688,Engine control unit
+AEE2010.ev,CVM,74A,64A,Multifunction windscreen camera
+AEE2010.ev,ECR,71E,73E,Motorised seatbelt retractor
+AEE2010.ev,HCU2,6A6,686,Hybrid control unit 2
+AEE2010.ev,IDVR,763,663,Driving video recorder
+AEE2010.ev,RAD,760,660,Radio
+AEE2010.ev,RMCU,6A7,687,Rear electric motor control unit
+AEE2010.ev,ADDGO,775,675,Diesel additive (FAP) pump
+AEE2010.ev,ALARM,75C,65C,Alarm module
+AEE2010.ev,AMPLI,77D,67D,Audio amplifier
+AEE2010.ev,AR2S,6A2,682,Stop & Start supervisor
+AEE2010.ev,AUTO_GEARBOX_SWITCH,74D,64D,Gear selector (auto gearbox switch)
+AEE2010.ev,AVAS,5B0,5AF,Pedestrian warning sound generator
+AEE2010.ev,AVE,74F,64F,Electric steering lock
+AEE2010.ev,BAAS,732,712,Hands-free tailgate kick sensor
+AEE2010.ev,BCM,76B,66B,Power tailgate
+AEE2010.ev,BDCP,749,649,Pedestrian impact detection
+AEE2010.ev,BDM_C,76E,66E,Driver seat memory
+AEE2010.ev,BDM_P,76F,66F,Passenger seat memory
+AEE2010.ev,BDSGS,6BB,69B,48V belt starter generator
+AEE2010.ev,BEBA,6BB,69B,Active engine mount / vibration cancelling
+AEE2010.ev,BECB,6C4,604,Battery state sensor
+AEE2010.ev,BECH,731,711,Fuel operated heater
+AEE2010.ev,BHI,6B1,691,Hydractive suspension unit
+AEE2010.ev,BML,741,641,Keyless entry and start module
+AEE2010.ev,BPGA,731,711,Power supply protection module
+AEE2010.ev,BPL,6C2,602,Interior lighting module
+AEE2010.ev,BRHF,746,646,Remote control receiver
+AEE2010.ev,BRNC,733,713,Seat heating module
+AEE2010.ev,BSE,759,659,Lighting control module
+AEE2010.ev,BSG,748,648,Generic body control module
+AEE2010.ev,BSR,76C,66C,Trailer control module
+AEE2010.ev,BSRF,77F,67F,Radio frequency supervision (smart antenna)
+AEE2010.ev,BSS,754,654,Signalling control module
+AEE2010.ev,BSTL,762,662,Lane departure warning
+AEE2010.ev,BTA,77C,67C,Standalone telematics unit
+AEE2010.ev,BTE,767,667,Retractable hardtop controller
+AEE2010.ev,BVN,5AC,58C,Night vision
+AEE2010.ev,CAAR,6B8,698,Rear height corrector
+AEE2010.ev,CAFR,753,653,Inside rear view mirror
+AEE2010.ev,CCE,737,717,Electric A/C compressor
+AEE2010.ev,CDC,771,671,CD changer
+AEE2010.ev,CDPL,74A,64A,Rain and light sensor
+AEE2010.ev,CGPL,6AC,68C,LPG control unit
+AEE2010.ev,CLIM_AR,778,678,Rear climate control
+AEE2010.ev,CLIM_AV,76D,66D,Climate control
+AEE2010.ev,CMEL,6A6,686,Electric motor control unit
+AEE2010.ev,CSS,6B0,690,Suspension control unit
+AEE2010.ev,CTPA,737,717,Air PTC heater
+AEE2010.ev,CTPE,731,711,Water PTC heater
+AEE2010.ev,DAE,6B5,695,Electric power steering
+AEE2010.ev,DEF,774,674,Mobile rear spoiler
+AEE2010.ev,DMTR,6BC,69C,Network voltage stabiliser
+AEE2010.ev,DSG,6AF,68F,Tyre pressure monitoring
+AEE2010.ev,EBB,5D0,5CF,Electric brake booster
+AEE2010.ev,ECB,6A3,683,Electronic circuit breaker
+AEE2010.ev,EDP_C,74B,64B,Driver door module
+AEE2010.ev,EMF,765,665,Multifunction display
+AEE2010.ev,EPLU,5CA,5AA,Electric park lock
+AEE2010.ev,ESM,58B,58A,Electronic shifter module
+AEE2010.ev,ESV,779,679,Wiper motor
+AEE2010.ev,FEU_AR,732,712,Rear lamps (animated)
+AEE2010.ev,FMUX,77B,67B,Centre console multiplexed controls
+AEE2010.ev,FSE,6B3,693,Electric parking brake
+AEE2010.ev,HCU1,6A7,687,Hybrid control unit 1
+AEE2010.ev,HDC,742,642,Steering column switch module
+AEE2010.ev,HSW,6C8,628,Heated steering wheel
+AEE2010.ev,IHU,6AC,68C,Injector heater unit
+AEE2010.ev,IVC_D,761,661,Driver monitoring camera
+AEE2010.ev,LCE,745,645,Electronic key reader
+AEE2010.ev,MAE,75E,65E,Driving school controls
+AEE2010.ev,MATT,772,672,Cluster matrix display
+AEE2010.ev,MCM,6BD,69D,Multifunction switch wheel
+AEE2010.ev,MDPLC,755,655,Sliding side door module
+AEE2010.ev,MDPLC_D,756,656,Right sliding side door module
+AEE2010.ev,MEAP,6E7,627,Active grille shutter
+AEE2010.ev,MJP,731,711,Fuel pump / gauge module
+AEE2010.ev,MUS,6E6,626,Ultrasonic intrusion module
+AEE2010.ev,OBC,6A5,685,On-board charger / DC-DC
+AEE2010.ev,OCS,733,713,Occupant classification sensor
+AEE2010.ev,PIU,6A8,688,Power interface unit (electric drive)
+AEE2010.ev,RBG,744,644,Airbag control unit
+AEE2010.ev,SAM,75B,65B,Blind spot monitoring
+AEE2010.ev,SCR,6A1,681,Urea injection (SCR) control unit
+AEE2010.ev,SDCM,741,641,Short distance communication module (keyless)
+AEE2010.ev,SIR,6E5,625,Alarm siren
+AEE2010.ev,SPB,733,713,Pneumatic seat module (massage/lumbar)
+AEE2010.ev,TBMU,6B4,694,Traction battery management
+AEE2010.ev,TELLTALE_BOX,72E,70E,Telltale box
+AEE2010.ev,TNB,6C3,603,Seatbelt/door warning display
+AEE2010.ev,TO1,768,668,Sunroof
+AEE2010.ev,VCU,6A2,682,Vehicle control unit
+AEE2010.ev,VTH,770,670,Head-up display
+AEE2010.ev,WLC,766,666,Wireless phone charger
+AEE2010.ev_eco,ABS,6AD,68D,ABS/ESP brake control unit
+AEE2010.ev_eco,ARTIV,6B6,696,Front radar (distance alert / ACC / AEB)
+AEE2010.ev_eco,BCP,6B7,697,Headlamp controller (levelling / directional)
+AEE2010.ev_eco,BSI,752,652,Body control module / main gateway
+AEE2010.ev_eco,BSM,747,647,Engine bay fuse/relay box
+AEE2010.ev_eco,BSRF,77F,67F,Radio frequency supervision (smart antenna)
+AEE2010.ev_eco,BTEL,764,664,"Head unit (radio, phone, navigation)"
+AEE2010.ev_eco,BVA,6A9,689,Gearbox control unit
+AEE2010.ev_eco,CMM,6A8,688,Engine control unit
+AEE2010.ev_eco,CSS,6B0,690,Suspension control unit
+AEE2010.ev_eco,CVM,74A,64A,Multifunction windscreen camera
+AEE2010.ev_eco,ECB,6A3,683,Electronic circuit breaker
+AEE2010.ev_eco,ECR,71E,73E,Motorised seatbelt retractor
+AEE2010.ev_eco,HCU2,6A6,686,Hybrid control unit 2
+AEE2010.ev_eco,RAD,760,660,Radio
+AEE2010.ev_eco,VCU,6A2,682,Vehicle control unit
+AEE2010.ev_eco,AAS,75D,65D,Parking sensors
+AEE2010.ev_eco,ADDGO,775,675,Diesel additive (FAP) pump
+AEE2010.ev_eco,ALARM,75C,65C,Alarm module
+AEE2010.ev_eco,AMPLI,77D,67D,Audio amplifier
+AEE2010.ev_eco,AR2S,6A2,682,Stop & Start supervisor
+AEE2010.ev_eco,AVE,74F,64F,Electric steering lock
+AEE2010.ev_eco,AVP,733,713,Surround view camera
+AEE2010.ev_eco,BAAS,732,712,Hands-free tailgate kick sensor
+AEE2010.ev_eco,BCM,76B,66B,Power tailgate
+AEE2010.ev_eco,BDM_C,76E,66E,Driver seat memory
+AEE2010.ev_eco,BECB,6C4,604,Battery state sensor
+AEE2010.ev_eco,BECH,731,711,Fuel operated heater
+AEE2010.ev_eco,BML,741,641,Keyless entry and start module
+AEE2010.ev_eco,BPGA,731,711,Power supply protection module
+AEE2010.ev_eco,BSE,759,659,Lighting control module
+AEE2010.ev_eco,BSR,76C,66C,Trailer control module
+AEE2010.ev_eco,BSS,754,654,Signalling control module
+AEE2010.ev_eco,BTA,77C,67C,Standalone telematics unit
+AEE2010.ev_eco,BTE,767,667,Retractable hardtop controller
+AEE2010.ev_eco,CDC,771,671,CD changer
+AEE2010.ev_eco,CDPL,74A,64A,Rain and light sensor
+AEE2010.ev_eco,CLIM_AV,76D,66D,Climate control
+AEE2010.ev_eco,CMB,75F,65F,Instrument cluster
+AEE2010.ev_eco,DAE,6B5,695,Electric power steering
+AEE2010.ev_eco,DMTR,6BC,69C,Network voltage stabiliser
+AEE2010.ev_eco,DSG,6AF,68F,Tyre pressure monitoring
+AEE2010.ev_eco,EDP_C,74B,64B,Driver door module
+AEE2010.ev_eco,EMF,765,665,Multifunction display
+AEE2010.ev_eco,ESM,58B,58A,Electronic shifter module
+AEE2010.ev_eco,ESV,779,679,Wiper motor
+AEE2010.ev_eco,FMUX,77B,67B,Centre console multiplexed controls
+AEE2010.ev_eco,FSE,6B3,693,Electric parking brake
+AEE2010.ev_eco,HDC,742,642,Steering column switch module
+AEE2010.ev_eco,IDVR,763,663,Driving video recorder
+AEE2010.ev_eco,LCE,745,645,Electronic key reader
+AEE2010.ev_eco,MAE,75E,65E,Driving school controls
+AEE2010.ev_eco,MATT,772,672,Cluster matrix display
+AEE2010.ev_eco,MUS,6E6,626,Ultrasonic intrusion module
+AEE2010.ev_eco,RBG,744,644,Airbag control unit
+AEE2010.ev_eco,SCR,6A1,681,Urea injection (SCR) control unit
+AEE2010.ev_eco,SIR,6E5,625,Alarm siren
+AEE2010.ev_eco,TNB,6C3,603,Seatbelt/door warning display
+AEE2010.ev_eco,VTH,770,670,Head-up display
+AEE2010.full,AAS,75D,65D,Parking sensors
+AEE2010.full,ABS,6AD,68D,ABS/ESP brake control unit
+AEE2010.full,ADDGO,775,675,Diesel additive (FAP) pump
+AEE2010.full,ALARM,75C,65C,Alarm module
+AEE2010.full,AMPLI,77D,67D,Audio amplifier
+AEE2010.full,AR2S,6A2,682,Stop & Start supervisor
+AEE2010.full,ARTIV,6B6,696,Front radar (distance alert / ACC / AEB)
+AEE2010.full,AUTO_GEARBOX_SWITCH,74D,64D,Gear selector (auto gearbox switch)
+AEE2010.full,AVAS,5B0,5AF,Pedestrian warning sound generator
+AEE2010.full,AVE,74F,64F,Electric steering lock
+AEE2010.full,AVP,733,713,Surround view camera
+AEE2010.full,BAAS,732,712,Hands-free tailgate kick sensor
+AEE2010.full,BCM,76B,66B,Power tailgate
+AEE2010.full,BCP,6B7,697,Headlamp controller (levelling / directional)
+AEE2010.full,BDCP,749,649,Pedestrian impact detection
+AEE2010.full,BDM_C,76E,66E,Driver seat memory
+AEE2010.full,BDM_P,76F,66F,Passenger seat memory
+AEE2010.full,BDSGS,6BB,69B,48V belt starter generator
+AEE2010.full,BEBA,6BB,69B,Active engine mount / vibration cancelling
+AEE2010.full,BECB,6C4,604,Battery state sensor
+AEE2010.full,BECH,731,711,Fuel operated heater
+AEE2010.full,BHI,6B1,691,Hydractive suspension unit
+AEE2010.full,BML,741,641,Keyless entry and start module
+AEE2010.full,BPGA,731,711,Power supply protection module
+AEE2010.full,BPL,6C2,602,Interior lighting module
+AEE2010.full,BRHF,746,646,Remote control receiver
+AEE2010.full,BRNC,733,713,Seat heating module
+AEE2010.full,BSE,759,659,Lighting control module
+AEE2010.full,BSG,748,648,Generic body control module
+AEE2010.full,BSI,752,652,Body control module / main gateway
+AEE2010.full,BSM,747,647,Engine bay fuse/relay box
+AEE2010.full,BSR,76C,66C,Trailer control module
+AEE2010.full,BSRF,77F,67F,Radio frequency supervision (smart antenna)
+AEE2010.full,BSS,754,654,Signalling control module
+AEE2010.full,BSTL,762,662,Lane departure warning
+AEE2010.full,BTA,77C,67C,Standalone telematics unit
+AEE2010.full,BTE,767,667,Retractable hardtop controller
+AEE2010.full,BTEL,764,664,"Head unit (radio, phone, navigation)"
+AEE2010.full,BVA,6A9,689,Gearbox control unit
+AEE2010.full,BVN,5AC,58C,Night vision
+AEE2010.full,CAAR,6B8,698,Rear height corrector
+AEE2010.full,CAFR,753,653,Inside rear view mirror
+AEE2010.full,CCE,737,717,Electric A/C compressor
+AEE2010.full,CDC,771,671,CD changer
+AEE2010.full,CDPL,74A,64A,Rain and light sensor
+AEE2010.full,CGPL,6AC,68C,LPG control unit
+AEE2010.full,CLIM_AR,778,678,Rear climate control
+AEE2010.full,CLIM_AV,76D,66D,Climate control
+AEE2010.full,CMB,75F,65F,Instrument cluster
+AEE2010.full,CMEL,6A6,686,Electric motor control unit
+AEE2010.full,CMM,6A8,688,Engine control unit
+AEE2010.full,CSS,6B0,690,Suspension control unit
+AEE2010.full,CTPA,737,717,Air PTC heater
+AEE2010.full,CTPE,731,711,Water PTC heater
+AEE2010.full,CVM,74A,64A,Multifunction windscreen camera
+AEE2010.full,DAE,6B5,695,Electric power steering
+AEE2010.full,DEF,774,674,Mobile rear spoiler
+AEE2010.full,DMTR,6BC,69C,Network voltage stabiliser
+AEE2010.full,DSG,6AF,68F,Tyre pressure monitoring
+AEE2010.full,EBB,5D0,5CF,Electric brake booster
+AEE2010.full,ECB,6A3,683,Electronic circuit breaker
+AEE2010.full,ECR,71E,73E,Motorised seatbelt retractor
+AEE2010.full,EDP_C,74B,64B,Driver door module
+AEE2010.full,EMF,765,665,Multifunction display
+AEE2010.full,EPLU,5CA,5AA,Electric park lock
+AEE2010.full,ESM,58B,58A,Electronic shifter module
+AEE2010.full,ESV,779,679,Wiper motor
+AEE2010.full,FEU_AR,732,712,Rear lamps (animated)
+AEE2010.full,FMUX,77B,67B,Centre console multiplexed controls
+AEE2010.full,FSE,6B3,693,Electric parking brake
+AEE2010.full,HCU1,6A7,687,Hybrid control unit 1
+AEE2010.full,HCU2,6A6,686,Hybrid control unit 2
+AEE2010.full,HDC,742,642,Steering column switch module
+AEE2010.full,HSW,6C8,628,Heated steering wheel
+AEE2010.full,IDVR,763,663,Driving video recorder
+AEE2010.full,IHU,6AC,68C,Injector heater unit
+AEE2010.full,IVC_D,761,661,Driver monitoring camera
+AEE2010.full,LCE,745,645,Electronic key reader
+AEE2010.full,MAE,75E,65E,Driving school controls
+AEE2010.full,MATT,772,672,Cluster matrix display
+AEE2010.full,MCM,6BD,69D,Multifunction switch wheel
+AEE2010.full,MDPLC,755,655,Sliding side door module
+AEE2010.full,MDPLC_D,756,656,Right sliding side door module
+AEE2010.full,MEAP,6E7,627,Active grille shutter
+AEE2010.full,MJP,731,711,Fuel pump / gauge module
+AEE2010.full,MUS,6E6,626,Ultrasonic intrusion module
+AEE2010.full,OBC,6A5,685,On-board charger / DC-DC
+AEE2010.full,OCS,733,713,Occupant classification sensor
+AEE2010.full,PIU,6A8,688,Power interface unit (electric drive)
+AEE2010.full,RAD,760,660,Radio
+AEE2010.full,RBG,744,644,Airbag control unit
+AEE2010.full,RMCU,6A7,687,Rear electric motor control unit
+AEE2010.full,SAM,75B,65B,Blind spot monitoring
+AEE2010.full,SCR,6A1,681,Urea injection (SCR) control unit
+AEE2010.full,SDCM,741,641,Short distance communication module (keyless)
+AEE2010.full,SIR,6E5,625,Alarm siren
+AEE2010.full,SPB,733,713,Pneumatic seat module (massage/lumbar)
+AEE2010.full,TBMU,6B4,694,Traction battery management
+AEE2010.full,TELLTALE_BOX,72E,70E,Telltale box
+AEE2010.full,TNB,6C3,603,Seatbelt/door warning display
+AEE2010.full,TO1,768,668,Sunroof
+AEE2010.full,VCU,6A2,682,Vehicle control unit
+AEE2010.full,VTH,770,670,Head-up display
+AEE2010.full,WLC,766,666,Wireless phone charger
+AEE2010.hybrid,AAS,75D,65D,Parking sensors
+AEE2010.hybrid,ABS,6AD,68D,ABS/ESP brake control unit
+AEE2010.hybrid,AR2S,6A2,682,Stop & Start supervisor
+AEE2010.hybrid,ARTIV,6B6,696,Front radar (distance alert / ACC / AEB)
+AEE2010.hybrid,BCP,6B7,697,Headlamp controller (levelling / directional)
+AEE2010.hybrid,BEBA,6BB,69B,Active engine mount / vibration cancelling
+AEE2010.hybrid,BHI,6B1,691,Hydractive suspension unit
+AEE2010.hybrid,BSI,752,652,Body control module / main gateway
+AEE2010.hybrid,BSM,747,647,Engine bay fuse/relay box
+AEE2010.hybrid,BVA,6A9,689,Gearbox control unit
+AEE2010.hybrid,BVN,5AC,58C,Night vision
+AEE2010.hybrid,CAAR,6B8,698,Rear height corrector
+AEE2010.hybrid,CMEL,6A6,686,Electric motor control unit
+AEE2010.hybrid,CMM,6A8,688,Engine control unit
+AEE2010.hybrid,CSS,6B0,690,Suspension control unit
+AEE2010.hybrid,CVM,74A,64A,Multifunction windscreen camera
+AEE2010.hybrid,DAE,6B5,695,Electric power steering
+AEE2010.hybrid,DSG,6AF,68F,Tyre pressure monitoring
+AEE2010.hybrid,ESM,58B,58A,Electronic shifter module
+AEE2010.hybrid,FSE,6B3,693,Electric parking brake
+AEE2010.hybrid,HCU1,6A7,687,Hybrid control unit 1
+AEE2010.hybrid,HCU2,6A6,686,Hybrid control unit 2
+AEE2010.hybrid,MCM,6BD,69D,Multifunction switch wheel
+AEE2010.hybrid,TBMU,6B4,694,Traction battery management
+AEE2010.hybrid,VCU,6A2,682,Vehicle control unit
+AEE2010.hybrid,ADDGO,775,675,Diesel additive (FAP) pump
+AEE2010.hybrid,ALARM,75C,65C,Alarm module
+AEE2010.hybrid,AMPLI,77D,67D,Audio amplifier
+AEE2010.hybrid,AUTO_GEARBOX_SWITCH,74D,64D,Gear selector (auto gearbox switch)
+AEE2010.hybrid,AVAS,5B0,5AF,Pedestrian warning sound generator
+AEE2010.hybrid,AVE,74F,64F,Electric steering lock
+AEE2010.hybrid,AVP,733,713,Surround view camera
+AEE2010.hybrid,BAAS,732,712,Hands-free tailgate kick sensor
+AEE2010.hybrid,BCM,76B,66B,Power tailgate
+AEE2010.hybrid,BDCP,749,649,Pedestrian impact detection
+AEE2010.hybrid,BDM_C,76E,66E,Driver seat memory
+AEE2010.hybrid,BDM_P,76F,66F,Passenger seat memory
+AEE2010.hybrid,BDSGS,6BB,69B,48V belt starter generator
+AEE2010.hybrid,BECB,6C4,604,Battery state sensor
+AEE2010.hybrid,BECH,731,711,Fuel operated heater
+AEE2010.hybrid,BML,741,641,Keyless entry and start module
+AEE2010.hybrid,BPGA,731,711,Power supply protection module
+AEE2010.hybrid,BPL,6C2,602,Interior lighting module
+AEE2010.hybrid,BRHF,746,646,Remote control receiver
+AEE2010.hybrid,BRNC,733,713,Seat heating module
+AEE2010.hybrid,BSE,759,659,Lighting control module
+AEE2010.hybrid,BSG,748,648,Generic body control module
+AEE2010.hybrid,BSR,76C,66C,Trailer control module
+AEE2010.hybrid,BSRF,77F,67F,Radio frequency supervision (smart antenna)
+AEE2010.hybrid,BSS,754,654,Signalling control module
+AEE2010.hybrid,BSTL,762,662,Lane departure warning
+AEE2010.hybrid,BTA,77C,67C,Standalone telematics unit
+AEE2010.hybrid,BTE,767,667,Retractable hardtop controller
+AEE2010.hybrid,BTEL,764,664,"Head unit (radio, phone, navigation)"
+AEE2010.hybrid,CAFR,753,653,Inside rear view mirror
+AEE2010.hybrid,CCE,737,717,Electric A/C compressor
+AEE2010.hybrid,CDC,771,671,CD changer
+AEE2010.hybrid,CDPL,74A,64A,Rain and light sensor
+AEE2010.hybrid,CGPL,6AC,68C,LPG control unit
+AEE2010.hybrid,CLIM_AR,778,678,Rear climate control
+AEE2010.hybrid,CLIM_AV,76D,66D,Climate control
+AEE2010.hybrid,CMB,75F,65F,Instrument cluster
+AEE2010.hybrid,CTPA,737,717,Air PTC heater
+AEE2010.hybrid,CTPE,731,711,Water PTC heater
+AEE2010.hybrid,DEF,774,674,Mobile rear spoiler
+AEE2010.hybrid,DMTR,6BC,69C,Network voltage stabiliser
+AEE2010.hybrid,EBB,5D0,5CF,Electric brake booster
+AEE2010.hybrid,ECB,6A3,683,Electronic circuit breaker
+AEE2010.hybrid,ECR,71E,73E,Motorised seatbelt retractor
+AEE2010.hybrid,EDP_C,74B,64B,Driver door module
+AEE2010.hybrid,EMF,765,665,Multifunction display
+AEE2010.hybrid,EPLU,5CA,5AA,Electric park lock
+AEE2010.hybrid,ESV,779,679,Wiper motor
+AEE2010.hybrid,FEU_AR,732,712,Rear lamps (animated)
+AEE2010.hybrid,FMUX,77B,67B,Centre console multiplexed controls
+AEE2010.hybrid,HDC,742,642,Steering column switch module
+AEE2010.hybrid,HSW,6C8,628,Heated steering wheel
+AEE2010.hybrid,IDVR,763,663,Driving video recorder
+AEE2010.hybrid,IHU,6AC,68C,Injector heater unit
+AEE2010.hybrid,IVC_D,761,661,Driver monitoring camera
+AEE2010.hybrid,LCE,745,645,Electronic key reader
+AEE2010.hybrid,MAE,75E,65E,Driving school controls
+AEE2010.hybrid,MATT,772,672,Cluster matrix display
+AEE2010.hybrid,MDPLC,755,655,Sliding side door module
+AEE2010.hybrid,MDPLC_D,756,656,Right sliding side door module
+AEE2010.hybrid,MEAP,6E7,627,Active grille shutter
+AEE2010.hybrid,MJP,731,711,Fuel pump / gauge module
+AEE2010.hybrid,MUS,6E6,626,Ultrasonic intrusion module
+AEE2010.hybrid,OBC,6A5,685,On-board charger / DC-DC
+AEE2010.hybrid,OCS,733,713,Occupant classification sensor
+AEE2010.hybrid,PIU,6A8,688,Power interface unit (electric drive)
+AEE2010.hybrid,RAD,760,660,Radio
+AEE2010.hybrid,RBG,744,644,Airbag control unit
+AEE2010.hybrid,RMCU,6A7,687,Rear electric motor control unit
+AEE2010.hybrid,SAM,75B,65B,Blind spot monitoring
+AEE2010.hybrid,SCR,6A1,681,Urea injection (SCR) control unit
+AEE2010.hybrid,SDCM,741,641,Short distance communication module (keyless)
+AEE2010.hybrid,SIR,6E5,625,Alarm siren
+AEE2010.hybrid,SPB,733,713,Pneumatic seat module (massage/lumbar)
+AEE2010.hybrid,TELLTALE_BOX,72E,70E,Telltale box
+AEE2010.hybrid,TNB,6C3,603,Seatbelt/door warning display
+AEE2010.hybrid,TO1,768,668,Sunroof
+AEE2010.hybrid,VTH,770,670,Head-up display
+AEE2010.hybrid,WLC,766,666,Wireless phone charger

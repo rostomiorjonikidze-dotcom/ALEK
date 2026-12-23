@@ -240,6 +240,8 @@ final class UITests: XCTestCase {
         try audit("შედეგი"); tab("მთავარი"); try audit("მთავარი"); tab("ისტორია"); try audit("ისტორია"); tab("მექანიკოსი"); try audit("მექანიკოსი")
         tab("სენსორები"); see(app.buttons.matching(identifier: "sensor").firstMatch, 40); try audit("სენსორები")
         tab("მექანიკოსი"); reach(app.buttons["tool-settings"]).tap(); try audit("პარამეტრები")
+        // ძველი მანქანა: მთავარზე ჩანს „ABS და ბალიშები არ შემოწმებულა“, ანგარიშში კი მიზეზები
+        app.terminate(); launch("light", ["-kline"]); demoScan(); tab("მთავარი"); see(text("ABS და ბალიშები არ შემოწმებულა")); try audit("მთავარი, K-Line")
         for i in issues { print("AUDIT ხარვეზი", i) }
         XCTAssertTrue(issues.isEmpty, issues.joined(separator: "\n"))
     }
