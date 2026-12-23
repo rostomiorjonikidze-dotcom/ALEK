@@ -72,7 +72,7 @@ jobs:
       - name: დამოუკიდებელი ემულატორი
         if: matrix.name == 'unit'
         run: |
-          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install "setuptools<80" wheel && "$RUNNER_TEMP/venv/bin/pip" -q install --no-build-isolation ELM327-emulator==4.0.0   # 3.0.x ძრავის მოთხოვნას საერთო მისამართზე შეცდომით უარყოფს
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install "setuptools<80" wheel && env -u GITHUB_RUN_NUMBER "$RUNNER_TEMP/venv/bin/pip" -q install --no-build-isolation ELM327-emulator==4.0.0   # 3.0.x ძრავის მოთხოვნას საერთო მისამართზე შეცდომით უარყოფს
           "$RUNNER_TEMP/venv/bin/pip" list | grep -i elm
           nohup "$RUNNER_TEMP/venv/bin/python" -m elm -n 35000 -s car -d >"$RUNNER_TEMP/elm.log" 2>&1 &
           for i in $(seq 20); do nc -z 127.0.0.1 35000 && break; sleep 1; done
