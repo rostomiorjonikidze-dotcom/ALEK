@@ -46,7 +46,6 @@ jobs:
         with: { name: build-intel, path: mobile/ALEKDiagnosticUltraMax/out, retention-days: 14 }
   test:
     name: iPhone 15 სიმულატორი, ${{ matrix.name }}
-    needs: build-intel
     runs-on: macos-15
     timeout-minutes: 60
     strategy:

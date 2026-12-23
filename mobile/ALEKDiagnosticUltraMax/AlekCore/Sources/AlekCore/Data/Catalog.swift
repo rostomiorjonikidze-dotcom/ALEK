@@ -56,6 +56,14 @@ public final class Catalog: @unchecked Sendable {
 
     public struct Model: Sendable, Equatable, Identifiable, Hashable { public var id: String { name }; public let name: String; public let y0: Int?; public let y1: Int?
         public init(name: String, y0: Int?, y1: Int?) { self.name = name; self.y0 = y0; self.y1 = y1 }
+
+        /// ღია წყაროს წლები მიახლოებითია (მაგ. Alfa Romeo 4C: 2010–2013), ამიტომ დანარჩენი წლებიც ასარჩევია და მხოლოდ მეორე რიგში დგას
+        public func years(now: Int) -> (known: [Int], other: [Int]) {
+            let all = Array((1980...(now + 1)).reversed())
+            guard let a = y0 else { return (all.filter { $0 >= 1990 }, all.filter { $0 < 1990 }) }
+            let b = y1 ?? now + 1, known = all.filter { $0 >= a && $0 <= b }
+            return known.isEmpty ? (all, []) : (known, all.filter { !known.contains($0) })
+        }
     }
 
     public static func norm(_ s: String) -> String {

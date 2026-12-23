@@ -97,18 +97,26 @@ struct YearPicker: View {
     let make: String
     let model: Catalog.Model
     let done: (VehicleProfile) -> Void
+    @State private var more = false
     var body: some View {
-        let now = Calendar(identifier: .gregorian).component(.year, from: .now) + 1
-        let hi = min(model.y1 ?? now, now), lo = min(max(model.y0 ?? 1990, 1980), hi)
+        let y = model.years(now: Calendar(identifier: .gregorian).component(.year, from: .now))
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 12)], spacing: 12) {
-                ForEach((lo...hi).reversed(), id: \.self) { y in
-                    NavigationLink { EnginePicker(make: make, model: model.name, year: y, done: done) } label: {
-                        Text(String(y)).font(.title3.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 56).background(Color.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    }.buttonStyle(PressStyle()).accessibilityIdentifier("year-\(y)")
+            VStack(spacing: 24) {
+                grid(y.known)
+                if more { grid(y.other).transition(.opacity) } else if !y.other.isEmpty {
+                    Button { withAnimation(.smooth) { more = true } } label: { Label("სხვა წელი", systemImage: "calendar") }.buttonStyle(SoftButton()).accessibilityIdentifier("year-more")
                 }
             }.padding(20)
         }.screen("წელი")
+    }
+    private func grid(_ l: [Int]) -> some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 12)], spacing: 12) {
+            ForEach(l, id: \.self) { y in
+                NavigationLink { EnginePicker(make: make, model: model.name, year: y, done: done) } label: {
+                    Text(String(y)).font(.title3.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 56).background(Color.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }.buttonStyle(PressStyle()).accessibilityIdentifier("year-\(y)")
+            }
+        }
     }
 }
 

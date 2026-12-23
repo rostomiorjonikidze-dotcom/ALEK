@@ -138,7 +138,8 @@ final class UITests: XCTestCase {
         see(app.buttons["make-p-Alfa Romeo"], 20); shot("light-24-მარკა")
         for m in ["smart", "Peugeot", "Citroën", "DS", "Opel"] { XCTAssertTrue(app.buttons["make-p-" + m].exists, m) }
         app.buttons["make-p-Alfa Romeo"].tap(); let q = see(app.textFields["search"]); q.tap(); q.typeText("Giulietta"); see(app.buttons["model-Giulietta"]); shot("light-25-მოდელი"); app.buttons["model-Giulietta"].tap()
-        see(app.buttons["year-2014"]); shot("light-26-წელი"); app.buttons["year-2014"].tap()
+        see(app.buttons["year-2014"]); shot("light-26-წელი")
+        XCTAssertFalse(app.buttons["year-1998"].exists); app.buttons["year-more"].tap(); see(app.buttons["year-2024"]); app.buttons["year-2014"].tap()   // წყაროს წლების გარეთაც ასარჩევია
         see(app.buttons["engine-unknown"]); sleep(1); shot("light-27-ძრავა"); app.buttons["engine-unknown"].tap()
         see(app.staticTexts["Alfa Romeo Giulietta"].firstMatch); sleep(1); shot("light-28-მთავარი-Alfa")
         XCTAssertTrue(any("vehicle").label.contains("Alfa Romeo Giulietta"))

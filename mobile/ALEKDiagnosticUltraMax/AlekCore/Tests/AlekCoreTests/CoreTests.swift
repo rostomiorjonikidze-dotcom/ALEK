@@ -184,5 +184,11 @@ final class CoreTests: XCTestCase {
         XCTAssertThrowsError(try OEMPackage.decode(Data(j.replacingOccurrences(of: "029900", with: "ZZ").utf8)))
         XCTAssertThrowsError(try OEMPackage.decode(Data(count: 5_000_001)))
     }
+    func testYears() throws {
+        let c = try XCTUnwrap(try Self.cat.models(make: "Alfa Romeo").first { $0.name == "4C" }), y = c.years(now: 2026)
+        XCTAssertEqual(y.known.first, 2013); XCTAssertTrue(y.other.contains(2016)); XCTAssertEqual(Set(y.known + y.other), Set(1980...2027)); XCTAssertEqual(y.known.count + y.other.count, 48)
+        let n = Catalog.Model(name: "X", y0: nil, y1: nil).years(now: 2026); XCTAssertEqual(n.known, Array((1990...2027).reversed())); XCTAssertEqual(n.other.first, 1989)
+        XCTAssertEqual(Catalog.Model(name: "X", y0: 2030, y1: 2031).years(now: 2026).known.count, 48)
+    }
     func testCSVInjection() { XCTAssertEqual(ReportBuilder.csvField("=1+1"), "\"'=1+1\""); XCTAssertEqual(ReportBuilder.csvField("-5.5"), "\"-5.5\"") }
 }
