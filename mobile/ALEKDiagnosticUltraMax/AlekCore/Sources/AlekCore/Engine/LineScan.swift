@@ -137,6 +137,7 @@ extension DiagnosticEngine {
             } else if line {
                 m.noteKA = "ბლოკმა K-Line-ზე არ უპასუხა. ამ თაობის მანქანებში ის ხშირად სხვა კონტაქტზეა ან სხვა ენაზე ლაპარაკობს, რომელსაც ELM327 ვერ წვდება."
             } else { m.noteKA = "ამ მოდელისთვის ბლოკის მისამართი ბაზაში არ არის, საერთო მისამართებზე კი არავინ უპასუხა." }
+            if m.noteKA.contains("Adapter") { m.noteKA += " გარანტია არ არის: ზოგ ბლოკს ELM327 გადამყვანითაც ვერ უკავშირდება." }
             if line, !lineOK { m.noteKA += " ეს ადაპტერი ცალკეულ K-Line ბლოკს საერთოდ ვერ მიმართავს: საჭიროა ELM327 v1.5 ან STN ჩიპი." }
             if own.isEmpty || LineUnits.separatePins(r.vehicle) { r.modules.removeAll { $0.zone == z }; r.modules.append(m) }
             else { for i in r.modules.indices where r.modules[i].zone == z && r.modules[i].noteKA.isEmpty { r.modules[i].noteKA = m.noteKA } }

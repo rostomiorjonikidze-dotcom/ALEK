@@ -44,6 +44,10 @@
    "passed": 252,
    "total": 252
   },
+  "K-Line-ის ცალკეული ბლოკები": {
+   "passed": 468,
+   "total": 468
+  },
   "არასრული მონაცემები": {
    "passed": 180,
    "total": 180
@@ -83,9 +87,9 @@
  },
  "makes": 162,
  "models": 1989,
- "commands": 3153931,
- "injectedFaults": 10248,
- "modules": 90922,
+ "commands": 3264751,
+ "injectedFaults": 10474,
+ "modules": 93188,
  "skipped": 543,
  "failures": []
 }

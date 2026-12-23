@@ -170,7 +170,7 @@ final class CoreTests: XCTestCase {
         let (v, p, _, e) = alfa(); v.ecus[0].stored = []
         let r = try await e.fullScan(vehicle: p) { _ in }
         XCTAssertEqual(r.reachable.map(\.zone), ["engine"]); XCTAssertEqual(r.health, .ok); XCTAssertEqual(r.overall, .unknown)
-        let b = try XCTUnwrap(r.modules.first { $0.zone == "brakes" }); XCTAssertEqual(b.health, .unknown); XCTAssertTrue(b.noteKA.contains("Adapter 1"))
+        let b = try XCTUnwrap(r.modules.first { $0.zone == "brakes" }); XCTAssertEqual(b.health, .unknown); XCTAssertTrue(b.noteKA.contains("Adapter 1")); XCTAssertTrue(b.noteKA.contains("გარანტია არ არის"))
         XCTAssertTrue(try XCTUnwrap(r.modules.first { $0.zone == "airbag" }).noteKA.contains("Adapter 2"))
         XCTAssertEqual(r.uncheckedKA, "ABS და ბალიშები არ შემოწმებულა")
         // ძრავა უკვე CAN-ზეა, ABS კი ისევ K-Line-ზე: მიზეზი აქაც უნდა ჩანდეს
