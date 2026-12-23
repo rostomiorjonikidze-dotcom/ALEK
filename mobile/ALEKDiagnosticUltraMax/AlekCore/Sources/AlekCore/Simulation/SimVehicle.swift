@@ -40,6 +40,7 @@ public final class SimECU: @unchecked Sendable {
     public var needsSession: UInt8?                        // DTC მხოლოდ ამ სესიაში
     public var pendingFirst = false                        // ჯერ 7F xx 78, შემდეგ პასუხი
     public var clearable = true
+    public var functionalOnly = false                      // პირად მისამართზე დუმს
     public private(set) var session: UInt8 = 0x01
     public private(set) var cleared = 0
     public var received: [[UInt8]] = []
@@ -173,7 +174,7 @@ public final class SimVehicle: @unchecked Sendable {
     func reply(req: UInt32, ext: UInt8?, payload: [UInt8]) -> [(SimECU, [[UInt8]])] {
         let functional = req == 0x7DF || req == 0x18DB33F1 || !proto.isCAN
         return ecus.compactMap { e in
-            if functional { guard e.obd || e.address.req == req else { return nil } } else { guard e.address.req == req, e.address.ext == ext else { return nil } }
+            if functional { guard e.obd || e.address.req == req else { return nil } } else { guard !e.functionalOnly, e.address.req == req, e.address.ext == ext else { return nil } }
             let r = e.handle(payload, functional: functional, can: proto.isCAN)
             return r.isEmpty ? nil : (e, r)
         }

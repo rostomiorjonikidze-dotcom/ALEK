@@ -134,6 +134,26 @@ final class CoreTests: XCTestCase {
         let again = try await e.fullScan(vehicle: p) { _ in }
         XCTAssertEqual(r.modules.map { [$0.id] + $0.dtcs.map(\.raw.full) }, again.modules.map { [$0.id] + $0.dtcs.map(\.raw.full) })
     }
+    /// ბლოკი მხოლოდ საერთო მოთხოვნას პასუხობს; მეორე ვარიანტში მისი მისამართიც არასტანდარტულია.
+    /// ასე იქცევა Ircama ELM327-emulator 3.0.4: სენსორები არ იკითხებოდა, შეცდომები კი ანგარიშში არ ხვდებოდა.
+    func testBlocksThatAnswerOnlySharedRequests() async throws {
+        for odd in [false, true] {
+            var a = AdapterProfile.genuine15; a.openFilter = odd      // ნამდვილი ELM327 7E7-ს არ აჩვენებს, ზოგი კლონი კი აჩვენებს
+            let (v, p, _, e) = try demo(a)
+            let eng = v.ecus.first { $0.obd }!
+            eng.functionalOnly = true
+            if odd { eng.address = ECUAddress(req: 0x7DF, resp: 0x7E7) }
+            let r = try await e.fullScan(vehicle: p) { _ in }
+            let m = try XCTUnwrap(r.modules.first { $0.address.resp == eng.address.resp && $0.reachable })
+            XCTAssertEqual(Set(m.dtcs.map(\.raw.code)), Set((eng.stored + eng.pending).map(\.code)), "\(odd)")
+            XCTAssertFalse(m.dtcs.isEmpty); XCTAssertEqual(m.zone, "engine")
+            XCTAssertFalse(try XCTUnwrap(r.freeze).items.isEmpty)
+            let c = try await e.saeCommands(), n = try await e.poll(c).map(\.id), again = try await e.poll(c).map(\.id)
+            XCTAssertGreaterThan(c.count, 10); XCTAssertEqual(Set(n), Set(again))
+            XCTAssertGreaterThanOrEqual(n.count, c.count)
+            let mt = try await e.monitorTests(); XCTAssertEqual(mt.isEmpty, odd, "\(odd)")   // მრავალკადრიან პასუხს ადაპტერი უცნობი მისამართიდან ვერ აგრძელებინებს
+        }
+    }
     func testReconnectKeepsResult() async throws {
         let (_, p, _, e0) = try demo(); let a = try await e0.fullScan(vehicle: p) { _ in }
         var plan = FaultPlan(); plan.dropLinkAtCommands = [40, 90]; plan.failOpens = 1

@@ -135,6 +135,8 @@ enum Scenarios {
                 let sim = SimELM(vehicle: v, profile: ad, plan: plan, seed: seed(id) ^ 77)
                 let e = DiagnosticEngine(link: sim, catalog: cat, timeScale: scale)
                 var t = truth(v, vin: vin)
+                // უცნობი მისამართიდან მრავალკადრიანი VIN ტექნიკურად ვერ მოვა: ანგარიშში ის უნდა აკლდეს და არა მცდარი იყოს
+                let noVIN = v.ecus[0].address.isFunctional; if noVIN { t.vin = nil }
                 // თუ ადაპტერი Flow Control-ს ვერ აყენებს, გრძელი სია ვერ წაიკითხება: ბლოკი ნაცრისფერი უნდა იყოს, არა მწვანე
                 var strictHere = strict
                 if v.ecus.contains(where: { !multiframe(v, ad, $0) }) { strictHere = false }
@@ -149,6 +151,7 @@ enum Scenarios {
                     if !rep.simulation { o.problems.append("სიმულაცია არ არის მონიშნული") }
                     if !plan.dropLinkAtCommands.isEmpty, sim.commands > (plan.dropLinkAtCommands.min() ?? 0), rep.reconnects == 0, !expectDrop { o.problems.append("კავშირის აღდგენა არ დაფიქსირდა") }
                     if expectDrop { o.problems.append("მოსალოდნელი იყო კავშირის საბოლოო დაკარგვა") }
+                    if noVIN, let x = rep.vin { o.problems.append("მოულოდნელი VIN \(x.text)") }
                     o.problems += verify?(rep, v) ?? []
                     o.modules = rep.reachable.count; o.dtcs = rep.dtcCount
                 } catch let f as ELMFault where f == .linkClosed && expectDrop {}
@@ -203,6 +206,19 @@ enum Scenarios {
                 j.append(scan(id: "silent/\(m)/\(x)/\(s)", group: "ადაპტერი დუმს", make: m, model: x, year: y, adapter: ad[s % 3], plan: p, strict: false, codes: codes))
             }
             for s in 0..<6 { j.append(scan(id: "blank/\(m)/\(x)/\(s)", group: "ავტომობილი არჩეული არ არის", make: m, model: x, year: y, adapter: ad[s % 3], blankProfile: true, codes: codes)) }
+        }
+        // ბლოკი პირად მისამართზე დუმს და მხოლოდ საერთო მოთხოვნას პასუხობს; „odd“: მისამართიც 7E8–7EF დიაპაზონს სცდება
+        for m in try cat.makes() {
+            guard let x = try cat.models(make: m).first else { continue }
+            let y = max(2010, min(x.y1 ?? 2016, 2024))
+            for odd in [false, true] {
+                var a = AdapterProfile.genuine15; a.openFilter = odd
+                j.append(scan(id: "shared/\(m)/\(odd ? "odd" : "std")", group: "ბლოკი მხოლოდ საერთო მოთხოვნას პასუხობს", make: m, model: x.name, year: y, adapter: a, codes: codes, prepare: { v, _ in
+                    let e = v.ecus[0]; e.style = .obdOnly; e.needsSession = nil; e.functionalOnly = true
+                    e.stored = [SimDTC("P0299", status: 0x0F)]; e.pending = []
+                    if odd, v.proto.isCAN, !v.proto.is29bit { e.address = ECUAddress(req: 0x7DF, resp: 0x7E7) }
+                }))
+            }
         }
         // 5. ყველა DTC კოდი ერთხელ მაინც გადის მთელ გზას
         for (i, c) in stride(from: 0, to: codes.count, by: 12).enumerated() {

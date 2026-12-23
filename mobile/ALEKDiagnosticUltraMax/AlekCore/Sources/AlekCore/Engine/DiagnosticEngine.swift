@@ -12,6 +12,8 @@ public actor DiagnosticEngine {
     public private(set) var proto: OBDProtocol = .auto
     public private(set) var supported: [UInt32: Set<UInt8>] = [:]     // პასუხის მისამართი → PID-ები
     private var batchOK = true
+    /// ბლოკები, რომლებიც პირად მისამართზე პასუხობენ / მხოლოდ საერთოზე პასუხობენ / ჯერ არცერთზე
+    private var direct: Set<ECUAddress> = [], broadcast: Set<ECUAddress> = [], silent: [ECUAddress: Int] = [:]
     private var openSession: [ECUAddress: UInt8] = [:]
     private var onReconnect: (@Sendable (Bool) -> Void)?
     public var maxReconnects = 4
@@ -74,6 +76,26 @@ public actor DiagnosticEngine {
         try await guarded { try await self.session.request(p, to: a, responseMs: ms, retries: retries) }
     }
 
+    /// OBD მოთხოვნა ერთ ბლოკზე. თუ ბლოკი პირად მისამართზე დუმს, ვეკითხებით საერთო მისამართით.
+    /// own: პასუხი მხოლოდ ამ ბლოკისგან მიიღება (ცოცხალი SAE სენსორისთვის ნებისმიერი ბლოკის პასუხი ვარგა).
+    func askOBD(_ q: [UInt8], _ a: ECUAddress, retries: Int = 1, own: Bool = false) async throws -> [UInt8] {
+        if !a.isFunctional, !broadcast.contains(a) {
+            do { let r = try await ask(q, a, retries: retries); direct.insert(a); return r }
+            catch let f as ELMFault {
+                if case .negative = f { direct.insert(a) }
+                guard f == .noData, !direct.contains(a), silent[a, default: 0] < 3 else { throw f }
+            }
+        }
+        let m: [ECUMessage]
+        do { m = try await guarded { try await self.session.obd(q) }.filter { ELMSession.matches($0.payload, q) } } catch ELMFault.noData { m = [] }
+        guard let x = m.first(where: { $0.source == a.resp }) ?? (own ? nil : m.first) else {
+            if !a.isFunctional, !broadcast.contains(a) { silent[a, default: 0] += 1 }
+            throw ELMFault.noData
+        }
+        if !a.isFunctional { broadcast.insert(a) }
+        return x.payload
+    }
+
     // MARK: OBD-II
 
     /// VIN ყველა ხელმისაწვდომი გზით: Mode 09, UDS F190, KWP
@@ -102,6 +124,7 @@ public actor DiagnosticEngine {
     public func discoverPIDs() async throws -> [UInt32: Set<UInt8>] {
         var all: [UInt32: Set<UInt8>] = [:]
         var base: UInt8 = 0
+        direct = []; broadcast = []; silent = [:]
         while true {
             guard let m = try await attempt({ [base] in try await self.session.obd([0x01, base]) }) else { break }
             var more = false
@@ -170,18 +193,18 @@ public actor DiagnosticEngine {
     public func freezeFrame() async throws -> FreezeFrame? {
         guard let m = try await attempt({ try await self.session.obd([0x02, 0x02, 0x00]) }), let f = m.first(where: { $0.payload.count >= 5 && ($0.payload[3] != 0 || $0.payload[4] != 0) }) else { return nil }
         let code = DTCCodec.code(f.payload[3], f.payload[4])
-        guard let a = ECUAddress.physical(forResponse: f.source) else { return FreezeFrame(code: code, items: []) }
+        let a = ECUAddress.source(f.source)
         let sae = try catalog.sae()
         var pids: Set<UInt8> = []
         for b: UInt8 in [0x00, 0x20, 0x40] {
-            guard let r = try? await ask([0x02, b, 0x00], a) , r.count >= 7 else { break }
+            guard let r = try? await askOBD([0x02, b, 0x00], a, own: true), r.count >= 7 else { break }
             let s = OBD2.supported([r[0], r[1]] + r[3...], base: b)
             pids.formUnion(s)
             if !s.contains(b + 0x20) { break }
         }
         var items: [IdentItem] = []
         for p in pids.sorted() where p != 0x02 && p % 0x20 != 0 {
-            guard let c = sae[p], let r = try? await ask([0x02, p, 0x00], a, retries: 1), r.count > 3 else { continue }
+            guard let c = sae[p], let r = try? await askOBD([0x02, p, 0x00], a, own: true), r.count > 3 else { continue }
             for s in c.signals.prefix(4) { if let v = s.decode(Array(r.dropFirst(3))) { items.append(IdentItem(title: s.titleKA, value: s.format(v))) } }
         }
         return FreezeFrame(code: code, items: items)
@@ -205,13 +228,13 @@ public actor DiagnosticEngine {
         while true {
             guard let m = try await attempt({ [base] in try await self.session.obd([0x06, base]) }) else { break }
             var more = false
-            for x in m { if let a = ECUAddress.physical(forResponse: x.source) { let s = OBD2.supported(x.payload, base: base); mids[a, default: []].formUnion(s); more = more || s.contains(base &+ 0x20) } }
+            for x in m { let s = OBD2.supported(x.payload, base: base); mids[ECUAddress.source(x.source), default: []].formUnion(s); more = more || s.contains(base &+ 0x20) }
             if !more || base >= 0xE0 { break }
             base += 0x20
         }
         var out: [MonitorTest] = []
         for (a, s) in mids.sorted(by: { $0.key.req < $1.key.req }) {
-            for p in s.sorted() where p % 0x20 != 0 { if let r = try await attempt({ try await self.session.request([0x06, p], to: a, retries: 1) }) { out += MonitorTest.decode(r) } }
+            for p in s.sorted() where p % 0x20 != 0 { if let r = try await attempt({ try await self.askOBD([0x06, p], a, own: true) }) { out += MonitorTest.decode(r) } }
         }
         return out
     }
@@ -370,8 +393,10 @@ public actor DiagnosticEngine {
         var cand = isCAN ? extra + (try catalog.candidates(make: car.make, model: car.model, year: car.year, is29: det.proto.is29bit)).filter { c in !extra.contains { $0.address.req == c.address.req && $0.address.ext == c.address.ext } } : []
         if isCAN {
             for id in Set(supported.keys).union(obd.keys).sorted() {
-                guard let a = ECUAddress.physical(forResponse: id), !cand.contains(where: { $0.address.req == a.req }) else { continue }
-                let t = Catalog.defaultTitle(a)
+                let a = ECUAddress.source(id)
+                if cand.contains(where: { a.isFunctional ? $0.address.resp == id : $0.address.req == a.req }) { continue }
+                // არასტანდარტული მისამართი: ძრავის ბლოკს ბრუნების სენსორით ვცნობთ
+                let t = a.isFunctional && supported[id]?.contains(0x0C) == true ? ("ძრავის მართვის ბლოკი", "engine") : Catalog.defaultTitle(a)
                 cand.insert(ECUCandidate(address: a, titleKA: t.0, zone: t.1, protos: [.uds, .kwp], source: "OBD"), at: 0)
             }
             // იგივე ბიტის სიგანის მისამართები ჯერ — პროტოკოლის გადართვა ერთხელ
@@ -391,10 +416,10 @@ public actor DiagnosticEngine {
             p.found = mods.filter(\.reachable).count; p.dtcs = mods.reduce(0) { $0 + $1.dtcs.count }
             tell(.modules, 0.22 + 0.72 * Double(n) / Double(max(cand.count, 1)), c.titleKA)
             // იმავე მოთხოვნაზე ბლოკმა უკვე უპასუხა — სხვა პასუხის მისამართი აღარ მოწმდება
-            if mods.contains(where: { $0.reachable && $0.address.req == c.address.req && $0.address.ext == c.address.ext }) { continue }
+            if !c.address.isFunctional, mods.contains(where: { $0.reachable && $0.address.req == c.address.req && $0.address.ext == c.address.ext }) { continue }
             let own = c.address.resp.flatMap { obd[$0] }
             let inOBD = c.address.resp.map { supported[$0] != nil } ?? false || own != nil
-            let pr = try await present(c)
+            let pr = c.address.isFunctional ? nil : try await present(c)      // საერთო მისამართზე მხოლოდ OBD მოთხოვნები იგზავნება
             if pr == nil && !inOBD {
                 // მხოლოდ მოდელისთვის ცნობილი ბლოკები ჩანს ნაცრისფრად; ზოგადი დიაპაზონის ცარიელი მისამართები — არა
                 if c.source != "ზოგადი" { mods.append(ModuleReport(id: c.id, address: c.address, titleKA: c.titleKA, zone: c.zone, proto: c.protos.first ?? .uds, reachable: false, dtcRead: false)) }
@@ -490,8 +515,7 @@ public actor DiagnosticEngine {
         let sae = try catalog.sae()
         var out: [LiveCommand] = []
         for (id, pids) in supported.sorted(by: { $0.key < $1.key }) {
-            let a = proto.isCAN ? ECUAddress.physical(forResponse: id) : ECUAddress(req: id, resp: id)
-            guard let a else { continue }
+            let a = proto.isCAN ? ECUAddress.source(id) : ECUAddress(req: id, resp: id)
             for p in pids.sorted() where p % 0x20 != 0 && p != 0x01 && p != 0x02 {
                 guard var c = sae[p], !out.contains(where: { $0.payload == c.payload }) else { continue }
                 c.address = a; out.append(c)
@@ -520,6 +544,7 @@ public actor DiagnosticEngine {
             guard let x = m.first(where: { $0.source == c.address.resp && $0.payload.count > 1 && $0.payload[1] == c.payload.last }) ?? m.first else { throw ELMFault.noData }
             return x.payload
         }
+        if c.source == .sae { return try await askOBD(c.payload, c.address, retries: retries) }
         do { return try await ask(c.payload, c.address, retries: retries) } catch ELMFault.negative(let s, let code) where [0x7E, 0x7F, 0x22, 0x80].contains(code) && c.session != nil {
             guard await startSession(c.address, c.session!) else { throw ELMFault.negative(service: s, code: code) }
             return try await ask(c.payload, c.address, retries: retries)
@@ -549,20 +574,21 @@ public actor DiagnosticEngine {
     public func poll(_ cmds: [LiveCommand]) async throws -> [Reading] {
         var got: [String: [UInt8]] = [:]
         var single: [LiveCommand] = []
+        func inBatch(_ c: LiveCommand) -> Bool { c.source == .sae && Self.pidLength[c.payload[1]] != nil && !c.address.isFunctional && !broadcast.contains(c.address) }
         if proto.isCAN, batchOK {
-            for (a, g) in Dictionary(grouping: cmds.filter { $0.source == .sae && Self.pidLength[$0.payload[1]] != nil }, by: \.address) {
+            for (a, g) in Dictionary(grouping: cmds.filter { inBatch($0) }, by: \.address) {
                 for i in stride(from: 0, to: g.count, by: 6) {
                     let part = Array(g[i..<min(i + 6, g.count)])
                     if part.count == 1 { single += part; continue }
                     let pids = part.map { $0.payload[1] }
                     do {
-                        let r = try await ask([0x01] + pids, a)
+                        let r = try await ask([0x01] + pids, a); direct.insert(a)
                         guard let d = Self.splitBatch(r, pids), d.count == pids.count else { batchOK = false; single += part; continue }
                         for c in part { got[c.id] = d[c.payload[1]] }
                     } catch ELMFault.linkClosed { throw ELMFault.linkClosed } catch is CancellationError { throw CancellationError() } catch { batchOK = false; single += part }
                 }
             }
-            single += cmds.filter { $0.source != .sae || Self.pidLength[$0.payload[1]] == nil }
+            single += cmds.filter { !inBatch($0) }
         } else { single = cmds }
         for c in single {
             try Task.checkCancellation()

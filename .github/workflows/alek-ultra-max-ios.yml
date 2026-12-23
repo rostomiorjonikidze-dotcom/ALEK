@@ -46,13 +46,13 @@ jobs:
         with: { name: build-intel, path: mobile/ALEKDiagnosticUltraMax/out, retention-days: 14 }
   test:
     name: iPhone 15 სიმულატორი, ${{ matrix.name }}
-    runs-on: ${{ matrix.os || 'macos-15' }}   # unit: Intel Mac, როგორიც მომხმარებელს აქვს
+    runs-on: macos-15-intel   # Intel Mac: როგორიც მომხმარებელს აქვს; arm64 მანქანებს GitHub ხშირად ვერ გამოყოფს
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { name: unit, os: macos-15-intel, only: '-only-testing:ALEKUnitTests' }
+          - { name: unit, only: '-only-testing:ALEKUnitTests' }
           - { name: ui-a, only: '-only-testing:ALEKUITests/UITests/testHomeAndScanLight -only-testing:ALEKUITests/UITests/testHomeAndScanDark -only-testing:ALEKUITests/UITests/testReportButtons -only-testing:ALEKUITests/UITests/testModuleWindow -only-testing:ALEKUITests/UITests/testClearFlow' }
           - { name: ui-b, only: '-only-testing:ALEKUITests/UITests/testSensors -only-testing:ALEKUITests/UITests/testExtendedSensors -only-testing:ALEKUITests/UITests/testVehiclePicker -only-testing:ALEKUITests/UITests/testHistory' }
           - { name: ui-c, only: '-only-testing:ALEKUITests/UITests/testMechanicTools -only-testing:ALEKUITests/UITests/testMechanicSpecialist -only-testing:ALEKUITests/UITests/testSettings -only-testing:ALEKUITests/UITests/testAdapterSheet -only-testing:ALEKUITests/UITests/testAccessibilityAudit -only-testing:ALEKUITests/UITests/testLargestText -only-testing:ALEKUITests/UITests/testLaunchTime' }
@@ -72,7 +72,8 @@ jobs:
       - name: დამოუკიდებელი ემულატორი
         if: matrix.name == 'unit'
         run: |
-          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install "setuptools<80" wheel && "$RUNNER_TEMP/venv/bin/pip" -q install --no-build-isolation ELM327-emulator
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install "setuptools<80" wheel && "$RUNNER_TEMP/venv/bin/pip" -q install --no-build-isolation ELM327-emulator==4.0.0   # 3.0.x ძრავის მოთხოვნას საერთო მისამართზე შეცდომით უარყოფს
+          "$RUNNER_TEMP/venv/bin/pip" list | grep -i elm
           nohup "$RUNNER_TEMP/venv/bin/python" -m elm -n 35000 -s car -d >"$RUNNER_TEMP/elm.log" 2>&1 &
           for i in $(seq 20); do nc -z 127.0.0.1 35000 && break; sleep 1; done
           nc -z 127.0.0.1 35000 && echo "TEST_RUNNER_ELM_TCP_PORT=35000" >> "$GITHUB_ENV" || cat "$RUNNER_TEMP/elm.log"

@@ -12,6 +12,7 @@ public struct AdapterProfile: Sendable, Equatable {
     public var chunk = 20                           // BLE პაკეტი
     public var latency = 0.0                        // წამი ერთ ბრძანებაზე
     public var stn = false
+    public var openFilter = false                   // ნაგულისხმევი ფილტრი 7E8–7EF არ აქვს: ყველა პასუხს აჩვენებს
     public var bufferFrames = 512                   // ამაზე მეტ კადრზე „BUFFER FULL“
     public init(name: String, banner: String) { self.name = name; self.banner = banner }
 
@@ -212,7 +213,7 @@ public final class SimELM: ByteLink, @unchecked Sendable {
     private func pass(_ id: UInt32, _ is29: Bool) -> Bool {
         if let c = cra { return id == c }
         if let f = cf { return id & (cm ?? 0x1FFFFFFF) == f & (cm ?? 0x1FFFFFFF) }
-        return is29 ? id & 0x1FFFFF00 == 0x18DAF100 : (0x7E8...0x7EF).contains(id) || headerSet && header != 0x7DF
+        return is29 ? id & 0x1FFFFF00 == 0x18DAF100 : (0x7E8...0x7EF).contains(id) || headerSet && header != 0x7DF || profile.openFilter
     }
 
     private func show(_ id: UInt32, _ is29: Bool, _ d: [UInt8]) -> String {

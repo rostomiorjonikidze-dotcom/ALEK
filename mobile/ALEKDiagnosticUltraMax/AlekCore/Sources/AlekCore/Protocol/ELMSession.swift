@@ -13,11 +13,15 @@ public struct ECUAddress: Hashable, Sendable, Codable {
         self.req = req; self.resp = resp; self.is29 = is29 ?? (req > 0x7FF); self.ext = ext; self.respExt = respExt
     }
     public var label: String {
-        let r = String(format: is29 ? "%08X" : "%03X", Int(req))
+        let r = String(format: is29 ? "%08X" : "%03X", Int(isFunctional ? resp ?? req : req))
         return ext.map { r + String(format: "·%02X", Int($0)) } ?? r
     }
     public static let functional11 = ECUAddress(req: 0x7DF, resp: nil)
     public static let functional29 = ECUAddress(req: 0x18DB33F1, resp: nil)
+    /// საერთო მოთხოვნა, რომელსაც ყველა OBD ბლოკი იღებს
+    public var isFunctional: Bool { req == 0x7DF || req == 0x18DB33F1 }
+    /// ბლოკი პასუხის იდენტიფიკატორის მიხედვით. არასტანდარტული იდენტიფიკატორისას მოთხოვნის მისამართი უცნობია და საერთო რჩება.
+    public static func source(_ id: UInt32) -> ECUAddress { physical(forResponse: id) ?? ECUAddress(req: id > 0x7FF ? 0x18DB33F1 : 0x7DF, resp: id) }
     /// OBD-II ფიზიკური მისამართი პასუხის იდენტიფიკატორის მიხედვით
     public static func physical(forResponse id: UInt32) -> ECUAddress? {
         if (0x7E8...0x7EF).contains(id) { return ECUAddress(req: id - 8, resp: id) }
