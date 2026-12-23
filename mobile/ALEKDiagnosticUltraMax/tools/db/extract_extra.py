@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """დამატებითი რეპოზიტორიები → stage/extra.json
 
-open: Esco EV OBD Scanner (CC BY 4.0), OVMS3 (MIT), ED_BMSdiag (MIT), iternio/ev-obd-pids (Apache-2.0), bri3d/VW_Flash (BSD-2)
+open: Esco EV OBD Scanner (CC BY 4.0), OVMS3 (MIT), ED_BMSdiag (MIT), evDash (MIT), iternio/ev-obd-pids (Apache-2.0), bri3d/VW_Flash (BSD-2)
 gpl:  CanZE, WiCAN, ddt4all, arduino-psa-diag (GPL-3.0) — ცალკე ფაილში, რომ ამოღება შეიძლებოდეს
 
 გამოყენება: extract_extra.py <სამუშაო საქაღალდე>
@@ -206,12 +206,12 @@ class Car:
         self.d = {'repo': repo, 'src': src, 'make': make, 'model': model, 'commit': rev(repo), 'gens': [], 'cmds': [], 'ecu': [], 'tests': 0, 'years': [], 'links': links, 'dtc': []}
         self.by = {}
 
-    def add(self, req, resp, svc, pid, s, din=None):
+    def add(self, req, resp, svc, pid, s, din=None, eax=None):
         """req/resp: ტექსტი 16-ობითში; 29-ბიტიანი 18DAxxF1 იყოფა pri + hdr"""
-        k = (req.upper(), (resp or '').upper(), svc, pid.upper())
+        k = (req.upper(), (resp or '').upper(), svc, pid.upper(), eax)
         c = self.by.get(k)
         if c is None:
-            c = {'hdr': k[0], 'rax': k[1], 'cmd': {svc: k[3]}, 'signals': [], 'freq': 1, 'din': din}
+            c = {'hdr': k[0], 'rax': k[1], 'cmd': {svc: k[3]}, 'signals': [], 'freq': 1, 'din': din, 'eax': eax}
             if len(k[0]) == 8:
                 c['hdr'], c['pri'], c['tst'], c['rax'] = k[0][2:6], k[0][:2], k[0][6:], k[1][2:] if k[1] else ''
             self.by[k] = c
@@ -330,6 +330,18 @@ def x_edbms():
     add('0310', 'CAP_MEAS_QUALITY', 'Capacity measurement quality', b(226, 2, mul=100 / 65535), 'percent')
     add('0305', 'CAP_INIT', 'Initial battery capacity', b(4, 2, mul=1 / 360), 'ampereHours')
     add('0309', 'CAP_LOSS', 'Battery capacity loss', b(4, 2, mul=.001), 'percent')
+    return [c.d]
+
+
+def x_evdash():
+    """BMW i3: მხოლოდ ის, რაც OBDb-ში არ არის. evDash პასუხს აბრუნებს (reverse) და little-endian-ად კითხულობს: ველი [o, o+k) → საწყისი ბაიტი N-o-k"""
+    c = Car('nickn17_evDash', 'evdash', 'BMW', 'i3', [('BMW', 'i3', 2013, 2022, 1)])
+    for ea, pid, n, o, k, key, nm, u, f in [
+        ('12', '402B', 32, 30, 2, '12V_T', '12 V battery temperature', 'celsius', dict(mul=.1, sign=True)), ('12', '402B', 32, 28, 2, '12V_V', '12 V battery voltage', 'volts', dict(mul=1 / 4000, add=6)),
+        ('12', '402B', 32, 26, 2, '12V_A', '12 V battery current', 'amps', dict(mul=-.08, add=200)), ('60', 'D107', 2, 0, 2, 'SPEED', 'Vehicle speed', 'kilometersPerHour', dict(mul=.1)),
+        ('78', 'D85C', 1, 0, 1, 'CABIN_T', 'Interior temperature', 'celsius', dict(sign=True)), ('78', 'D96B', 2, 0, 2, 'AMBIENT_T', 'Ambient temperature', 'celsius', dict(mul=.5, add=-40)),
+        ('07', 'DD6C', 2, 0, 2, 'COOLANT_T', 'Battery coolant temperature', 'celsius', dict(mul=.1, sign=True)), ('07', 'DD7B', 1, 0, 1, 'SOH', 'State of health', 'percent', {}), ('07', 'DDB4', 2, 0, 2, 'HV_V', 'Traction battery voltage', 'volts', dict(mul=.01))]:
+        c.add('6F1', '6' + ea, '22', pid, sig('EVD_' + key, nm, dict(bix=(n - o - k) * 8, len=k * 8, **f), u), eax=ea)
     return [c.d]
 
 
@@ -602,7 +614,7 @@ def x_psadtc():
 
 if __name__ == '__main__':
     es, refs = x_esco()
-    d = {'open': {'cars': es + x_ovms() + x_edbms() + x_iternio(), 'mfr': x_vwflash(), 'psa': []}, 'gpl': {'cars': x_canze() + x_wican() + x_ddt(), 'mfr': [], 'psa': x_psadtc()}}
+    d = {'open': {'cars': es + x_ovms() + x_edbms() + x_evdash() + x_iternio(), 'mfr': x_vwflash(), 'psa': []}, 'gpl': {'cars': x_canze() + x_wican() + x_ddt(), 'mfr': [], 'psa': x_psadtc()}}
     json.dump(d, open(f'{S}/stage/extra.json', 'w'), ensure_ascii=False)
     json.dump(refs, open(f'{S}/stage/extra_refs.json', 'w'), ensure_ascii=False)
     for k, v in d.items():

@@ -137,5 +137,16 @@ for t in range(60):
         rows.append({'src': 'edbms', 'make': 'smart', 'model': 'Fortwo Electric Drive (451)', 'req': '7E7', 'q': q, 'hex': b.hex()}); want.append({k: (dt[3] * 256 + dt[4]) * m})
 bad = [(r['q'], k, v, x.get(k)) for r, w, x in zip(rows, want, ours(rows)) for k, v in w.items() if k not in x or not close(x[k][0], v)]
 done('ED_BMSdiag: ადგილები C++ კოდიდან', sum(map(len, want)), bad)
+# 5. evDash (BMW i3): იგივე ხერხი, რასაც მისი კოდი იყენებს — პასუხი შებრუნებულია და C-ის სტრუქტურად იკითხება
+import struct
+I3 = {'402B': ('<26xHHh', lambda t: {'EVD_12V_T': t[2] / 10.0, 'EVD_12V_V': t[1] / 4000.0 + 6, 'EVD_12V_A': -(t[0] / 12.5 - 200)}), 'D107': ('<H', lambda t: {'EVD_SPEED': t[0] / 10.0}), 'D85C': ('<b', lambda t: {'EVD_CABIN_T': t[0]}),
+      'D96B': ('<H', lambda t: {'EVD_AMBIENT_T': t[0] / 2.0 - 40}), 'DD6C': ('<h', lambda t: {'EVD_COOLANT_T': t[0] / 10.0}), 'DD7B': ('<B', lambda t: {'EVD_SOH': t[0]}), 'DDB4': ('<H', lambda t: {'EVD_HV_V': t[0] / 100.0})}
+rows, want = [], []
+for q, (fmt, f) in I3.items():
+    for t in range(100):
+        b = bytes(rng.randrange(256) for _ in range(struct.calcsize(fmt)))
+        rows.append({'src': 'evdash', 'make': 'BMW', 'model': 'i3', 'req': '6F1', 'q': '22' + q, 'hex': b.hex()}); want.append(f(struct.unpack(fmt, b[::-1])))
+bad = [(r['q'], k, v, x.get(k)) for r, w, x in zip(rows, want, ours(rows)) for k, v in w.items() if k not in x or not close(x[k][0], v)]
+done('evDash: BMW i3', sum(map(len, want)), bad)
 json.dump(report, open(sys.argv[3], 'w'), ensure_ascii=False, indent=1) if len(sys.argv) > 3 else None
 sys.exit(failed)

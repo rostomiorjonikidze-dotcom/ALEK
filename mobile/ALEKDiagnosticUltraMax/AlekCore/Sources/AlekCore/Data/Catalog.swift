@@ -221,8 +221,8 @@ public final class Catalog: @unchecked Sendable {
     public struct ExtraVehicle: Sendable, Equatable { public let tag: String; public let id: Int; public let make: String; public let model: String; public let source: String; public let commands: Int; public let signals: Int; public let exact: Bool
         public var title: String { make + " " + model }
     }
-    public static let sourceNames = ["esco": "Esco", "ovms": "OVMS3", "edbms": "ED_BMSdiag", "canze": "CanZE", "iternio": "ev-obd-pids", "wican": "WiCAN", "ddt4all": "ddt4all"]
-    private static let sourceRank = ["esco": 0, "ovms": 1, "edbms": 2, "canze": 3, "iternio": 4, "wican": 5, "ddt4all": 6]
+    public static let sourceNames = ["esco": "Esco", "ovms": "OVMS3", "edbms": "ED_BMSdiag", "evdash": "evDash", "canze": "CanZE", "iternio": "ev-obd-pids", "wican": "WiCAN", "ddt4all": "ddt4all"]
+    private static let sourceRank = ["esco": 0, "ovms": 1, "edbms": 2, "canze": 3, "iternio": 4, "wican": 5, "ddt4all": 6, "evdash": 2]
 
     /// ზუსტი მოდელი ჯერ, შემდეგ იმავე პლატფორმის მონათესავე. წელი უცნობია — თაობაზე დამოკიდებული ბმა ზუსტად არ ითვლება.
     public func extraVehicles(make: String, model: String, year: Int?, anyYear: Bool = false) throws -> [ExtraVehicle] {

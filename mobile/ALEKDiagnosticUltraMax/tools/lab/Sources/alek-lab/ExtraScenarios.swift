@@ -27,7 +27,7 @@ enum Extra {
                 let by = Dictionary(grouping: all, by: \.address)
                 let is29 = by.keys.filter(\.is29).count * 2 > by.count
                 var ecus: [SimECU] = [], pick: [LiveCommand] = [], bytes: [String: [UInt8]] = [:]
-                for (a, cs) in by.sorted(by: { $0.key.req < $1.key.req }) where a.is29 == is29 && !ecus.contains(where: { $0.address.req == a.req }) {
+                for (a, cs) in by.sorted(by: { $0.key.req < $1.key.req }) where a.is29 == is29 && !ecus.contains(where: { $0.address.req == a.req && $0.address.ext == a.ext }) {
                     let e = SimECU(name: "x", address: a, style: cs[0].payload[0] == 0x21 ? .kwp : .uds)
                     if s % 2 == 1 { e.pendingFirst = true }
                     for c in cs.filter({ ($0.payload[0] == 0x21) == (e.style == .kwp) }).shuffled(using: &r).prefix(max(4, 60 / by.count)) {

@@ -55,6 +55,7 @@ struct LicensesView: View {
         Source(name: "arduino-psa-diag", use: "Peugeot, Citroën, DS, Opel: შეცდომის კოდები", license: "GPL 3.0"),
         Source(name: "Esco EV OBD Scanner (Esa Pelttari)", use: "Opel, Peugeot, Citroën, DS, Fiat, Jeep, Alfa Romeo ელექტრომობილები, Kia, Volvo. მონაცემები შეცვლილია: გადათარგმნილი და SQLite-ში გადატანილი", license: "CC BY 4.0"),
         Source(name: "ED_BMSdiag (MyLab-odyssey)", use: "smart Electric Drive: ბატარეის უჯრედები", license: "MIT"),
+        Source(name: "evDash (nickn17)", use: "BMW i3: ბატარეა და ტემპერატურა", license: "MIT"),
         Source(name: "ev-obd-pids (Iternio)", use: "ელექტრომობილების სიგნალები", license: "Apache 2.0"),
         Source(name: "VW_Flash (bri3d)", use: "Volkswagen-ის ჯგუფის შეცდომის კოდები", license: "BSD 2-Clause"),
         Source(name: "Inter (შრიფტი)", use: "ლოგოს წარწერა", license: "SIL OFL 1.1")

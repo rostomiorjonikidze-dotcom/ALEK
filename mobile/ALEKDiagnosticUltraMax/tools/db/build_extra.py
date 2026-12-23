@@ -105,7 +105,7 @@ def build(name, d, lic, pool):
             (svc, pid), = x['cmd'].items()
             assert svc in ('21', '22'), svc
             ci += 1
-            db.execute('insert into cmd values(?,?,?,?,?,?,?,?,?,?,?)', (ci, vi, x['hdr'], x['rax'] or None, None, svc, pid, x.get('pri'), x.get('tst'), x.get('din'), x['freq']))
+            db.execute('insert into cmd values(?,?,?,?,?,?,?,?,?,?,?)', (ci, vi, x['hdr'], x['rax'] or None, x.get('eax'), svc, pid, x.get('pri'), x.get('tst'), x.get('din'), x['freq']))
             for g in sg:
                 f = g['fmt']
                 si += 1
@@ -135,5 +135,5 @@ if __name__ == '__main__':
     J = json.load(open(f'{S}/stage/extra.json'))
     print('WiCAN შემოწმება', agree(J))
     with Pool(4) as p:
-        for n, k, lic in (('AlekOpen.sqlite', 'open', 'Esco EV OBD Scanner car files by Esa Pelttari CC BY 4.0 | OVMS3 MIT | MyLab-odyssey/ED_BMSdiag MIT | iternio/ev-obd-pids Apache-2.0 | bri3d/VW_Flash BSD-2-Clause'), ('AlekGPL.sqlite', 'gpl', 'GPL-3.0: fesch/CanZE, meatpiHQ/wican-fw, cedricp/ddt4all, ludwig-v/arduino-psa-diag')):
+        for n, k, lic in (('AlekOpen.sqlite', 'open', 'Esco EV OBD Scanner car files by Esa Pelttari CC BY 4.0 | OVMS3 MIT | MyLab-odyssey/ED_BMSdiag MIT | nickn17/evDash MIT | iternio/ev-obd-pids Apache-2.0 | bri3d/VW_Flash BSD-2-Clause'), ('AlekGPL.sqlite', 'gpl', 'GPL-3.0: fesch/CanZE, meatpiHQ/wican-fw, cedricp/ddt4all, ludwig-v/arduino-psa-diag')):
             print(n, json.dumps(build(n, J[k], lic, p), ensure_ascii=False), round(os.path.getsize(f'{B.OUT}/{n}') / 1e6, 1), 'MB')
