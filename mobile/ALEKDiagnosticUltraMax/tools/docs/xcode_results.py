@@ -11,7 +11,7 @@ NAMES = {
  'testScanClearHistoryAndMainThread': 'დიაგნოსტიკა, წაშლა, ისტორია და მთავარი ნაკადი', 'testUARTRanking': 'BLE ადაპტერის არხის არჩევა',
  'testHomeAndScanLight': 'მთავარი და დიაგნოსტიკა, ნათელი', 'testHomeAndScanDark': 'მთავარი და დიაგნოსტიკა, მუქი', 'testReportButtons': 'ანგარიშის ღილაკები და გაზიარება',
  'testModuleWindow': 'ბლოკის ფანჯარა', 'testClearFlow': 'შეცდომების წაშლა', 'testSensors': 'სენსორები', 'testExtendedSensors': 'ქარხნული სენსორები', 'testVehiclePicker': 'ავტომობილის არჩევა',
- 'testHistory': 'ისტორია', 'testMechanicTools': 'მექანიკოსის ხელსაწყოები', 'testMechanicSpecialist': 'სპეციალისტის ხელსაწყოები', 'testSettings': 'პარამეტრები', 'testAdapterSheet': 'ადაპტერის ფანჯარა',
+ 'testUncheckedABS': 'შეუმოწმებელი ABS და გადამყვანი (K-Line)', 'testHistory': 'ისტორია', 'testMechanicTools': 'მექანიკოსის ხელსაწყოები', 'testMechanicSpecialist': 'სპეციალისტის ხელსაწყოები', 'testSettings': 'პარამეტრები', 'testAdapterSheet': 'ადაპტერის ფანჯარა',
  'testAccessibilityAudit': 'Apple-ის ხელმისაწვდომობის შემოწმება', 'testLargestText': 'უდიდესი ტექსტი', 'testLaunchTime': 'გაშვების დრო'}
 run = (rd('RUN.txt').split() + ['', ''])[:2]
 rows, bad, m = [], 0, {}
