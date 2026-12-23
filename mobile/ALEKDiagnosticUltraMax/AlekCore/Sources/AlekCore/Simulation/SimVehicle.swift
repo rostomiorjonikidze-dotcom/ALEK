@@ -185,6 +185,8 @@ public final class SimVehicle: @unchecked Sendable {
     public var ecus: [SimECU]
     public var voltage = 14.1
     public var ignition = true
+    /// დემო: მანქანა დგას და ძრავის ტესტს ასრულებს — ჯერ უქმი სვლა, შემდეგ 2500 ბრუნი
+    public var standing: Date?
     /// OBD-ს არ პასუხობს, მაგრამ სალტე ცოცხალია
     public init(proto: OBDProtocol, ecus: [SimECU]) { self.proto = proto; self.ecus = ecus }
 

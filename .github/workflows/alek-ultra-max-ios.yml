@@ -56,7 +56,7 @@ jobs:
         include:
           - { name: unit, only: '-only-testing:ALEKUnitTests' }
           - { name: ui-a, only: '-only-testing:ALEKUITests/UITests/testHomeAndScanLight -only-testing:ALEKUITests/UITests/testHomeAndScanDark -only-testing:ALEKUITests/UITests/testReportButtons -only-testing:ALEKUITests/UITests/testModuleWindow -only-testing:ALEKUITests/UITests/testClearFlow' }
-          - { name: ui-b, only: '-only-testing:ALEKUITests/UITests/testSensors -only-testing:ALEKUITests/UITests/testExtendedSensors -only-testing:ALEKUITests/UITests/testVehiclePicker -only-testing:ALEKUITests/UITests/testHistory -only-testing:ALEKUITests/UITests/testUncheckedABS' }
+          - { name: ui-b, only: '-only-testing:ALEKUITests/UITests/testSensors -only-testing:ALEKUITests/UITests/testExtendedSensors -only-testing:ALEKUITests/UITests/testVehiclePicker -only-testing:ALEKUITests/UITests/testHistory -only-testing:ALEKUITests/UITests/testUncheckedABS -only-testing:ALEKUITests/UITests/testDiagnosis' }
           - { name: ui-c, only: '-only-testing:ALEKUITests/UITests/testMechanicTools -only-testing:ALEKUITests/UITests/testMechanicSpecialist -only-testing:ALEKUITests/UITests/testSettings -only-testing:ALEKUITests/UITests/testAdapterSheet -only-testing:ALEKUITests/UITests/testLargestText -only-testing:ALEKUITests/UITests/testLaunchTime' }
     steps:
       - uses: actions/checkout@v4

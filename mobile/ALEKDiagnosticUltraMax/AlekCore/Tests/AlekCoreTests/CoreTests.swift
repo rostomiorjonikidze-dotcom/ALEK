@@ -121,6 +121,23 @@ final class CoreTests: XCTestCase {
             XCTAssertFalse(i.titleKA.unicodeScalars.contains { (0x1C90...0x1CBF).contains($0.value) }, "მთავრული: \(c)")
         }
     }
+    /// ქარხნული კოდი მარკის მიხედვით: მნიშვნელობები ცნობილია ღია წყაროებიდან, ბაზისგან დამოუკიდებლად
+    func testMakeSpecificCodes() throws {
+        func t(_ c: String, _ m: String) throws -> DTCInfo { try cat.dtc(RawDTC(code: c, raw: c, states: [.confirmed]), make: m) }
+        for (c, m, w) in [("P1135", "Toyota", "heater"), ("P1259", "Honda", "VTEC"), ("P1684", "Dodge", "battery"), ("P1188", "BMW", "fuel"), ("P1345", "Chevrolet", "CMP")] {
+            let i = try t(c, m)
+            XCTAssertTrue(i.titleEN.lowercased().contains(w.lowercased()), "\(m) \(c): \(i.titleEN)")
+            XCTAssertNotNil(i.titleKA.rangeOfCharacter(from: CharacterSet(charactersIn: "ა"..."ჰ")))
+        }
+        // ჯგუფის მარკა იმავე კოდს იყენებს; უცნობი კოდი კი ზუსტ აღწერას არ იგონებს
+        XCTAssertFalse(try t("P1345", "Buick").titleEN.isEmpty)
+        let u = try t("P13FE", "Opel")
+        XCTAssertTrue(u.source.isEmpty && u.titleEN.isEmpty); XCTAssertTrue(u.titleKA.contains("ანთების"))
+        XCTAssertTrue(try cat.makes().contains("RAM") && cat.makes().contains("Cupra"))
+        XCTAssertTrue(try cat.searchDTC("P1259", make: "Honda").contains { $0.code == "P1259" }); XCTAssertFalse(try cat.searchDTC("P1259").contains { $0.code == "P1259" && $0.titleKA.isEmpty })
+        XCTAssertFalse(try cat.searchDTC("VTEC", make: "Honda").isEmpty)
+    }
+
     func testBodyTypes() {
         XCTAssertEqual(BodyType.of(make: "smart", model: "ForTwo"), .city)
         XCTAssertEqual(BodyType.of(make: "Citroën", model: "C4 Cactus"), .suv)
@@ -147,7 +164,7 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(v.ecus.allSatisfy { $0.cleared == 0 })
         XCTAssertFalse(r.modules.filter { !$0.reachable }.contains { $0.health != .unknown })
         let h = ReportBuilder.html(r); XCTAssertTrue(h.contains("სიმულაცია")); XCTAssertTrue(h.contains("P0299"))
-        XCTAssertTrue(ReportBuilder.csv(r).contains("P2463")); XCTAssertFalse(Advisor.plan(r).isEmpty)
+        XCTAssertTrue(ReportBuilder.csv(r).contains("P2463")); XCTAssertEqual(Diagnosis(r).main?.id, "underboost"); XCTAssertTrue(ReportBuilder.html(r).contains("ტურბო საჭირო წნევას ვერ ქმნის"))
     }
     func testParallelTasksDoNotMixAddresses() async throws {
         let (v, p, _, e) = try demo()

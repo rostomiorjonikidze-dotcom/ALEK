@@ -30,6 +30,9 @@ final class AppModel {
     private(set) var adapter: AdapterInfo?
     private(set) var simulation = false
     private var demoCar: VehicleProfile?
+    @ObservationIgnored private var demoSim: SimVehicle?
+    /// დემო ავტომობილი ძრავის ტესტს მძღოლის ნაცვლად თვითონ ასრულებს
+    func demoStands(_ on: Bool) { if simulation { demoSim?.standing = on ? Date() : nil } }
     /// ადაპტერთან ახლა მუშაობს ცოცხალი ნაკადი ან ინსტრუმენტი — კავშირის დარაჯი არ ერევა
     var busy = 0
 
@@ -124,7 +127,7 @@ final class AppModel {
             let args = ProcessInfo.processInfo.arguments
             if Self.testing, args.contains("-kline") || args.contains("-klineABS") { (car, prof) = SimBuilder.line(); if args.contains("-klineABS") { a.pins = [1] } }
             a.latency = 0.012
-            demoCar = prof
+            demoCar = prof; demoSim = car
             await connect(SimELM(vehicle: car, profile: a))
         } catch { show("დემო რეჟიმი ვერ ჩაირთო", error) }
     }
@@ -237,6 +240,13 @@ final class AppModel {
             // VIN-იდან გაგებული მარკა და წელი პროფილში ჯდება; მომხმარებლის არჩეული არ იცვლება
             if vehicle.make.isEmpty, !r.vehicle.make.isEmpty { save(r.vehicle) } else if vehicle.vin != r.vehicle.vin, !vehicle.make.isEmpty { var v = vehicle; v.vin = r.vehicle.vin; save(v) }
         }
+        remember(r)
+    }
+
+    /// ძრავის ტესტის ჩვენებები მიმდინარე ანგარიშს ემატება
+    func merge(_ s: Snapshot) {
+        guard var r = report, r.complete else { return }
+        r.live = s; report = r
         remember(r)
     }
 

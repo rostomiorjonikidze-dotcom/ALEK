@@ -51,6 +51,7 @@ public struct AdapterInfo: Sendable, Equatable, Codable {
         guard let r = id.range(of: #"v(\d+\.\d+)"#, options: .regularExpression) else { return nil }
         return Double(id[r].dropFirst())
     }
+    public init() {}
     public func supports(_ c: String) -> Bool { !unsupported.contains(c) }
     /// 0…100: რამდენად სრულად ასრულებს ადაპტერი დიაგნოსტიკისთვის საჭირო ბრძანებებს
     public var score: Int {

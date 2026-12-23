@@ -202,12 +202,35 @@ public actor DiagnosticEngine {
             pids.formUnion(s)
             if !s.contains(b + 0x20) { break }
         }
-        var items: [IdentItem] = []
+        var items: [IdentItem] = [], values: [String: Double] = [:]
         for p in pids.sorted() where p != 0x02 && p % 0x20 != 0 {
             guard let c = sae[p], let r = try? await askOBD([0x02, p, 0x00], a, own: true), r.count > 3 else { continue }
-            for s in c.signals.prefix(4) { if let v = s.decode(Array(r.dropFirst(3))) { items.append(IdentItem(title: s.titleKA, value: s.format(v))) } }
+            for s in c.signals.prefix(4) {
+                guard let v = s.decode(Array(r.dropFirst(3))) else { continue }
+                items.append(IdentItem(title: s.titleKA, value: s.format(v)))
+                if case .number(let n) = v { values[s.key] = n }
+            }
         }
-        return FreezeFrame(code: code, items: items)
+        return FreezeFrame(code: code, items: items, values: values)
+    }
+
+    /// სენსორების მოკლე ჩანაწერი დასკვნისთვის. ნელი პარამეტრები ერთხელ იკითხება, სწრაფი — ყოველ წრეზე.
+    public func sample(into start: Snapshot = Snapshot(), rounds: Int = 6, seconds: Double = 10, tick: (@Sendable (Snapshot) -> Void)? = nil) async throws -> Snapshot {
+        let all = try await saeCommands().filter { $0.payload.count == 2 }
+        let quick = all.filter { Snapshot.fast.contains($0.payload[1]) }, slow = all.filter { Snapshot.slow.contains($0.payload[1]) }
+        var s = start
+        guard !quick.isEmpty else { return s }
+        let t0 = ContinuousClock.now
+        for i in 0..<max(rounds, 1) {
+            try Task.checkCancellation()
+            s.add(try await poll(i == 0 ? quick + slow : quick))
+            // ძველი ბლოკი ძაბვას არ გადმოსცემს: ადაპტერი კონექტორზე ზომავს
+            if !all.contains(where: { $0.payload[1] == 0x42 }), let v = try await attempt({ try await self.session.readVoltage() }) ?? nil { s.add(["VBAT": v]) }
+            tick?(s)
+            if ContinuousClock.now - t0 > .seconds(seconds) { break }
+            if i + 1 < rounds { try await pause(0.25) }
+        }
+        return s
     }
 
     public func calibration() async throws -> [IdentItem] {
@@ -445,6 +468,10 @@ public actor DiagnosticEngine {
             tell(.engine, 0.18)
             obd = try await obdDTCs()
             rep.freeze = try await freezeFrame()
+            tell(.engine, 0.19, "სენსორების ჩვენებები")
+            if let s = try await attempt({ try await self.sample() }), !s.isEmpty { rep.live = s }
+            tell(.engine, 0.21, "ბლოკის საკუთარი ტესტები")
+            if let t = try await attempt({ try await self.monitorTests() }), !t.isEmpty { rep.tests = t }
             rep.calibration = try await calibration()
         }
 
@@ -698,9 +725,10 @@ public actor DiagnosticEngine {
     }
 
     public static func reading(_ c: LiveCommand, _ s: SignalDef, _ v: SignalValue, _ t: Date) -> Reading {
-        var num: Double?, unit = ""
-        if case .number(let n) = v { let d = SignalDef.display(n, unitKey: s.unitKey, unit: s.unit, decimals: s.decimals); num = d.0; unit = d.1 }
-        return Reading(id: c.id + "." + s.key, titleKA: s.titleKA.isEmpty ? "დამატებითი პარამეტრი" : s.titleKA, titleEN: s.titleEN, groupKA: s.groupKA, text: s.format(v), number: num, unit: unit, metric: s.metric, time: t)
+        var num: Double?, raw: Double?, unit = ""
+        if case .label(_, let k) = v { raw = Double(k) }
+        if case .number(let n) = v { raw = n; let d = SignalDef.display(n, unitKey: s.unitKey, unit: s.unit, decimals: s.decimals); num = d.0; unit = d.1 }
+        return Reading(id: c.id + "." + s.key, titleKA: s.titleKA.isEmpty ? "დამატებითი პარამეტრი" : s.titleKA, titleEN: s.titleEN, groupKA: s.groupKA, text: s.format(v), number: num, unit: unit, metric: s.metric, time: t, raw: raw)
     }
 
     /// უწყვეტი ნაკადი; თვითონ აღადგენს კავშირს

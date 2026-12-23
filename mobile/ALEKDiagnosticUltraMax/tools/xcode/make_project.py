@@ -3,7 +3,7 @@
 გაშვება: python3 tools/xcode/make_project.py   (პროექტი უკვე შექმნილია; საჭიროა მხოლოდ პარამეტრების შეცვლისას)"""
 import hashlib, os
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-NAME, BUNDLE, VERSION, BUILD = 'ALEKDiagnostic', 'best.alek.diagnosticmobile', '9.0', '900'
+NAME, BUNDLE, VERSION, BUILD = 'ALEKDiagnostic', 'best.alek.diagnosticmobile', '9.3', '930'
 def i(k): return hashlib.md5(('alek-' + k).encode()).hexdigest()[:24].upper()
 def cfg(d): return '{\n' + ''.join(f'\t\t\t\t{k} = {q(v)};\n' for k, v in sorted(d.items())) + '\t\t\t}'
 def q(v):

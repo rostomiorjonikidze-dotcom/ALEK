@@ -105,8 +105,8 @@ struct DTCSearchView: View {
             guard let c = app.catalog else { return }
             try? await Task.sleep(for: .milliseconds(200))
             if Task.isCancelled { return }
-            let s = q
-            let r = await Task.detached { (try? c.searchDTC(s)) ?? [] }.value
+            let s = q, m = app.car.make
+            let r = await Task.detached { (try? c.searchDTC(s, make: m)) ?? [] }.value
             if !Task.isCancelled { hits = r }
         }
     }

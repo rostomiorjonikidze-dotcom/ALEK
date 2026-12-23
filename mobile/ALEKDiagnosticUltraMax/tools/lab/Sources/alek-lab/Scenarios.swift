@@ -177,6 +177,7 @@ enum Scenarios {
                 for y in Array(Set(years(x.y0, x.y1))).sorted() { j.append(scan(id: "model/\(m)/\(x.name)/\(y)", group: "მოდელები", make: m, model: x.name, year: y, adapter: ad[Int(seed(m + x.name) % 3)], codes: codes)) }
             }
         }
+        j += DiagnosisScenarios.jobs()
         // 2. ყველა ადაპტერი ყველა მარკაზე
         for m in try cat.makes() { let ms = try cat.models(make: m); guard let x = ms.max(by: { ($0.y1 ?? 0) < ($1.y1 ?? 0) }) else { continue }
             for a in ad { j.append(scan(id: "adapter/\(m)/\(a.name)", group: "ადაპტერები", make: m, model: x.name, year: max(2009, min(x.y1 ?? 2016, 2024)), adapter: a, codes: codes)) } }

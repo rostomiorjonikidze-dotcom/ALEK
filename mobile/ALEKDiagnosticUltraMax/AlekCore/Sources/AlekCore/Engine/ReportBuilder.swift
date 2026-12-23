@@ -18,6 +18,17 @@ public enum ReportBuilder {
         row("მარკა და მოდელი", r.vehicle.title); row("წელი", r.vehicle.year.map(String.init)); row("ძრავა", r.vehicle.engine); row("VIN", r.vin?.text ?? r.vehicle.vin)
         row("კავშირი", r.proto.titleKA); row("ადაპტერი", r.adapter.id); row("ძაბვა", r.voltage.map { String(format: "%.1f ვ", $0) })
         b += "</table><h2>შედეგი</h2><p>შემოწმდა \(r.reachable.count) ბლოკი, აღმოჩნდა \(r.dtcCount) შეცდომა.</p>"
+        let d = Diagnosis(r)
+        if !d.conclusions.isEmpty { b += "<h2>დასკვნა</h2>" }
+        for c in d.conclusions.prefix(6) {
+            b += "<div class='d'><h2><span class='s \(c.health.rawValue)'></span>\(esc(c.title))</h2><p class='m'>\(c.level.titleKA) · \(c.drive.titleKA)</p><p><b>რატომ:</b></p><ul>"
+            for e in c.evidence { b += "<li>\(esc(e.text))</li>" }
+            b += "</ul><p><b>როგორ დავადასტუროთ:</b></p><ol>"
+            for s in c.steps { b += "<li>\(esc(s))</li>" }
+            b += "</ol>" + (c.fix.isEmpty ? "" : "<p>\(esc(c.fix))</p>") + "</div>"
+        }
+        for m in d.missing { b += "<p class='m'>\(esc(m))</p>" }
+        b += "<h2>ბლოკები</h2>"
         for m in r.modules.sorted(by: { ($0.health.rank, $1.titleKA) > ($1.health.rank, $0.titleKA) }) where m.reachable {
             b += "<div class='d'><h2><span class='s \(m.health.rawValue)'></span>\(esc(m.titleKA))</h2><p class='m'>\(m.health.titleKA)\(m.noteKA.isEmpty ? "" : " · " + esc(m.noteKA))</p>"
             if !m.dtcs.isEmpty {
@@ -39,8 +50,6 @@ public enum ReportBuilder {
         if !un.isEmpty { b += "<h2>მიუწვდომელი ბლოკები</h2><p class='m'>\(un.map { esc($0.titleKA) }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", "))</p>" }
         if let f = r.freeze { b += "<div class='d'><h2>მონაცემები შეცდომის მომენტში (\(esc(f.code)))</h2><table>"; for i in f.items { row(i.title, i.value) }; b += "</table></div>" }
         if let e = r.readiness { b += "<div class='d'><h2>მზადყოფნის მონიტორები</h2><table>"; for m in e.monitors where m.available { row(m.titleKA, m.complete ? "დასრულებულია" : "არ დასრულებულა") }; b += "</table></div>" }
-        let ins = Advisor.insights(r)
-        if !ins.isEmpty { b += "<h2>რეკომენდაცია</h2>"; for i in ins { b += "<p><b>\(esc(i.title)).</b> \(esc(i.text))</p>" } }
         for n in r.notes { b += "<p class='m'>\(esc(n))</p>" }
         b += "<p class='m'>აპი მხოლოდ კითხულობს ბლოკების მონაცემებს. ნაწილის შეცვლამდე ხარვეზი გაზომვით დაადასტურე.</p></html>"
         return b
@@ -70,6 +79,7 @@ public enum ReportBuilder {
         l.append([r.vehicle.title, r.vehicle.year.map(String.init) ?? "", r.vin?.text ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
         l.append("ბლოკი: \(r.reachable.count), შეცდომა: \(r.dtcCount)")
         if let u = r.uncheckedKA { l.append(u) }
+        for c in Diagnosis(r).conclusions.prefix(6) { l.append(""); l.append("დასკვნა: \(c.title) (\(c.level.titleKA))"); for e in c.evidence { l.append("  – " + e.text) } }
         for m in r.modules where !m.dtcs.isEmpty { l.append(""); l.append(m.titleKA); for d in m.dtcs { l.append("• \(d.raw.full) — \(d.info.titleKA)") } }
         return l.joined(separator: "\n")
     }

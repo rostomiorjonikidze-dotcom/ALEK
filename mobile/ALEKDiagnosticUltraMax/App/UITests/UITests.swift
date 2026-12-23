@@ -66,7 +66,6 @@ final class UITests: XCTestCase {
 
     func testReportButtons() {
         launch(); demoScan()
-        reach(app.buttons["plan"]).tap(); title("რა ვქნა?"); see(text("მიზეზი")); shot("light-07-რა-ვქნა"); back()
         reach(app.buttons["details"]).tap(); title("დეტალები"); see(text("VF3MCYHZRJS123456")); shot("light-08-დეტალები"); back()
         reach(app.buttons["rescan"]).tap(); see(app.buttons["cancelScan"]).tap()
         see(app.buttons["startScan"], 15, "შეჩერება არ იმუშავა"); shot("light-09-დიაგნოსტიკა")
@@ -80,6 +79,23 @@ final class UITests: XCTestCase {
             app.swipeDown(velocity: .fast)
             if s.waitForExistence(timeout: 1), s.isHittable { app.buttons["header.closeButton"].firstMatch.exists ? app.buttons["header.closeButton"].firstMatch.tap() : app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap() }
             XCTAssertTrue(s.waitForNonExistence(timeout: 10))
+        }
+    }
+
+    /// დასკვნა: რა გაფუჭდა → რატომ → როგორ დავადასტუროთ; შემდეგ ძრავის ტესტი და განახლებული დასკვნა
+    func testDiagnosis() {
+        for t in ["light", "dark"] {
+            launch(t); demoScan()
+            let card = reach(app.buttons["conclusionCard"])
+            XCTAssertTrue(card.label.contains("ტურბო"), card.label); shot("\(t)-60-მთავარი-დასკვნა")
+            card.tap(); title("დასკვნა")
+            let first = app.buttons.matching(identifier: "conclusion").firstMatch; see(first); shot("\(t)-61-დასკვნები")
+            first.tap(); see(text("როგორ დავადასტუროთ")); see(text("P0299")); shot("\(t)-62-დასკვნა")
+            app.swipeUp(); shot("\(t)-63-დასკვნა-ქვემოთ"); back()
+            reach(app.buttons["engineTest"]).tap(); title("ძრავის ტესტი"); sleep(3); shot("\(t)-64-ძრავის-ტესტი")
+            see(app.buttons["testDone"], 90, "ძრავის ტესტი არ დასრულდა"); shot("\(t)-65-ტესტი-დასრულდა")
+            app.buttons["testDone"].tap(); title("დასკვნა"); see(first); first.tap()
+            see(text("გაზომვით დადასტურდა"), 5, "გაზომვის შემდეგ დასკვნა არ დაზუსტდა"); shot("\(t)-66-დადასტურებული"); back()
         }
     }
 
@@ -238,6 +254,8 @@ final class UITests: XCTestCase {
             }
         }
         try audit("შედეგი"); tab("მთავარი"); try audit("მთავარი"); tab("ისტორია"); try audit("ისტორია"); tab("მექანიკოსი"); try audit("მექანიკოსი")
+        tab("დიაგნოსტიკა"); reach(app.buttons["conclusionCard"]).tap(); title("დასკვნა"); try audit("დასკვნები")
+        app.buttons.matching(identifier: "conclusion").firstMatch.tap(); see(text("როგორ დავადასტუროთ")); try audit("დასკვნა"); back(); back()
         tab("სენსორები"); see(app.buttons.matching(identifier: "sensor").firstMatch, 40); try audit("სენსორები")
         tab("მექანიკოსი"); reach(app.buttons["tool-settings"]).tap(); try audit("პარამეტრები")
         // ძველი მანქანა: მთავარზე ჩანს „ABS და ბალიშები არ შემოწმებულა“, ანგარიშში კი მიზეზები
@@ -251,6 +269,7 @@ final class UITests: XCTestCase {
         launch("light", ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]); shot("large-46-მთავარი")
         _ = reach(app.buttons["fullScan"]); app.buttons["fullScan"].tap(); see(app.buttons["demo"]); reach(app.buttons["demo"]).tap()
         see(app.navigationBars.firstMatch); let e = app.buttons["share"]; see(e, 90); sleep(1); shot("large-47-შედეგი"); _ = reach(app.buttons["zone-engine"]); shot("large-48-ბლოკები")
+        reach(app.buttons["conclusionCard"]).tap(); title("დასკვნა"); shot("large-49-დასკვნები"); reach(app.buttons["engineTest"]).tap(); title("ძრავის ტესტი"); shot("large-50-ძრავის-ტესტი")
     }
 
     // MARK: სიჩქარე და მეხსიერება (სიმულატორის გაზომვა, არა iPhone 15-ის)

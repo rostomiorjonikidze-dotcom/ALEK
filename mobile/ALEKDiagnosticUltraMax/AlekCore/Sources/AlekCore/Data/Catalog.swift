@@ -12,6 +12,8 @@ public struct DTCInfo: Sendable, Equatable, Codable {
     public var difficulty = 0
     public var typeKA: String?          // ხარვეზის ტიპი (FTB ან მწარმოებლის)
     public var source: String
+    /// სტანდარტული (SAE) აღწერა, თუ სათაური მწარმოებლისაა
+    public var standardEN: String?
     public struct Cause: Sendable, Equatable, Codable { public let ka: String; public let action: String; public let likelihood: Int }
 }
 
@@ -631,6 +633,7 @@ public final class Catalog: @unchecked Sendable {
                 if let r = try core.query("select ka,en from dtc_mfr where code=? and make=?", [.text(d.code), .text(k)], { r in (r.str(0), r.str(1)) }).first { own = (r.0, r.1, k); break }
             }
             for x in extras where own == nil { own = try x.db.query("select t.ka,t.en from mfr f join txt t on t.id=f.name where f.make=? and f.code=?", [.text(m), .text(d.code)]) { r in (r.str(0), r.str(1), m) }.first }
+            for k in Self.family(m) where own == nil { own = try vehicles.query("select t.ka,t.en from mfr f join txt t on t.id=f.name where f.make=? and f.code=?", [.text(k), .text(d.code)]) { r in (r.str(0), r.str(1), k) }.first }
         }
         if own == nil, let a = address { own = try extraDTC(d, vehicles: kin.filter { !$0.exact }, address: a) }
         if own == nil, let a = address, let m = make, Self.psa.contains(m) { own = try psaExtraDTC(d, psaECU: [], address: a) }
@@ -638,6 +641,7 @@ public final class Catalog: @unchecked Sendable {
         if let o = own, info == nil || o.2 == "PSA-RE" || o.2 == "arduino-psa-diag" || specific {
             var i = info ?? DTCInfo(titleKA: "", titleEN: "", severity: Self.severity(o.1), source: o.2)
             if info != nil && specific && info!.titleEN != o.1 { i.causes = []; i.components = []; i.symptoms = []; i.related = []; i.severity = Self.severity(o.1) }
+            if !specific, !i.titleEN.isEmpty { i.standardEN = i.titleEN }
             // „CAN“ ან „ECU“ მარტო არაფერს ამბობს: ვუმატებთ ქართულ განმარტებას
             let words = o.0.unicodeScalars.contains { (0x10D0...0x10FF).contains($0.value) }
             if !o.0.isEmpty { i.titleKA = words ? o.0 : "\(i.titleKA.isEmpty ? Self.genericTitle(d.code) : i.titleKA): \(o.0.replacingOccurrences(of: "_", with: " "))" }
@@ -665,9 +669,34 @@ public final class Catalog: @unchecked Sendable {
         return ka || !phrase ? s : "მდგომარეობა \(raw)"
     }
 
+    /// მარკა და მისი ჯგუფის წამყვანი მარკა: ქარხნული კოდები ჯგუფში საერთოა
+    static func family(_ m: String) -> [String] {
+        let g: String? = switch m {
+        case "Buick", "Pontiac", "Saturn", "Oldsmobile", "Hummer", "Geo", "Holden": "Chevrolet"
+        case "Lincoln", "Mercury": "Ford"
+        case "Plymouth": "Chrysler"
+        default: nil
+        }
+        return [m] + (g.map { [$0] } ?? [])
+    }
+
+    /// ზუსტი აღწერა ბაზაში არ არის: კოდის აგებულებით (SAE J2012) მხოლოდ სისტემას ვასახელებთ
     static func genericTitle(_ c: String) -> String {
-        switch c.first {
-        case "P": return "ძრავის ან კოლოფის სისტემის შეცდომა"
+        let k = Array(c)
+        guard k.count >= 5 else { return "ბლოკის ქარხნული შეცდომა" }
+        switch k[0] {
+        case "P":
+            guard k[1] == "1" else { return k[1] == "3" ? "ძრავის ქარხნული შეცდომა" : "ძრავის ან კოლოფის სისტემის შეცდომა" }
+            switch k[2] {
+            case "1": return "საწვავისა და ჰაერის მიწოდების ქარხნული შეცდომა"
+            case "2": return "საწვავის გაფრქვევის ქარხნული შეცდომა"
+            case "3": return "ანთების სისტემის ქარხნული შეცდომა"
+            case "4": return "გამონაბოლქვის გაწმენდის ქარხნული შეცდომა"
+            case "5": return "უქმი სვლის ან სიჩქარის მართვის ქარხნული შეცდომა"
+            case "6": return "მართვის ბლოკის ან მისი წრედის ქარხნული შეცდომა"
+            case "7", "8", "9": return "გადაცემათა კოლოფის ქარხნული შეცდომა"
+            default: return "ძრავის ან კოლოფის ქარხნული შეცდომა"
+            }
         case "C": return "სავალი ნაწილის სისტემის შეცდომა"
         case "B": return "კუზოვის სისტემის შეცდომა"
         default: return "ბლოკებს შორის კავშირის შეცდომა"
@@ -676,12 +705,32 @@ public final class Catalog: @unchecked Sendable {
 
     public struct DTCHit: Sendable, Equatable, Identifiable { public var id: String { code }; public let code: String; public let titleKA: String; public let severity: Int }
     /// ძებნა კოდით ან ქართული/ინგლისური სიტყვით
-    public func searchDTC(_ q: String, limit: Int = 100) throws -> [DTCHit] {
+    public func searchDTC(_ q: String, make: String? = nil, limit: Int = 100) throws -> [DTCHit] {
+        let base = try searchSAE(q, limit: limit)
+        guard let make, !make.isEmpty else { return base }
+        // არჩეული მარკის ქარხნული კოდებიც
+        let t = q.trimmingCharacters(in: .whitespaces), code = t.range(of: Self.codePattern, options: .regularExpression) != nil
+        let like = code ? t.uppercased() + "%" : "%" + Self.escaped(t) + "%"
+        guard !t.isEmpty else { return base }
+        let cond = code ? "f.code like ?1" : "(t.ka like ?1 escape '\\' or t.en like ?1 escape '\\')"
+        let m: (SQLiteDB.Row) -> DTCHit? = { r in DTCHit(code: r.str(0), titleKA: r.str(1).isEmpty ? r.str(2) : r.str(1), severity: Self.severity(r.str(2))) }
+        var own: [DTCHit] = [], seen = Set(base.map(\.code))
+        for k in Self.family(make) {
+            own += try core.query("select code,ka,en from dtc_mfr f where make=?2 and \(cond.replacingOccurrences(of: "t.", with: "f.")) order by code limit ?3", [.text(like), .text(k), .int(limit)], m)
+            for x in extras { own += try x.db.query("select f.code,t.ka,t.en from mfr f join txt t on t.id=f.name where f.make=?2 and \(cond) order by f.code limit ?3", [.text(like), .text(k), .int(limit)], m) }
+            own += try vehicles.query("select f.code,t.ka,t.en from mfr f join txt t on t.id=f.name where f.make=?2 and \(cond) order by f.code limit ?3", [.text(like), .text(k), .int(limit)], m)
+        }
+        return Array((base + own.filter { seen.insert($0.code).inserted }).sorted { $0.code < $1.code }.prefix(limit))
+    }
+    static let codePattern = "^[PBCUpbcu][0-9A-Fa-f]{0,4}$"
+    static func escaped(_ t: String) -> String { t.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "%", with: "\\%").replacingOccurrences(of: "_", with: "\\_") }
+
+    private func searchSAE(_ q: String, limit: Int) throws -> [DTCHit] {
         let t = q.trimmingCharacters(in: .whitespaces)
         guard !t.isEmpty else { return [] }
         let m: (SQLiteDB.Row) -> DTCHit? = { r in DTCHit(code: r.str(0), titleKA: r.str(1).isEmpty ? r.str(2) : r.str(1), severity: r.int(3) ?? 2) }
-        let esc = t.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "%", with: "\\%").replacingOccurrences(of: "_", with: "\\_")
-        if t.range(of: "^[PBCUpbcu][0-9A-Fa-f]{0,4}$", options: .regularExpression) != nil {
+        let esc = Self.escaped(t)
+        if t.range(of: Self.codePattern, options: .regularExpression) != nil {
             return try core.query("select code,ka,en,sev from dtc where code like ? order by code limit ?", [.text(t.uppercased() + "%"), .int(limit)], m)
         }
         return try core.query("select code,ka,en,sev from dtc where ka like ? escape '\\' or en like ? escape '\\' order by code limit ?", [.text("%" + esc + "%"), .text("%" + esc + "%"), .int(limit)], m)

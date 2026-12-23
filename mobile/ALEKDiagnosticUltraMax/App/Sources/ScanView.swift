@@ -69,10 +69,8 @@ struct ReportView: View {
             VStack(spacing: 16) {
                 if report.simulation { SimulationBadge() }
                 CarMap(report: report)
+                MainConclusion(report: report, current: current)
                 summary
-                if report.dtcCount > 0 {
-                    NavigationLink { PlanView(report: report) } label: { RowLabel(icon: "lightbulb.fill", tint: Health.warning.color, title: "რა ვქნა?", subtitle: "შესამოწმებელი ნაბიჯები რიგის მიხედვით").card() }.buttonStyle(PressStyle()).accessibilityIdentifier("plan")
-                }
                 if let u = report.uncheckedKA {
                     NavigationLink { UncheckedView(report: report) } label: { RowLabel(icon: Health.unknown.icon, tint: Health.unknown.color, title: u, subtitle: "რატომ და რა არის საჭირო").card() }.buttonStyle(PressStyle()).accessibilityIdentifier("unchecked")
                 }
@@ -211,36 +209,6 @@ struct UncheckedView: View {
                 }
             }.padding(20)
         }.screen("არ შემოწმებულა")
-    }
-}
-
-// MARK: რა ვქნა
-
-struct PlanView: View {
-    let report: ScanReport
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                if report.simulation { SimulationBadge() }
-                ForEach(Advisor.insights(report)) { i in
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label(i.title, systemImage: i.health.icon).font(.headline).foregroundStyle(i.health.color)
-                        Text(i.text).font(.body)
-                    }.card()
-                }
-                ForEach(Array(Advisor.plan(report).prefix(8).enumerated()), id: \.element.id) { n, s in
-                    HStack(alignment: .top, spacing: 14) {
-                        Text("\(n + 1)").font(.title3.weight(.bold)).foregroundStyle(.white).frame(width: 36, height: 36).background(Color.buttonTop, in: Circle())
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(s.action).font(.headline)
-                            Text("მიზეზი: " + s.cause).font(.body).foregroundStyle(.secondary)
-                            Text(s.codes.joined(separator: ", ")).font(.subheadline.monospaced())
-                        }
-                    }.card()
-                }
-                Text("ნაწილის შეცვლამდე ხარვეზი გაზომვით დაადასტურე.").font(.body).foregroundStyle(.secondary).padding(.horizontal, 4)
-            }.padding(20)
-        }.screen("რა ვქნა?")
     }
 }
 

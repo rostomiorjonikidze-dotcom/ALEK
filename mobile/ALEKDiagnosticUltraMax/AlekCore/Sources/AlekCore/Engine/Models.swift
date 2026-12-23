@@ -73,7 +73,10 @@ public struct ModuleReport: Codable, Identifiable, Sendable, Equatable {
     }
 }
 
-public struct FreezeFrame: Codable, Sendable, Equatable { public var code: String; public var items: [IdentItem] }
+public struct FreezeFrame: Codable, Sendable, Equatable { public var code: String; public var items: [IdentItem]
+    /// იგივე ჩვენებები რიცხვებად: პარამეტრის სახელი → მნიშვნელობა
+    public var values: [String: Double]?
+}
 
 public struct ScanReport: Codable, Identifiable, Sendable, Equatable {
     public var id = UUID()
@@ -95,6 +98,9 @@ public struct ScanReport: Codable, Identifiable, Sendable, Equatable {
     public var complete = false
     /// ქსელის ძებნა ბოლომდე ვერ დასრულდა
     public var partialSearch: Bool?
+    /// სენსორების ჩანაწერი და ბლოკის საკუთარი ტესტები (Mode 06) დასკვნისთვის
+    public var live: Snapshot?
+    public var tests: [MonitorTest]?
 
     public init(simulation: Bool, vehicle: VehicleProfile, adapter: AdapterInfo, proto: OBDProtocol, obdResponds: Bool) {
         self.simulation = simulation; self.vehicle = vehicle; self.adapter = adapter; self.proto = proto; self.obdResponds = obdResponds
@@ -168,7 +174,10 @@ public struct Reading: Sendable, Identifiable, Equatable {
     public var unit: String
     public var metric: String?
     public var time: Date
-    public init(id: String, titleKA: String, titleEN: String, groupKA: String, text: String, number: Double?, unit: String, metric: String?, time: Date) {
+    /// ტექსტური მდგომარეობის ნომერი ბლოკის პასუხში
+    public var raw: Double?
+    public init(id: String, titleKA: String, titleEN: String, groupKA: String, text: String, number: Double?, unit: String, metric: String?, time: Date, raw: Double? = nil) {
+        self.raw = raw
         self.id = id; self.titleKA = titleKA; self.titleEN = titleEN; self.groupKA = groupKA; self.text = text; self.number = number; self.unit = unit; self.metric = metric; self.time = time
     }
 }

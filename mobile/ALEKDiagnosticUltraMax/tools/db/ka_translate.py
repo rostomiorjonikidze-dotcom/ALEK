@@ -129,7 +129,7 @@ def _load():
                 NOUN[e] = noun(ka)
     for en, ka in rows('lexicon_adj.txt'):
         adj(en, ka)
-    for f in ('lexicon_phrases.txt', 'lexicon_extra.txt', 'lexicon_more.txt'):
+    for f in ('lexicon_phrases.txt', 'lexicon_codes.txt', 'lexicon_extra.txt', 'lexicon_more.txt'):
         for en, ka in rows(f):
             t, _, e = en.partition(' ')
             e = e.strip()

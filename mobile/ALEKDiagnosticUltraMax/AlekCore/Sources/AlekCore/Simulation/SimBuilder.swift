@@ -36,20 +36,24 @@ public enum SimBuilder {
         let start = Date()
         let e = SimECU(name: "ძრავა", address: ECUAddress(req: 0x7E0, resp: 0x7E8), style: .uds, obd: true)
         e.pids = enginePIDs(diesel: true, &r)
-        e.pids[0x01] = [0x82, 0x0F, 0xEB, 0x00]
+        e.pids[0x01] = [0x82, 0x0F, 0xEB, 0x00]; e.pids[0x70] = [0x03, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         e.info = [2: infoVIN("VF3MCYHZRJS123456"), 4: [1] + Array("9807843480".utf8) + [UInt8](repeating: 0, count: 6), 6: [1, 0x1A, 0x2B, 0x3C, 0x4D]]
         e.stored = [SimDTC("P0299", ftb: 0x00, status: 0x2F)]
         e.pending = [SimDTC("P2463", ftb: 0x00, status: 0x04)]
         e.freeze = (SimDTC("P0299"), [0x04: [200], 0x05: [132], 0x0B: [120], 0x0C: [0x21, 0x10], 0x0D: [87], 0x0F: [70]])
         e.monitors = [0x21: [0x21, 0x80, 0x24, 0, 90, 0, 20, 0, 255], 0x31: [0x31, 0x83, 0x1A, 0, 40, 0, 10, 0, 90], 0xB0: [0xB0, 0x81, 0x1A, 0, 12, 0, 0, 0, 30], 0xA2: [0xA2, 0x0B, 0x24, 0, 0, 0, 0, 0, 10]]
-        e.dynamic = { p in
-            let t = Date().timeIntervalSince(start)
-            let k = (sin(t / 6) + 1) / 2, rev = 820 + 2100 * k * k
+        let v = SimVehicle(proto: .can11_500, ecus: [])
+        e.dynamic = { [weak v] p in
+            let t = Date().timeIntervalSince(start), stand = v?.standing.map { Date().timeIntervalSince($0) }
+            let k = stand.map { $0 < 5 ? 0.02 : 0.895 } ?? (sin(t / 6) + 1) / 2, rev = 820 + 2100 * k * k
             switch p {
             case 0x04: return [UInt8(45 + 120 * k)]
             case 0x0B: return [UInt8(100 + 60 * k)]
             case 0x0C: let v = Int(rev * 4); return [UInt8(v >> 8), UInt8(v & 255)]
-            case 0x0D: return [UInt8(90 * k)]
+            case 0x0D: return [stand == nil ? UInt8(90 * k) : 0]
+            case 0x70:      // ტურბო: მოთხოვნილი და ნამდვილი წნევა (P0299)
+                let c = Int((100 + 110 * k) * 32), a = Int((100 + 48 * k) * 32)
+                return [0x03, UInt8(c >> 8), UInt8(c & 255), UInt8(a >> 8), UInt8(a & 255), 0, 0, 0, 0, 0]
             case 0x10: let v = Int((9 + 60 * k) * 100); return [UInt8(v >> 8), UInt8(v & 255)]
             case 0x05: return [UInt8(min(132, 95 + t / 3))]
             case 0x23: let v = Int(2800 + 9000 * k); return [UInt8(v >> 8), UInt8(v & 255)]
@@ -76,7 +80,7 @@ public enum SimBuilder {
             ecus.append(s)
             if ecus.count >= 14 { break }
         }
-        let v = SimVehicle(proto: .can11_500, ecus: ecus)
+        v.ecus = ecus
         return (v, prof)
     }
 
