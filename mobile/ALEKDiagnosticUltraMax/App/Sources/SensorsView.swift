@@ -46,14 +46,17 @@ struct SensorsTab: View {
 
     private var chips: some View {
         ViewThatFits(in: .horizontal) {
-            chipRow
-            ScrollView(.horizontal, showsIndicators: false) { chipRow }.scrollClipDisabled()   // მხოლოდ დიდ ტექსტზე
+            chipRow(.callout, 7)
+            chipRow(.subheadline, 5)
+            ScrollView(.horizontal, showsIndicators: false) { chipRow(.callout, 12) }.scrollClipDisabled()   // მხოლოდ დიდ ტექსტზე
         }
     }
-    private var chipRow: some View { HStack(spacing: 6) { chip("მთავარი", .key); chip("რჩეული", .favorites); chip("ყველა", .all); chip("ქარხნული", .extended) } }
-    private func chip(_ t: String, _ f: Filter) -> some View {
+    private func chipRow(_ font: Font, _ pad: CGFloat) -> some View {
+        HStack(spacing: 6) { chip("მთავარი", .key, font, pad); chip("რჩეული", .favorites, font, pad); chip("ყველა", .all, font, pad); chip("ქარხნული", .extended, font, pad) }
+    }
+    private func chip(_ t: String, _ f: Filter, _ font: Font, _ pad: CGFloat) -> some View {
         Button { withAnimation(.snappy) { filter = f } } label: {
-            Text(t).font(.callout.weight(.semibold)).lineLimit(1).fixedSize().foregroundStyle(filter == f ? .white : .primary).padding(.horizontal, 11).frame(minHeight: 44)
+            Text(t).font(font.weight(.semibold)).lineLimit(1).fixedSize().foregroundStyle(filter == f ? .white : .primary).padding(.horizontal, pad).frame(maxWidth: .infinity, minHeight: 44)
                 .background(filter == f ? Color.buttonTop : Color.card, in: Capsule())
         }.buttonStyle(PressStyle()).accessibilityAddTraits(filter == f ? .isSelected : []).accessibilityIdentifier("chip-\(f)")
     }

@@ -116,6 +116,7 @@ final class UITests: XCTestCase {
             let s = app.buttons.matching(identifier: "sensor").firstMatch
             see(s, 40); sleep(4); shot("\(t)-20-სენსორები")
             XCTAssertGreaterThanOrEqual(app.buttons.matching(identifier: "sensor").count, 4)
+            for c in ["key", "favorites", "all", "extended"] { let f = app.buttons["chip-" + c].frame; XCTAssertTrue(f.minX >= 12 && f.maxX <= app.frame.maxX - 12, "ღილაკი ეკრანს სცდება: \(c) \(f)") }
             s.tap(); see(any("sensorValue")); sleep(4); shot("\(t)-21-სენსორი")
             let v = any("sensorValue").label; var changed = false
             for _ in 0..<20 where !changed { usleep(300_000); changed = any("sensorValue").label != v }
