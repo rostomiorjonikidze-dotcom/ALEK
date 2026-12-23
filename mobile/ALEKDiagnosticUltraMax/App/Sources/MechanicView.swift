@@ -265,11 +265,14 @@ struct SweepView: View {
             }.padding(20)
         }.screen("ბლოკების ძებნა").onDisappear { task?.cancel() }
     }
-    private func name(_ a: ECUAddress) -> String { a.line != nil ? LineUnits.title(UInt8(truncatingIfNeeded: a.req)) : app.report?.modules.first { $0.address.req == a.req }?.titleKA ?? "უცნობი ბლოკი" }
+    private func name(_ a: ECUAddress) -> String {
+        if let m = app.report?.modules.first(where: { $0.reachable && $0.address.req == a.req && $0.address.ext == a.ext && $0.address.line == a.line }) { return m.titleKA }
+        return (try? app.catalog?.unitTitle(a, make: app.vehicle.make)) ?? "უცნობი ბლოკი"
+    }
     private func go() {
         p = 0; error = nil
         task = Task {
-            do { found = try await app.use(bus: false) { [pref = app.preferred] e in try await e.sweepAll(preferred: pref) { x, _ in Task { @MainActor in if p != nil { p = x } } } } } catch is CancellationError {} catch { self.error = error.localizedDescription }
+            do { found = try await app.use(bus: false) { [pref = app.preferred, make = app.vehicle.make] e in try await e.sweepAll(make: make, preferred: pref) { x, _ in Task { @MainActor in if p != nil { p = x } } } } } catch is CancellationError {} catch { self.error = error.localizedDescription }
             p = nil
         }
     }

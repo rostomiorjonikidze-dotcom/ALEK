@@ -1,0 +1,557 @@
+family,req,resp,ext,kind,name
+bmw,6F1,612,12,engine,Engine control (DME)
+bmw,6F1,618,18,gearbox,Automatic gearbox (EGS)
+bmw,6F1,629,29,brakes,Stability control and ABS (DSC)
+bmw,6F1,630,30,steering,Electric power steering (EPS)
+bmw,6F1,640,40,body,Body electronics (FEM/BDC)
+bmw,6F1,660,60,instruments,Instrument cluster (KOMBI)
+bmw,6F1,678,78,climate,Climate control (IHKA)
+bmw,6F1,663,63,infotainment,Head unit (NBT/CIC)
+bmw,6F1,656,56,body,Roof function centre (FZD)
+bmw,6F1,607,07,battery,High voltage battery (SME)
+bmw,6F1,614,14,charger,Charge control (LIM)
+bmw,6F1,615,15,charger,Charger (KLE)
+bmw,6F1,61A,1A,hybrid,Drive motor (EME)
+bmw,6F1,619,19,gearbox,All-wheel drive control
+bmw,6F1,601,01,airbag,Airbag (ACSM5)
+bmw,6F1,606,06,other,ICAM4
+bmw,6F1,608,08,other,SRR
+bmw,6F1,60D,0D,other,HKFM2
+bmw,6F1,610,10,other,BDC_GW3
+bmw,6F1,621,21,other,MRR
+bmw,6F1,62A,2A,other,SRR
+bmw,6F1,62C,2C,other,USS
+bmw,6F1,637,37,other,RAM
+bmw,6F1,639,39,other,DSC_VIP_IB4
+bmw,6F1,63A,3A,other,CCU2
+bmw,6F1,643,43,other,FLM2
+bmw,6F1,644,44,other,FLM2
+bmw,6F1,65D,5D,other,KAFAS4
+bmw,6F1,65E,5E,other,GWS4
+bmw,6F1,661,61,other,WAVE
+bmw,6F1,667,67,other,ZBE4
+bmw,6F1,66F,6F,other,TEE2
+bmw,6F1,676,76,other,VDP
+bmw,6F1,613,13,other,Second engine control (DME 2)
+bmw,6F1,664,64,parking,Park distance control (PDC)
+bmw,6F1,66D,6D,seats,Seat module (SM)
+byd,7E0,7E8,,engine,Engine control
+byd,7E7,7EF,,battery,High voltage battery
+byd,7E2,7EA,,hybrid,Vehicle control (VCU)
+byd,7E3,7EB,,hybrid,Drive motor
+byd,762,76A,,battery,12 V battery
+byd,782,78A,,brakes,Brakes and ESC
+byd,783,78B,,steering,Power steering (EPS)
+byd,704,70C,,other,Front camera
+byd,7F2,7FA,,other,Front radar
+chrysler,7E0,7E8,,engine,Engine control
+chrysler,18DA10F1,18DAF110,,engine,Engine control
+chrysler,6A8,688,,engine,Engine control (PSA address)
+chrysler,7E1,7E9,,gearbox,Transmission control
+chrysler,18DA18F1,18DAF118,,gearbox,Transmission control
+chrysler,6A9,689,,gearbox,Transmission control
+chrysler,747,4C7,,brakes,Brakes and ABS
+chrysler,7E4,7EC,,brakes,Brakes and ABS
+chrysler,18DA28F1,18DAF128,,brakes,Brakes and ABS
+chrysler,744,4C4,,airbag,Airbag
+chrysler,18DAC0F1,18DAF1C0,,airbag,Airbag
+chrysler,75A,4DA,,steering,Power steering (EPS)
+chrysler,761,4E1,,steering,Power steering (EPS)
+chrysler,18DA30F1,18DAF130,,steering,Power steering (EPS)
+chrysler,742,4C2,,instruments,Instrument cluster
+chrysler,18DA60F1,18DAF160,,instruments,Instrument cluster
+chrysler,18DA40F1,18DAF140,,body,Body control (BCM)
+chrysler,6B4,694,,battery,High voltage battery
+chrysler,7E2,7EA,,hybrid,Hybrid control
+chrysler,6A6,686,,hybrid,Drive motor
+chrysler,740,4C0,,other,Tyre pressure monitoring
+chrysler,18DAC7F1,18DAF1C7,,other,Tyre pressure monitoring
+chrysler,753,4D3,,other,Front radar
+chrysler,6A2,682,,hybrid,Vehicle control (VCU)
+fiat,18DA10F1,18DAF110,,engine,Engine control
+fiat,7E0,7E8,,engine,Engine control
+fiat,18DA18F1,18DAF118,,gearbox,Transmission control
+fiat,7E1,7E9,,gearbox,Transmission control
+fiat,18DA30F1,18DAF130,,steering,Power steering (EPS)
+fiat,18DA40F1,18DAF140,,body,Body control (BCM)
+fiat,6B4,694,,battery,High voltage battery
+fiat,6A2,682,,hybrid,Vehicle control (VCU)
+fiat,740,4C0,,other,Tyre pressure monitoring
+fiat,742,4C2,,other,Tyre pressure monitoring 2
+fiat,18DAC7F1,18DAF1C7,,other,Tyre pressure monitoring
+fiat,6A8,688,,engine,Engine control (PSA address)
+fiat,6A9,689,,gearbox,Gearbox control
+fiat,6A6,686,,hybrid,Drive motor
+fiat,6B5,695,,steering,Power steering (EPS)
+fiat,74D,64D,,other,Gear selector
+fiat,752,652,,body,Body control (BCM)
+fiat,7B0,7B8,,brakes,Brakes and ABS
+fiat,7D0,7D8,,brakes,Parking brake
+fiat,18DA60F1,18DAF160,,instruments,Instrument cluster
+ford,7E0,7E8,,engine,Powertrain control (PCM)
+ford,7E1,7E9,,gearbox,Transmission control (TCM)
+ford,760,768,,brakes,Brakes and ABS
+ford,730,738,,steering,Power steering (PSCM)
+ford,720,728,,instruments,Instrument cluster (IPC)
+ford,726,72E,,body,Body control (BCM)
+ford,7D0,7D8,,infotainment,SYNC (APIM)
+ford,703,70B,,gearbox,All-wheel drive control
+ford,7E2,7EA,,charger,Charger
+ford,7E4,7EC,,battery,High voltage battery
+ford,7E6,7EE,,hybrid,Drive motor
+ford,7E7,7EF,,hybrid,Drive motor 2
+ford,746,74E,,charger,DC/DC converter
+ford,7C7,7CF,,climate,Air conditioning compressor
+ford,7D2,7DA,,charger,Charge port
+ford,6F5,6FD,,charger,DC fast charging
+ford,764,76C,,other,Front radar
+ford,706,70E,,other,Front camera
+ford,732,73A,,gearbox,Electronic shift module
+ford,716,71E,,gateway,Gateway
+ford,723,72B,,battery,"High voltage battery, second module"
+ford,733,73B,,climate,Climate control
+ford,737,73F,,airbag,Airbag (RCM)
+ford,724,72C,,other,SCCM
+ford,725,72D,,other,WACM
+ford,727,72F,,other,ACM
+ford,731,739,,other,RFA
+ford,734,73C,,other,HCM
+ford,740,748,,other,DDM
+ford,741,749,,other,PDM
+ford,744,74C,,other,DSM
+ford,750,758,,other,PACM
+ford,754,75C,,other,TCU
+ford,762,76A,,other,SCMF
+ford,765,76D,,other,OCS
+ford,775,77D,,other,RGTM
+ford,783,78B,,other,DSP
+ford,7A1,7A9,,other,GFM
+ford,7A2,7AA,,other,DCME
+ford,7B3,7BB,,other,DCMG
+ford,7B4,7BC,,other,DCMH
+ford,7C1,7C9,,other,CMR
+ford,7C4,7CC,,other,SODL
+ford,7C6,7CE,,other,SODR
+ford,6F0,6F8,,other,BCMC
+ford,6F2,6FA,,other,SODCMC
+ford,6F3,6FB,,other,SODCMD
+gm,7E0,7E8,,engine,Engine control (ECM)
+gm,7E2,7EA,,gearbox,Transmission control (TCM)
+gm,241,641,,body,Body control (BCM)
+gm,7E4,7EC,,battery,High voltage battery (BECM)
+gm,7E1,7E9,,hybrid,Drive motor
+gm,7E3,7EB,,gearbox,Electronic shift module
+gm,7E6,7EE,,brakes,Brake booster
+gm,7E7,7EF,,battery,High voltage battery (cells)
+gm,14DA11F1,142AF111,,engine,Engine control (ECM)
+gm,14DA18F1,142AF118,,gearbox,Transmission control (TCM)
+gm,14DA28F1,142AF128,,brakes,Brakes and ABS
+gm,18DACBF1,18DAF1CB,,battery,High voltage battery (BECM)
+gm,18DA17F1,18DAF117,,hybrid,Drive motor control (DMCM)
+honda,18DA10F1,18DAF110,,engine,Engine control
+honda,18DA11F1,18DAF111,,engine,Engine control
+honda,18DA0EF1,18DAF10E,,engine,Engine control 2
+honda,7E0,7E8,,engine,Engine control
+honda,18DA1EF1,18DAF11E,,gearbox,Transmission control
+honda,18DA1DF1,18DAF11D,,gearbox,Transmission control
+honda,18DA0BF1,18DAF10B,,gearbox,Electronic shift module
+honda,18DA28F1,18DAF128,,brakes,Brakes and ABS
+honda,18DA2BF1,18DAF12B,,brakes,Brake booster
+honda,18DA2AF1,18DAF12A,,brakes,Brake booster
+honda,18DA53F1,18DAF153,,airbag,Airbag
+honda,18DA30F1,18DAF130,,steering,Power steering (EPS)
+honda,18DA60F1,18DAF160,,instruments,Instrument cluster
+honda,18DA61F1,18DAF161,,instruments,Head up display
+honda,18DAEFF1,18DAF1EF,,gateway,Gateway
+honda,18DA01F1,18DAF101,,battery,High voltage battery
+honda,18DA16F1,18DAF116,,battery,High voltage battery
+honda,18DA15F1,18DAF115,,charger,Charger
+honda,18DA26F1,18DAF126,,other,Tyre pressure monitoring
+honda,18DAB0F1,18DAF1B0,,other,Front radar
+honda,18DAB5F1,18DAF1B5,,other,Front camera
+honda,18DACBF1,18DAF1CB,,battery,High voltage battery
+hyundai,7E0,7E8,,engine,Engine control
+hyundai,7E1,7E9,,gearbox,Transmission control
+hyundai,7D1,7D9,,brakes,Brakes and ESC
+hyundai,7D4,7DC,,steering,Power steering (MDPS)
+hyundai,7C6,7CE,,instruments,Instrument cluster
+hyundai,7A0,7A8,,body,Body control (BCM)
+hyundai,7B3,7BB,,climate,Climate control
+hyundai,7E2,7EA,,hybrid,Vehicle control (VCU)
+hyundai,7E4,7EC,,battery,Battery management (BMS)
+hyundai,770,778,,body,Body electronics (IGPM)
+hyundai,7E3,7EB,,hybrid,Drive motor (MCU)
+hyundai,7E5,7ED,,charger,Charger and DC/DC converter
+hyundai,744,74C,,charger,Charge control
+hyundai,7D6,7DE,,other,Tyre pressure monitoring
+hyundai,740,748,,gearbox,All-wheel drive control
+hyundai,7C4,7CC,,other,Front camera
+hyundai,7D0,7D8,,other,Front radar
+hyundai,7B1,7B9,,parking,Parking aid
+hyundai,7B7,7BF,,other,Corner radar
+hyundai,730,738,,other,Driver assistance computer
+hyundai,794,79C,,charger,Charger
+hyundai,7C5,7CD,,charger,DC/DC converter
+jlr,7E0,7E8,,engine,Engine control
+jlr,7E1,7E9,,gearbox,Transmission control
+jlr,732,73A,,gearbox,Electronic shift module
+jlr,795,79D,,gearbox,Locking differential
+jlr,7E6,7EE,,brakes,Brakes and ABS
+jlr,7E2,7EA,,brakes,Brake booster
+jlr,737,73F,,airbag,Airbag
+jlr,752,75A,,airbag,Occupant classification system
+jlr,730,738,,steering,Power steering (EPS)
+jlr,797,79F,,steering,Steering angle sensor
+jlr,720,728,,instruments,Instrument cluster
+jlr,7B2,7BA,,instruments,Head up display
+jlr,726,72E,,body,Body control (BCM)
+jlr,731,739,,body,Remote function actuator (RFA)
+jlr,733,73B,,climate,Climate control
+jlr,785,78D,,climate,Rear climate control
+jlr,736,73E,,parking,Parking aid
+jlr,7B1,7B9,,parking,Camera module - rear
+jlr,734,73C,,lighting,Headlamps
+jlr,740,748,,doors,Driver door
+jlr,741,749,,doors,Passenger door
+jlr,742,74A,,doors,"Rear door, driver side"
+jlr,743,74B,,doors,"Rear door, passenger side"
+jlr,775,77D,,doors,Tailgate
+jlr,744,74C,,seats,Driver seat
+jlr,7A3,7AB,,seats,Passenger seat
+jlr,7B3,7BB,,infotainment,Infotainment
+jlr,7A2,7AA,,infotainment,Display
+jlr,7A4,7AC,,infotainment,Audio amplifier
+jlr,754,75C,,infotainment,Telematics
+jlr,7E4,7EC,,battery,High voltage battery
+jlr,7E5,7ED,,charger,Charger
+jlr,753,75B,,charger,DC/DC converter
+jlr,747,74F,,hybrid,Front drive motor
+jlr,746,74E,,hybrid,Rear drive motor
+jlr,710,718,,other,Level control
+jlr,7D3,7DB,,other,Level control
+jlr,751,759,,other,Tyre pressure monitoring
+jlr,706,70E,,other,Front camera
+jlr,764,76C,,other,Adaptive cruise control
+jlr,7C4,7CC,,other,"Blind spot monitor, left"
+jlr,7C6,7CE,,other,"Blind spot monitor, right"
+jlr,792,79A,,other,Drive mode switch
+jlr,7C3,7CB,,lighting,"Headlamps, second module"
+maxus,748,7C8,,battery,High voltage battery
+maxus,7E3,7EB,,hybrid,Vehicle control (VCU)
+maxus,700,780,,other,Tyre pressure monitoring
+mazda,7E0,7E8,,engine,Powertrain control (PCM)
+mazda,7E1,7E9,,gearbox,Transmission control (TCM)
+mazda,760,768,,brakes,Brakes and ABS
+mazda,737,73F,,airbag,Airbag (RCM)
+mazda,730,738,,steering,Power steering (EPS)
+mazda,720,728,,instruments,Instrument cluster
+mazda,706,70E,,other,Front camera
+mazda,764,76C,,other,Front radar
+mazda,761,769,,gearbox,All-wheel drive
+mazda,726,72E,,body,Body control (BCM)
+mazda,775,77D,,doors,Tailgate
+mazda,747,74F,,battery,High voltage battery
+mazda,725,72D,,hybrid,Drive motor
+mazda,7D2,7DA,,hybrid,Hybrid control
+mazda,733,73B,,climate,Climate control
+mazda,7A1,7A9,,battery,Battery management (BMS)
+mazda,7E2,7EA,,hybrid,HPCM
+mazda,754,75C,,other,Vehicle control (VCU)
+mercedes,7E0,7E8,,engine,Engine control
+mercedes,7E1,7E9,,gearbox,Transmission control
+mercedes,7E2,7EA,,brakes,Brakes and ABS
+mercedes,743,763,,instruments,Instrument cluster
+mercedes,745,765,,body,Central electronics
+mercedes,79B,7BB,,battery,High voltage battery
+mercedes,7E7,7EF,,battery,High voltage battery
+mercedes,792,793,,charger,Charger
+mercedes,61A,483,,charger,Charger
+mercedes,7E4,7EC,,hybrid,Vehicle control (EVC)
+mercedes,662,5E2,,hybrid,Drive motor 1
+mercedes,624,5A4,,hybrid,Drive motor 2
+mercedes,18DA58F1,18DAF158,,engine,Engine control
+mercedes,18DA5DF1,18DAF15D,,other,AdBlue control (SCR)
+mg,7E0,7E8,,engine,Engine control
+mg,7E1,7E9,,gearbox,Transmission control
+mg,760,768,,instruments,Instrument cluster
+mg,710,718,,gateway,Gateway
+mg,740,748,,body,Body control (BCM)
+mg,745,74D,,body,Keyless entry
+mg,750,758,,climate,Climate control
+mg,781,789,,battery,High voltage battery
+mg,7E5,7ED,,battery,High voltage battery
+mg,7E4,7EC,,charger,Charge control
+mg,784,78C,,charger,Charging communication (EVCC)
+mg,785,78D,,charger,DC/DC converter
+mg,7E3,7EB,,hybrid,Vehicle control (VCU)
+mg,724,72C,,other,Tyre pressure monitoring
+mitsubishi,7E0,7E8,,engine,Engine control
+mitsubishi,18DA15F1,18DAF115,,engine,Engine control
+mitsubishi,7E1,7E9,,gearbox,Transmission control
+mitsubishi,18DA18F1,18DAF118,,gearbox,Transmission control
+mitsubishi,7B6,7B7,,gearbox,All-wheel drive
+mitsubishi,784,785,,brakes,Brakes and ABS
+mitsubishi,18DA2DF1,18DAF12D,,brakes,Brakes and ABS
+mitsubishi,796,797,,steering,Power steering (EPS)
+mitsubishi,6A0,514,,instruments,Instrument cluster
+mitsubishi,743,763,,instruments,Instrument cluster
+mitsubishi,782,783,,instruments,Instrument cluster
+mitsubishi,688,511,,climate,Climate control
+mitsubishi,771,772,,climate,Climate control
+mitsubishi,724,725,,climate,A/C compressor
+mitsubishi,761,762,,battery,High voltage battery
+mitsubishi,765,766,,charger,Charger
+mitsubishi,73A,73B,,hybrid,Vehicle control (VCU)
+mitsubishi,755,756,,hybrid,Front drive motor
+mitsubishi,753,754,,hybrid,Rear drive motor
+mitsubishi,600,500,,other,Tyre pressure monitoring
+mitsubishi,773,774,,other,Tyre pressure monitoring
+mitsubishi,718,719,,other,Adaptive cruise control
+mitsubishi,71A,71B,,other,Lane departure warning
+nissan,7E0,7E8,,engine,Engine control
+nissan,7E1,7E9,,gearbox,Transmission control
+nissan,740,760,,brakes,Brakes and ABS
+nissan,743,763,,instruments,Instrument cluster
+nissan,79B,7BB,,battery,Battery controller (LBC)
+nissan,797,79A,,hybrid,Vehicle control (VCM)
+nissan,18DA15F1,18DAF115,,engine,Engine control
+nissan,18DA18F1,18DAF118,,gearbox,Transmission control
+nissan,18DA2DF1,18DAF12D,,brakes,Brakes and ABS
+nissan,742,762,,steering,Power steering (EPS)
+nissan,18DAD0F1,18DAF1D0,,gateway,Gateway
+nissan,744,764,,climate,Climate control
+nissan,75C,77C,,lighting,Headlamps
+nissan,18DADBF1,18DAF1DB,,battery,High voltage battery
+nissan,758,778,,other,Tyre pressure monitoring
+nissan,707,727,,other,Front camera
+nissan,18DADAF1,18DAF1DA,,hybrid,Vehicle control (VCM)
+nissan,18DADDF1,18DAF1DD,,charger,DC/DC converter
+nissan,18DADEF1,18DAF1DE,,charger,Charger
+nissan,18DADFF1,18DAF1DF,,hybrid,Inverter
+nissan,18DA98F1,18DAF198,,climate,Heat pump
+nissan,7D8,7C8,,charger,Charge port
+nissan,723,735,,other,Front radar
+nissan,752,772,,airbag,Airbag
+nissan,745,765,,body,Body control (BCM)
+nissan,74D,76D,,body,Power distribution (IPDM)
+nissan,79D,7BD,,gearbox,Electronic shift module
+nissan,799,7B9,,body,Keyless entry
+nissan,70C,700,,other,Chassis control
+nissan,7CA,7DA,,infotainment,Telematics
+nissan,747,767,,infotainment,Audio and navigation
+nissan,713,733,,doors,Tailgate
+nissan,7DC,7DD,,other,Front camera (Ariya)
+nissan,7B7,7BA,,parking,Surround view camera
+nissan,7C3,7C9,,other,Driver assistance (ADAS)
+nissan,7D4,7D5,,other,Rear side radar
+nissan,74E,76E,,parking,Parking aid
+nissan,74F,76F,,seats,Seat memory
+opel,7E0,7E8,,engine,Engine control
+opel,6A8,688,,engine,Engine control (PSA address)
+opel,6A9,689,,gearbox,Transmission control
+opel,6B4,694,,battery,High voltage battery
+opel,6A2,682,,hybrid,Vehicle control (VCU)
+opel,6A6,686,,hybrid,Drive motor
+opel,590,58F,,charger,Charger
+opel,6AD,68D,,brakes,Brakes and ABS
+opel,6B5,695,,steering,Power steering (EPS)
+opel,74A,64A,,other,Front camera
+porsche,7E0,7E8,,engine,Engine control
+porsche,7E1,7E9,,gearbox,Transmission control
+porsche,713,77D,,brakes,Brakes and ABS
+porsche,752,7BC,,brakes,Parking brake
+porsche,715,77F,,airbag,Airbag
+porsche,714,77E,,instruments,Instrument cluster
+porsche,710,77A,,gateway,Gateway
+porsche,746,7B0,,climate,Climate control
+porsche,742,7AC,,climate,Thermal management
+porsche,773,7DD,,infotainment,Infotainment
+porsche,7E5,7ED,,battery,High voltage battery
+porsche,744,7AE,,charger,Charger
+porsche,70B,775,,other,Tyre pressure monitoring
+porsche,767,7D1,,other,Emergency call and telematics (eCall)
+porsche,70A,774,,parking,Park assist
+psa,7E0,7E8,,engine,Engine control
+psa,752,652,,body,Body computer (BSI)
+psa,6A8,688,,engine,Engine control (PSA address)
+psa,6A9,689,,gearbox,Transmission control (PSA address)
+psa,74D,64D,,gearbox,Electronic shift module
+psa,6B5,695,,steering,Power steering (EPS)
+psa,6B4,694,,battery,High voltage battery
+psa,590,58F,,charger,Charger
+psa,6A2,682,,hybrid,Vehicle control (VCU)
+psa,6A6,686,,hybrid,Drive motor
+psa,6AD,68D,,brakes,Brakes and ABS
+psa,6B6,696,,other,Front radar
+psa,7B0,7B8,,brakes,Brakes and ABS (Toyota technology)
+psa,7C0,7C8,,instruments,Instrument cluster (Toyota technology)
+psa,7E1,7E9,,gearbox,Transmission control
+psa,74A,64A,,other,Front camera
+psa,761,762,,battery,High voltage battery
+psa,771,772,,climate,Climate control
+psa,782,783,,instruments,Instrument cluster
+psa,18DA10F1,18DAF110,,engine,Engine control
+renault,7E0,7E8,,engine,Engine control
+renault,7E1,7E9,,gearbox,Transmission control
+renault,740,760,,brakes,Brakes and ABS
+renault,752,772,,airbag,Airbag
+renault,742,762,,steering,Power steering
+renault,743,763,,instruments,Instrument cluster
+renault,745,765,,body,Central electronics (UCH)
+renault,744,764,,climate,Climate control
+renault,7E4,7EC,,hybrid,Vehicle control (EVC)
+renault,79B,7BB,,battery,Battery controller (LBC)
+renault,792,793,,charger,Charger
+renault,18DADAF1,18DAF1DA,,hybrid,Vehicle control (EVC)
+renault,18DADBF1,18DAF1DB,,battery,Battery controller (LBC)
+renault,18DADFF1,18DAF1DF,,hybrid,Inverter
+renault,18DA15F1,18DAF115,,engine,Engine control
+renault,74D,76D,,body,Power distribution (UPC)
+renault,18DA18F1,18DAF118,,gearbox,Transmission control
+saab,7E0,7E8,,engine,Engine control
+saab,7E1,7E9,,gearbox,Transmission control (TCM)
+saab,247,647,,infotainment,Infotainment control module (ICM3)
+saab,251,651,,infotainment,Entertainment head unit (EHU)
+saab,245,645,,steering,Steering column module (CIM)
+saab,252,652,,infotainment,CD player
+saab,243,643,,brakes,Brakes and ABS (address unconfirmed)
+saab,244,644,,steering,Power steering (address unconfirmed)
+saab,249,649,,lighting,Headlamp levelling (address unconfirmed)
+saab,24F,64F,,gearbox,Rear differential (address unconfirmed)
+saab,7E3,7EB,,gearbox,All-wheel drive control (address unconfirmed)
+subaru,7E0,7E8,,engine,Engine control
+subaru,7A2,7AA,,engine,Engine control
+subaru,7E1,7E9,,gearbox,Transmission control
+subaru,7A3,7AB,,gearbox,Transmission control
+subaru,7B0,7B8,,brakes,Brakes and ABS
+subaru,746,74E,,steering,Power steering (EPS)
+subaru,7C4,7CC,,climate,Climate control
+subaru,7E3,7EB,,battery,Hybrid battery
+subaru,747,74F,,battery,Hybrid battery
+subaru,745,74D,,charger,Charger
+subaru,7E6,7EE,,hybrid,Drive motor
+subaru,7E7,7EF,,hybrid,Hybrid control
+subaru,7D2,7DA,,hybrid,Hybrid control
+subaru,753,75B,,other,Tyre pressure monitoring
+subaru,787,78F,,other,Front camera
+subaru,724,72C,,hybrid,Front motor inverter
+subaru,705,70D,,hybrid,Rear motor inverter
+subaru,7C0,7C8,,instruments,Instrument cluster
+subaru,780,788,,airbag,Airbag
+subaru,792,79A,,other,Front camera (Solterra)
+subaru,7A1,7A9,,steering,Power steering (Solterra)
+subaru,7B3,7BB,,steering,Steering angle sensor
+subaru,7D0,7D8,,infotainment,Navigation and multimedia
+suzuki,7E0,7E8,,engine,Engine control
+suzuki,7E1,7E9,,other,Second OBD unit
+toyota,7E0,7E8,,engine,Engine control
+toyota,7E1,7E9,,gearbox,Transmission control
+toyota,7B0,7B8,,brakes,Brakes and ABS
+toyota,780,788,,airbag,Airbag
+toyota,7A1,7A9,,steering,Power steering (EPS)
+toyota,7C0,7C8,,instruments,Instrument cluster
+toyota,7C4,7CC,,climate,Climate control
+toyota,7E2,7EA,,hybrid,Hybrid control
+toyota,7E3,7EB,,battery,Hybrid battery
+toyota,700,708,,engine,Engine control (newer models)
+toyota,701,709,,gearbox,Transmission control (newer models)
+toyota,7D2,7DA,,hybrid,Hybrid and electric control
+toyota,747,74F,,battery,High voltage battery
+toyota,745,74D,,charger,Charge control
+toyota,724,72C,,hybrid,Front drive motor
+toyota,705,70D,,hybrid,Rear drive motor
+toyota,792,79A,,other,Front camera
+toyota,7B1,7B9,,gearbox,All-wheel drive control
+toyota,7B3,7BB,,steering,Steering angle sensor
+toyota,7D0,7D8,,infotainment,Navigation
+toyota,7A2,7AA,,engine,Engine control (Subaru technology)
+toyota,7A3,7AB,,gearbox,Transmission control (Subaru technology)
+toyota,753,75B,,other,Tyre pressure monitoring
+toyota,713,71B,,battery,High voltage battery
+toyota,716,71E,,hybrid,Drive motor
+toyota,730,738,,brakes,Brakes and parking brake
+toyota,784,78C,,airbag,Airbag 2
+toyota,7A0,7A8,,steering,Power steering (EPS)
+toyota,791,799,,other,Driver support unit (DSU)
+toyota,7D1,7D9,,brakes,Brakes and ABS
+toyota,720,728,,instruments,Instrument cluster (Yaris iA)
+toyota,760,768,,brakes,Brakes and ABS (Yaris iA)
+vag,7E0,7E8,,engine,Engine control
+vag,7E1,7E9,,gearbox,Gearbox control
+vag,713,77D,,brakes,Brakes and ABS
+vag,715,77F,,airbag,Airbag
+vag,712,77C,,steering,Power steering
+vag,714,77E,,instruments,Instrument cluster
+vag,710,77A,,gateway,Gateway
+vag,70E,778,,body,Central electronics
+vag,746,7B0,,climate,Climate control
+vag,75F,7C9,,infotainment,Infotainment (MMI)
+vag,755,7BF,,other,Level control
+vag,752,7BC,,brakes,Parking brake
+vag,742,7AC,,climate,Thermal management
+vag,773,7DD,,infotainment,Infotainment
+vag,70F,779,,gearbox,All-wheel drive control
+vag,71D,787,,gearbox,Rear axle differential
+vag,744,7AE,,charger,Charger
+vag,7E5,7ED,,battery,High voltage battery
+vag,7E6,7EE,,hybrid,Drive motor
+vag,17FC007B,17FE007B,,battery,Battery management (BMS)
+vag,17FC0076,17FE0076,,hybrid,Drive control
+vag,17FC00B9,17FE00B9,,charger,DC/DC converter
+vag,767,7D1,,infotainment,Telematics and emergency call
+vag,70B,775,,other,Tyre pressure monitoring
+vag,74F,7B9,,other,Front camera
+vag,757,7C1,,other,Adaptive cruise radar
+vag,765,7CF,,charger,High voltage charge management
+vag,70C,776,,steering,Steering column electronics
+vag,73B,7A5,,brakes,Brake booster
+vag,74A,7B4,,doors,Driver door control
+vag,74B,7B5,,doors,Passenger door control
+vag,74C,7B6,,seats,Driver seat memory
+vag,74D,7B7,,seats,Passenger seat memory
+vag,74E,7B8,,other,Rear radar right
+vag,753,7BD,,gearbox,Gear selector
+vag,764,7CE,,other,Exterior sound generator
+vag,71C,786,,other,Interior sound actuator
+vag,723,78D,,body,Tailgate
+vag,17FC007C,17FE007C,,hybrid,Drive unit 1 power electronics
+vag,17FC00B8,17FE00B8,,hybrid,Drive unit 2 power electronics
+vag,17FC0080,17FE0080,,other,Chassis control and air suspension
+vag,17FC008A,17FE008A,,other,Rear radar left
+vag,17FC008B,17FE008B,,body,Body control module 2
+vag,17FC0096,17FE0096,,lighting,Headlight module left
+vag,17FC0097,17FE0097,,lighting,Headlight module right
+vag,17FC009D,17FE009D,,other,Front corner radar right
+vag,17FC009E,17FE009E,,other,Front corner radar left
+vag,17FC00A5,17FE00A5,,other,Wireless phone charger
+vag,17FC00B7,17FE00B7,,charger,DC/DC converter (J1)
+vag,17FC00BA,17FE00BA,,infotainment,Roof antenna
+vag,17FC00C7,17FE00C7,,charger,High voltage charging booster
+volvo,7E0,7E8,,engine,Engine control
+volvo,1DD01630,1EC60E80,,engine,Engine control
+volvo,18DA10F1,18DAF110,,engine,Engine control
+volvo,7E1,7E9,,gearbox,Transmission control
+volvo,1DD01632,1EC64E80,,gearbox,Transmission control
+volvo,18DA18F1,18DAF118,,gearbox,Transmission control
+volvo,795,79D,,gearbox,All-wheel drive
+volvo,760,768,,brakes,Brakes and ABS
+volvo,1DD01631,1EC62E80,,brakes,Brakes and ABS
+volvo,756,75E,,brakes,Parking brake
+volvo,737,73F,,airbag,Airbag
+volvo,730,738,,steering,Power steering (EPS)
+volvo,720,728,,instruments,Instrument cluster
+volvo,726,72E,,body,Central electronics
+volvo,733,73B,,climate,Climate control
+volvo,1DD01A11,1F422E80,,climate,Climate control
+volvo,1DD01602,1EC04E80,,climate,A/C compressor
+volvo,7E3,7EB,,climate,Parking heater
+volvo,736,73E,,parking,Parking aid
+volvo,740,748,,doors,Driver door
+volvo,741,749,,doors,Passenger door
+volvo,775,77D,,doors,Tailgate
+volvo,784,78C,,infotainment,Infotainment
+volvo,1DD01635,1EC6AE80,,battery,High voltage battery
+volvo,1DD01634,1EC68E80,,charger,Charger
+volvo,1DD01637,1EC6EE80,,hybrid,Rear drive motor
+volvo,1DD01692,1ED24E80,,hybrid,Front drive motor
+volvo,764,76C,,other,Front camera

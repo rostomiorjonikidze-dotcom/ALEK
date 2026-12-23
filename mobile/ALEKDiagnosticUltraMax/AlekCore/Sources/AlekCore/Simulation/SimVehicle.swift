@@ -18,9 +18,19 @@ public struct SimDTC: Sendable, Equatable {
     public var code: String, ftb: UInt8, status: UInt8
     public init(_ code: String, ftb: UInt8 = 0, status: UInt8 = 0x09) { self.code = code; self.ftb = ftb; self.status = status }
     public var bytes: [UInt8] {
+        if let n = Int(code) { return [UInt8(n >> 8 & 255), UInt8(n & 255)] }      // VAG-ის ათობითი ნომერი
         let c = Array(code)
         let hi = UInt8("PCBU".firstIndex(of: c[0])!.utf16Offset(in: "PCBU")) << 6 | UInt8(String(c[1]), radix: 16)! << 4 | UInt8(String(c[2]), radix: 16)!
         return [hi, UInt8(String(c[3...4]), radix: 16)!]
+    }
+}
+
+extension SimDTC {
+    /// VAG-ის KWP სია: P1296 → 16384 + 1·1024 + 296 = 17704
+    var vag: [UInt8] {
+        guard code.hasPrefix("P"), let k = Int(code.dropFirst(2)), let g = Int(code.dropFirst().prefix(1)) else { return bytes }
+        let v = 16384 + g * 1024 + k
+        return [UInt8(v >> 8), UInt8(v & 255)]
     }
 }
 
@@ -40,6 +50,7 @@ public final class SimECU: @unchecked Sendable {
     public var needsSession: UInt8?                        // DTC მხოლოდ ამ სესიაში
     public var pendingFirst = false                        // ჯერ 7F xx 78, შემდეგ პასუხი
     public var clearable = true
+    public var vagNumbers = false                          // 17/18 სია VAG-ის ნომრებითაა, OBD კი — SAE კოდებით
     public var functionalOnly = false                      // პირად მისამართზე დუმს
     public var pin = 7                                     // K-Line: დიაგნოსტიკური კონექტორის კონტაქტი
     public private(set) var session: UInt8 = 0x01
@@ -55,6 +66,7 @@ public final class SimECU: @unchecked Sendable {
         return b
     }
 
+    func note(_ q: [UInt8]) { received.append(q) }
     func value(_ p: UInt8) -> [UInt8]? { dynamic?(p) ?? pids[p] }
 
     /// ერთი მოთხოვნის პასუხები რიგით (უმეტესად ერთი)
@@ -141,7 +153,7 @@ public final class SimECU: @unchecked Sendable {
             if let n = needsSession, session != n { return neg(0x80) }
             let l = stored + pending
             var r: [UInt8] = [s + 0x40, UInt8(l.count)]
-            for d in l { r += d.bytes; r.append(d.status) }
+            for d in l { r += vagNumbers ? d.vag : d.bytes; r.append(d.status) }
             return ok(r)
         case 0x14:
             guard style != .gmlan, q.count == (style == .uds ? 4 : 3) else { return neg(0x13) }
@@ -177,7 +189,7 @@ public final class SimVehicle: @unchecked Sendable {
     public init(proto: OBDProtocol, ecus: [SimECU]) { self.proto = proto; self.ecus = ecus }
 
     /// K-Line-ის ბლოკი, რომელიც მხოლოდ საკუთარი მისამართით იხსნება
-    func unit(_ id: UInt32, _ l: ECUAddress.Line, pins: Set<Int>) -> SimECU? { ecus.first { $0.address.line == l && $0.address.req == id && pins.contains($0.pin) } }
+    func unit(_ id: UInt32, _ l: ECUAddress.Line, pins: Set<Int>) -> SimECU? { ecus.first { $0.address.line == l && ($0.address.ext.map(UInt32.init) ?? $0.address.req) == id && pins.contains($0.pin) } }
 
     func reply(req: UInt32, ext: UInt8?, payload: [UInt8]) -> [(SimECU, [[UInt8]])] {
         let functional = req == 0x7DF || req == 0x18DB33F1 || !proto.isCAN

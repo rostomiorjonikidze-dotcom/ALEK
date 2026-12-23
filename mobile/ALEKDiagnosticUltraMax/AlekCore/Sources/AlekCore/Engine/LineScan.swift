@@ -7,8 +7,15 @@ public enum ScanScope: Sendable { case all, line }
 /// მისამართები SAE J2178-ის დიაპაზონებიდანაა; 28 (Bosch ABS 8.0) და 31 (საჭე) ნამდვილ Opel Combo 2007-ის ჩანაწერებში პასუხობს.
 /// იმავე Opel-ის ერთ ჩანაწერში, ყველა მისამართის გადარჩევისას, 28 დუმს: ABS ყოველ შეერთებაზე ხელმისაწვდომი არ არის.
 public enum LineUnits {
-    public struct Unit: Sendable { public let id: UInt8; public let titleKA: String; public let zone: String; public let slow: Bool }
-    static let abs = "ABS/ESP მუხრუჭის ბლოკი", srs = "უსაფრთხოების ბალიშების ბლოკი", eps = "საჭის გამაძლიერებლის ბლოკი"
+    public struct Unit: Sendable {
+        public let id: UInt8; public let titleKA: String; public let zone: String; public let slow: Bool
+        /// VAG-ის ბლოკის ნომერი (03 — ABS): K-Line-ზე კავშირი მისით იხსნება
+        public var number: UInt8?
+        /// იგივე ბლოკი ჩვეულებრივ CAN მოთხოვნაზე: თუ იქ უკვე უპასუხა, აქ აღარ ვეძებთ
+        public var iso: UInt32?
+        var tries: [ECUAddress] { number.map { [.vagLine($0, unit: id)] } ?? (slow ? [.line(id, .fast), .line(id, .slow), .line(id, .fast)] : [.line(id, .fast)]) }
+    }
+    static let abs = "ABS/ESP მუხრუჭის ბლოკი", srs = "უსაფრთხოების ბალიშების ბლოკი", eps = "საჭის გამაძლიერებლის ბლოკი", gear = "გადაცემათა კოლოფის ბლოკი", bcm = "კუზოვის მართვის ბლოკი", clu = "ხელსაწყოთა პანელი", ac = "კლიმატის ბლოკი"
     /// ერთ ზონაში პირველი მოპასუხე მისამართი საკმარისია
     public static let common: [Unit] = [
         Unit(id: 0x28, titleKA: abs, zone: "brakes", slow: true), Unit(id: 0x29, titleKA: abs, zone: "brakes", slow: false),
@@ -16,6 +23,38 @@ public enum LineUnits {
         Unit(id: 0x18, titleKA: "გადაცემათა კოლოფის ბლოკი", zone: "transmission", slow: false), Unit(id: 0x40, titleKA: "კუზოვის მართვის ბლოკი", zone: "body", slow: false),
         Unit(id: 0x60, titleKA: "ხელსაწყოთა პანელი", zone: "cluster", slow: false), Unit(id: 0x98, titleKA: "კლიმატის ბლოკი", zone: "climate", slow: false)
     ]
+    /// Renault და Dacia (2000-იანები): საკუთარი მისამართები, ddt4all-ის სიიდან; ის მათ ELM327-ით იმავე წესით ხსნის
+    public static let renault: [Unit] = [
+        Unit(id: 0x01, titleKA: abs, zone: "brakes", slow: true), Unit(id: 0x2C, titleKA: srs, zone: "airbag", slow: true), Unit(id: 0x04, titleKA: eps, zone: "steering", slow: false), Unit(id: 0x6E, titleKA: gear, zone: "transmission", slow: false),
+        Unit(id: 0x26, titleKA: bcm, zone: "body", slow: false), Unit(id: 0x51, titleKA: clu, zone: "cluster", slow: false), Unit(id: 0x29, titleKA: ac, zone: "climate", slow: false)
+    ]
+    /// VAG K-Line: კავშირი ბლოკის ნომრით იხსნება (03, 15, 17…), მოთხოვნა კი KWP მისამართზე მიდის (ediabaslib-ის ცხრილი).
+    /// KWP1281-ზე მოლაპარაკე ძველ ბლოკებს ELM327 ვერ კითხულობს.
+    public static let vagLine: [Unit] = [
+        Unit(id: 0x28, titleKA: abs, zone: "brakes", slow: true, number: 0x03), Unit(id: 0x58, titleKA: srs, zone: "airbag", slow: true, number: 0x15), Unit(id: 0x31, titleKA: eps, zone: "steering", slow: true, number: 0x44), Unit(id: 0x1A, titleKA: gear, zone: "transmission", slow: true, number: 0x02),
+        Unit(id: 0xA4, titleKA: bcm, zone: "body", slow: true, number: 0x09), Unit(id: 0xA2, titleKA: "კომფორტის ბლოკი", zone: "body", slow: true, number: 0x46), Unit(id: 0x61, titleKA: clu, zone: "cluster", slow: true, number: 0x17), Unit(id: 0x98, titleKA: ac, zone: "climate", slow: true, number: 0x08)
+    ]
+    /// VW-ის ჯგუფი, CAN, TP 2.0: id — არხის მისამართი (ediabaslib-ის ცხრილი)
+    public static let vagCAN: [Unit] = [
+        Unit(id: 0x03, titleKA: abs, zone: "brakes", slow: false, iso: 0x713), Unit(id: 0x05, titleKA: srs, zone: "airbag", slow: false, iso: 0x715), Unit(id: 0x09, titleKA: eps, zone: "steering", slow: false, iso: 0x712), Unit(id: 0x02, titleKA: gear, zone: "transmission", slow: false, iso: 0x7E1),
+        Unit(id: 0x01, titleKA: "ძრავის მართვის ბლოკი", zone: "engine", slow: false, iso: 0x7E0), Unit(id: 0x07, titleKA: clu, zone: "cluster", slow: false, iso: 0x714), Unit(id: 0x20, titleKA: bcm, zone: "body", slow: false, iso: 0x70E), Unit(id: 0x21, titleKA: "კომფორტის ბლოკი", zone: "body", slow: false),
+        Unit(id: 0x2C, titleKA: ac, zone: "climate", slow: false, iso: 0x746), Unit(id: 0x1F, titleKA: "ქსელური კარიბჭე", zone: "body", slow: false, iso: 0x710), Unit(id: 0x19, titleKA: "ელექტრო სადგომი მუხრუჭის ბლოკი", zone: "brakes", slow: false, iso: 0x752), Unit(id: 0x2A, titleKA: "საჭის სვეტის ბლოკი", zone: "steering", slow: false, iso: 0x70C),
+        Unit(id: 0x0A, titleKA: "სრული წამყვანი თვლების ბლოკი", zone: "transmission", slow: false, iso: 0x71D), Unit(id: 0x1D, titleKA: "პარკინგის დახმარების ბლოკი", zone: "adas", slow: false, iso: 0x70A), Unit(id: 0x0B, titleKA: "რადარის ბლოკი", zone: "adas", slow: false, iso: 0x757), Unit(id: 0x29, titleKA: "საბურავის წნევის ბლოკი", zone: "tires", slow: false, iso: 0x70B),
+        Unit(id: 0x22, titleKA: "მძღოლის კარის ბლოკი", zone: "doors", slow: false, iso: 0x74A), Unit(id: 0x23, titleKA: "მგზავრის კარის ბლოკი", zone: "doors", slow: false, iso: 0x74B), Unit(id: 0x14, titleKA: "იმობილაიზერი", zone: "body", slow: false, iso: 0x711), Unit(id: 0x04, titleKA: "საკიდრის ბლოკი", zone: "suspension", slow: false, iso: 0x755),
+        Unit(id: 0x06, titleKA: "ფარების ბლოკი", zone: "lights", slow: false, iso: 0x754), Unit(id: 0x26, titleKA: "სავარძლის ბლოკი", zone: "body", slow: false, iso: 0x74C), Unit(id: 0x43, titleKA: "მისაბმელის ბლოკი", zone: "body", slow: false, iso: 0x747), Unit(id: 0x34, titleKA: "საბარგულის კარის ბლოკი", zone: "doors", slow: false, iso: 0x723), Unit(id: 0x52, titleKA: "რადიო", zone: "media", slow: false), Unit(id: 0x4D, titleKA: "მულტიმედიის ბლოკი", zone: "media", slow: false, iso: 0x773)
+    ]
+    /// GM, J1850 VPW (აშშ-ის ბაზრის 1996–2007 წლები): ბლოკების მისამართები UniversalPatcher-ის სიიდან
+    public static let gmVPW: [Unit] = [
+        Unit(id: 0x28, titleKA: abs, zone: "brakes", slow: false), Unit(id: 0x29, titleKA: abs, zone: "brakes", slow: false), Unit(id: 0x58, titleKA: srs, zone: "airbag", slow: false), Unit(id: 0x18, titleKA: gear, zone: "transmission", slow: false), Unit(id: 0x1A, titleKA: "სრული წამყვანი თვლების ბლოკი", zone: "transmission", slow: false),
+        Unit(id: 0x30, titleKA: eps, zone: "steering", slow: false), Unit(id: 0x31, titleKA: eps, zone: "steering", slow: false), Unit(id: 0x38, titleKA: "საკიდრის ბლოკი", zone: "suspension", slow: false), Unit(id: 0x40, titleKA: bcm, zone: "body", slow: false), Unit(id: 0x60, titleKA: clu, zone: "cluster", slow: false),
+        Unit(id: 0x98, titleKA: ac, zone: "climate", slow: false), Unit(id: 0x99, titleKA: ac, zone: "climate", slow: false), Unit(id: 0x68, titleKA: ac, zone: "climate", slow: false), Unit(id: 0x80, titleKA: "რადიო", zone: "media", slow: false), Unit(id: 0x97, titleKA: "ტელემატიკის ბლოკი", zone: "media", slow: false), Unit(id: 0xA0, titleKA: "მძღოლის კარის ბლოკი", zone: "doors", slow: false)
+    ]
+    /// მარკის საკუთარი სია უპირატესია: Renault-ის 29 კლიმატია და არა ABS
+    public static func list(_ make: String) -> [Unit] {
+        let own = ["Renault", "Dacia"].contains(make) ? renault : Catalog.vagOwn.contains(make) ? vagLine : []
+        return own + common.filter { c in !own.contains { $0.id == c.id && $0.zone != c.zone } }
+    }
+
     /// უცნობი მისამართის სავარაუდო დანიშნულება SAE J2178-ის დიაპაზონით
     public static func title(_ id: UInt8) -> String {
         if let u = common.first(where: { $0.id == id }) { return u.titleKA }
@@ -49,14 +88,28 @@ extension ScanReport {
 
 extension DiagnosticEngine {
     /// ქსელის სრული ძებნა მანქანის ენაზე: CAN-ზე — ყველა ID, K-Line-ზე — ყველა მისამართი
-    public func sweepAll(preferred: OBDProtocol? = nil, progress: (@Sendable (Double, Int) -> Void)? = nil) async throws -> [ECUAddress] {
-        var p = await proto
+    public func sweepAll(make: String = "", preferred: OBDProtocol? = nil, progress: (@Sendable (Double, Int) -> Void)? = nil) async throws -> [ECUAddress] {
+        var p = proto
         if p == .auto { do { p = try await detect(preferred: preferred).proto } catch ELMFault.unableToConnect { p = .kwpFast } }      // მხოლოდ ABS-ის გადამყვანი დგას
-        return p.isCAN ? try await sweep(progress: progress) : try await sweepLine(progress: progress)
+        guard p.isCAN else { return try await sweepLine(progress: progress) }
+        let tp = Catalog.vagOwn.contains(make) && p == .can11_500, k = tp ? 0.85 : 1.0
+        var found = try await sweep(make: make) { f, n in progress?(f * k, n) }
+        if tp {
+            for (i, u) in LineUnits.vagCAN.enumerated() where !found.contains(where: { $0.req == u.iso }) {
+                try Task.checkCancellation()
+                progress?(k + (1 - k) * Double(i) / Double(LineUnits.vagCAN.count), found.count)
+                let a = ECUAddress.line(u.id, .tp20)
+                guard let ok = try await opens(a) else { break }
+                if ok { found.append(a) }
+            }
+            _ = try await attempt { try await self.session.leaveUnits() }
+        }
+        progress?(1, found.count)
+        return found
     }
 
     /// true — ბლოკმა კავშირი გახსნა; nil — ადაპტერს ეს ბრძანებები არ აქვს
-    private func opens(_ a: ECUAddress) async throws -> Bool? {
+    func opens(_ a: ECUAddress) async throws -> Bool? {
         do { try await guarded { try await self.session.open(unit: a) }; return true }
         catch ELMFault.unknownCommand { return nil }
         catch let f as ELMFault { if f == .linkClosed { throw f }; return false }
@@ -65,16 +118,15 @@ extension DiagnosticEngine {
     /// ყველა ცნობილი K-Line ბლოკი. ok = false — ადაპტერი ცალკეულ ბლოკს ვერ მიმართავს.
     func lineScan(car: VehicleProfile, skip: Set<String>, tick: (Double, String, [ModuleReport]) -> Void) async throws -> (modules: [ModuleReport], ok: Bool) {
         var out: [ModuleReport] = [], fast: Bool? = true, slow: Bool? = true
-        let list = LineUnits.common.filter { !skip.contains($0.zone) }
+        let list = LineUnits.list(car.make).filter { !skip.contains($0.zone) }
         for (n, u) in list.enumerated() where !out.contains(where: { $0.zone == u.zone }) {
             try Task.checkCancellation()
             tick(Double(n) / Double(max(list.count, 1)), u.titleKA, out)
             var hit: ECUAddress?
-            for l in u.slow ? [ECUAddress.Line.fast, .slow, .fast] : [.fast] where hit == nil && (l == .fast ? fast : slow) != nil {
-                let a = ECUAddress.line(u.id, l)
+            for a in u.tries where hit == nil && (a.line == .fast ? fast : slow) != nil {
                 switch try await opens(a) {
                 case true?: hit = a
-                case nil: if l == .fast { fast = nil } else { slow = nil }
+                case nil: if a.line == .fast { fast = nil } else { slow = nil }
                 default: break
                 }
             }
@@ -83,23 +135,29 @@ extension DiagnosticEngine {
         return (out, fast != nil || slow != nil)
     }
 
-    private func lineModule(_ a: ECUAddress, title: String, zone: String, car: VehicleProfile) async throws -> ModuleReport {
+    func lineModule(_ a: ECUAddress, title: String, zone: String, car: VehicleProfile) async throws -> ModuleReport {
         var m = ModuleReport(id: a.label, address: a, titleKA: title, zone: zone, proto: .kwp, reachable: true, dtcRead: false)
         if let r = try await readDTC(a, .kwp) {
             m.dtcRead = true
-            m.dtcs = try r.dtcs.map { FoundDTC(raw: $0, info: try catalog.dtc($0, make: car.make, vehicle: car, address: a)) }.sorted { ($0.health.rank, $1.raw.code) > ($1.health.rank, $0.raw.code) }
+            m.dtcs = try r.dtcs.map { FoundDTC(raw: $0, info: try catalog.dtc($0, make: car.make, vehicle: car, address: a, zone: zone)) }.sorted { ($0.health.rank, $1.raw.code) > ($1.health.rank, $0.raw.code) }
         } else { m.noteKA = "ბლოკი ქსელშია, მაგრამ შეცდომების სია არ გასცა" }
-        m.ident = try await identify(a, .kwp, psa: []).items
+        if a.line != .vpw { m.ident = try await identify(a, .kwp, psa: []).items }
+        forget(a)
         return m
     }
 
     /// ძრავის ქარხნული სია: OBD მხოლოდ გამონაბოლქვთან დაკავშირებულ კოდებს იძლევა
     func lineEngine(_ m: inout ModuleReport, car: VehicleProfile) async throws {
         guard m.address.req <= 0xFF, let u = UInt8(exactly: m.address.req) else { return }
-        let a = ECUAddress.line(u, .fast)
+        var a = ECUAddress.line(u, .fast)
+        if Catalog.vagOwn.contains(car.make) { a.vag = true }
         guard try await opens(a) == true, let r = try await readDTC(a, .kwp) else { return }
-        for d in r.dtcs {
-            if let i = m.dtcs.firstIndex(where: { $0.raw.code == d.code }) { let o = m.dtcs[i].raw; m.dtcs[i].raw = RawDTC(code: o.code, raw: o.raw, ftb: o.ftb, status: d.status, states: o.states.union(d.states), symptom: d.symptom) } else { m.dtcs.append(FoundDTC(raw: d, info: try catalog.dtc(d, make: car.make, vehicle: car, address: a))) }
+        // VAG: ზოგი ძრავის ბლოკი სიას SAE-ს კოდებით იძლევა. თუ OBD-მ სწორედ ეს კოდი უკვე აჩვენა, ნომრად აღარ ვკითხულობთ
+        func sae(_ d: RawDTC) -> String { let v = UInt16(d.raw, radix: 16) ?? 0; return DTCCodec.code(UInt8(v >> 8), UInt8(v & 255)) }
+        let known = Set(m.dtcs.map(\.raw.code)), plain = a.vag == true && r.dtcs.contains { known.contains(sae($0)) } && !r.dtcs.contains { known.contains($0.code) }
+        for x in r.dtcs {
+            let d = plain ? RawDTC(code: sae(x), raw: x.raw, status: x.status, states: x.states, symptom: x.symptom) : x
+            if let i = m.dtcs.firstIndex(where: { $0.raw.code == d.code }) { let o = m.dtcs[i].raw; m.dtcs[i].raw = RawDTC(code: o.code, raw: o.raw, ftb: o.ftb, status: d.status, states: o.states.union(d.states), symptom: d.symptom) } else { m.dtcs.append(FoundDTC(raw: d, info: try catalog.dtc(d, make: car.make, vehicle: car, address: a, zone: m.zone))) }
         }
         m.dtcRead = true
         m.dtcs.sort { ($0.health.rank, $1.raw.code) > ($1.health.rank, $0.raw.code) }
@@ -118,29 +176,5 @@ extension DiagnosticEngine {
         _ = try await attempt { try await self.session.leaveUnits() }
         progress?(1, found.count)
         return found
-    }
-
-    /// ABS და ბალიშები ყოველთვის ჩანს: თუ ვერ შემოწმდა, ნაცრისფრად და მიზეზით
-    static func explainUnchecked(_ r: inout ScanReport, line: Bool, lineOK: Bool, scope: ScanScope) {
-        var need = [("brakes", LineUnits.abs), ("airbag", LineUnits.srs)]
-        if scope == .line { need.insert(("engine", "ძრავის მართვის ბლოკი"), at: 0) }
-        for (z, t) in need {
-            let own = r.modules.filter { $0.zone == z }
-            // CAN-ის ბლოკი, რომელმაც არ უპასუხა, სიაში უკვე არის; K-Line მანქანაში მას მიზეზიც სჭირდება
-            guard !own.contains(where: \.reachable), own.isEmpty || line else { continue }
-            var m = ModuleReport(id: ModuleReport.missing + z, address: ECUAddress(req: 0), titleKA: t, zone: z, proto: .kwp, reachable: false, dtcRead: false)
-            if z == "engine" { m.noteKA = "ახლა მხოლოდ K-Line-ის ცალკეული ბლოკები შემოწმდა. ძრავისთვის გადამყვანი მოხსენი და გაუშვი სრული დიაგნოსტიკა." }
-            else if line, LineUnits.separatePins(r.vehicle) {
-                m.noteKA = z == "brakes"
-                    ? "ამ მოდელში ABS დიაგნოსტიკური კონექტორის 1-ლ კონტაქტზეა, ჩვეულებრივი ELM327 კი მე-7-ს კითხულობს. საჭიროა ABS-ის გადამყვანი კაბელი (1 → 7), MultiECUScan-ის „Adapter 1“."
-                    : "ამ მოდელში ბალიშების ბლოკი დიაგნოსტიკური კონექტორის მე-3 კონტაქტზეა, ჩვეულებრივი ELM327 კი მე-7-ს კითხულობს. საჭიროა ბალიშების გადამყვანი კაბელი (3 → 7), MultiECUScan-ის „Adapter 2“."
-            } else if line {
-                m.noteKA = "ბლოკმა K-Line-ზე არ უპასუხა. ამ თაობის მანქანებში ის ხშირად სხვა კონტაქტზეა ან სხვა ენაზე ლაპარაკობს, რომელსაც ELM327 ვერ წვდება."
-            } else { m.noteKA = "ამ მოდელისთვის ბლოკის მისამართი ბაზაში არ არის, საერთო მისამართებზე კი არავინ უპასუხა." }
-            if m.noteKA.contains("Adapter") { m.noteKA += " გარანტია არ არის: ზოგ ბლოკს ELM327 გადამყვანითაც ვერ უკავშირდება." }
-            if line, !lineOK { m.noteKA += " ეს ადაპტერი ცალკეულ K-Line ბლოკს საერთოდ ვერ მიმართავს: საჭიროა ELM327 v1.5 ან STN ჩიპი." }
-            if own.isEmpty || LineUnits.separatePins(r.vehicle) { r.modules.removeAll { $0.zone == z }; r.modules.append(m) }
-            else { for i in r.modules.indices where r.modules[i].zone == z && r.modules[i].noteKA.isEmpty { r.modules[i].noteKA = m.noteKA } }
-        }
     }
 }

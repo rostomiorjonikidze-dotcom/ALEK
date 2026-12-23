@@ -437,24 +437,65 @@ public final class Catalog: @unchecked Sendable {
         let types = Dictionary(uniqueKeysWithValues: try core.query("select id,ka,zone from ecu_type") { r in (r.str(0), (r.str(1), r.str(2))) })
         if !make.isEmpty { for c in try psaCandidates(cars: psaCars(make: make, model: model, year: year)) { seen.insert("\(c.address.req)/0"); out.append(c) } }
         let more = try extraCandidates(make: make, model: model, year: year, is29: is29)
+        let known = try units(make: make)
+        func title(_ a: ECUAddress) -> (String, String) { known.first { $0.address.req == a.req && $0.address.ext == a.ext }.map { ($0.titleKA, $0.zone) } ?? Self.defaultTitle(a) }
         if !make.isEmpty {
             let src = try signalSources(make: make, model: model)
             for v in [src.exact].compactMap({ $0 }) + src.related {
                 for (a, t, svc) in try signals.query("select hdr,rax,eax,pri,type,svc,n from ecu_addr where vehicle=? order by n desc", [.int(v.id)], { r in (Self.address(hdr: r.str(0), rax: r.text(1), eax: r.text(2), pri: r.text(3), tst: nil), r.text(4), r.int(5)) }) {
                     guard let a, a.resp != nil, a.req != 0x7DF, a.req & 0xFF == 0xF1 || !a.is29 else { continue }
                     let n = t.flatMap { types[$0] }
-                    add(ECUCandidate(address: a, titleKA: n?.0 ?? Self.defaultTitle(a).0, zone: n?.1 ?? Self.defaultTitle(a).1, protos: svc == 0x21 ? [.kwp, .uds] : [.uds, .kwp], source: "OBDb"))
+                    add(ECUCandidate(address: a, titleKA: n?.0 ?? title(a).0, zone: n?.1 ?? title(a).1, protos: svc == 0x21 ? [.kwp, .uds] : [.uds, .kwp], source: "OBDb"))
                 }
             }
             more.filter { !$0.quiet }.forEach(add)
-            for c in try core.query("select req,resp,ext,name,zone,src from make_ecu where make=?", [.text(Self.ecuFamily[make] ?? make)], { r -> ECUCandidate in
-                let e = r.int(2).map { UInt8($0) }
-                return ECUCandidate(address: ECUAddress(req: UInt32(r.int(0)!), resp: r.int(1).map { UInt32($0) }, ext: e, respExt: e), titleKA: r.str(3), zone: r.str(4), protos: [.uds, .kwp], source: r.str(5))
-            }) where c.address.resp != nil { add(c) }
+            known.forEach(add)
         }
         more.filter(\.quiet).forEach(add)
-        Self.generic(make: make, year: year, is29: is29).forEach(add)
-        return out
+        Self.generic(make: make, year: year, is29: is29).map { c in var c = c; (c.titleKA, c.zone) = title(c.address); return c }.forEach(add)
+        let no = Self.avoid(make)
+        return no.isEmpty ? out : out.filter { !no.contains($0.address.req) }
+    }
+
+    /// მარკის ცნობილი ბლოკები. რაც მხოლოდ მარკის საერთო სიაშია, მოწმდება, მაგრამ თუ არ პასუხობს, ანგარიშში არ ჩანს.
+    public func units(make: String) throws -> [ECUCandidate] {
+        guard !make.isEmpty else { return [] }
+        return try core.query("select req,resp,ext,name,zone,src from make_ecu where make=?", [.text(Self.ecuFamily[make] ?? make)]) { r -> ECUCandidate? in
+            guard let p = r.int(1) else { return nil }
+            let e = r.int(2).map { UInt8($0) }, q = UInt32(r.int(0)!)
+            var c = ECUCandidate(address: ECUAddress(req: q, resp: UInt32(p), ext: e, respExt: e == nil ? nil : q == 0x6F1 ? 0xF1 : e), titleKA: r.str(3), zone: r.str(4), protos: [.uds, .kwp], source: r.str(5))
+            c.quiet = ["Caruspex", "ddt4all"].contains(c.source)
+            return c
+        }.compactMap { $0 }
+    }
+
+    /// ქსელის ძებნის რიგი: ჯერ მისამართები, რომლებსაც ყველაზე მეტი მარკა იყენებს
+    public func commonRequests() throws -> [UInt32: Int] {
+        Dictionary(uniqueKeysWithValues: try core.query("select req,count(*) from make_ecu where ext is null group by req") { r in (UInt32(r.int(0)!), r.int(1)!) })
+    }
+
+    /// მისამართები, რომლებსაც ავტომატურად არ ვეკითხებით. MG-ის კუზოვის ბლოკის (740) გამოკითხვამ შეიძლება სიგნალიზაცია ჩართოს,
+    /// Subaru-ს 740–742 და 745 მისამართებზე თვითონ ბლოკები გზავნიან (Caruspex). უცნობ მარკაზე ორივე გამოტოვებულია.
+    public static func avoid(_ make: String) -> Set<UInt32> {
+        switch make {
+        case "MG", "Saic", "Maxus": return [0x740]
+        case "Subaru": return [0x740, 0x741, 0x742, 0x745]
+        case "": return [0x740, 0x741, 0x742, 0x745]
+        default: return []
+        }
+    }
+
+    /// ძებნით ნაპოვნი ბლოკის სახელი; nil — მისამართი უცნობია
+    public func unitTitle(_ a: ECUAddress, make: String) throws -> String? {
+        let u = UInt8(truncatingIfNeeded: a.req)
+        switch a.line {
+        case .tp20?: return LineUnits.vagCAN.first { $0.id == u }?.titleKA
+        case .vpw?: return LineUnits.gmVPW.first { $0.id == u }?.titleKA
+        case .some: return LineUnits.list(make).first { $0.id == u }?.titleKA ?? LineUnits.title(u)
+        case nil:
+            if let k = try units(make: make).first(where: { $0.address.req == a.req && $0.address.ext == a.ext }) { return k.titleKA }
+            let t = Self.defaultTitle(a); return t.1 == "other" ? nil : t.0
+        }
     }
 
     static func defaultTitle(_ a: ECUAddress) -> (String, String) {
@@ -475,11 +516,13 @@ public final class Catalog: @unchecked Sendable {
     }
 
     /// ერთი ჯგუფის საერთო ბლოკების მისამართები
-    static let ecuFamily = ["Alfa Romeo": "Fiat", "Lancia": "Fiat", "Abarth": "Fiat", "Maserati": "Fiat"]
-    static let gm: Set<String> = ["Opel", "Vauxhall", "Chevrolet", "Buick", "Cadillac", "GMC", "Holden", "Pontiac", "Saturn", "Hummer", "Daewoo", "Saab"]
-    static let vag: Set<String> = ["Volkswagen", "Audi", "SEAT", "Škoda", "Cupra", "Bentley", "Lamborghini", "Porsche"]
-    static let psa: Set<String> = ["Peugeot", "Citroën", "DS", "Opel", "Vauxhall"]
-    static let bmw: Set<String> = ["BMW", "MINI", "Rolls-Royce", "Alpina"]
+    public static let ecuFamily = ["Alfa Romeo": "Fiat", "Lancia": "Fiat", "Abarth": "Fiat", "Maserati": "Fiat"]
+    public static let gm: Set<String> = ["Opel", "Vauxhall", "Chevrolet", "Buick", "Cadillac", "GMC", "Holden", "Pontiac", "Saturn", "Hummer", "Daewoo", "Saab"]
+    public static let vag: Set<String> = ["Volkswagen", "Audi", "SEAT", "Škoda", "Cupra", "Bentley", "Lamborghini", "Porsche"]
+    /// VW-ის საკუთარი ნომრები და TP 2.0: Porsche-ს სპორტული მოდელები მათ არ იყენებს
+    public static let vagOwn = vag.subtracting(["Porsche"])
+    public static let psa: Set<String> = ["Peugeot", "Citroën", "DS", "Opel", "Vauxhall"]
+    public static let bmw: Set<String> = ["BMW", "MINI", "Rolls-Royce", "Alpina"]
 
     /// ზოგადი მისამართები: OBD‑II (7E0–7E7), 29-ბიტიანი და მწარმოებლის სტანდარტული დიაპაზონები
     static func generic(make: String, year: Int?, is29: Bool) -> [ECUCandidate] {
@@ -510,7 +553,18 @@ public final class Catalog: @unchecked Sendable {
 
     public func dtcCodesCount() throws -> Int { try core.query("select count(*) from dtc") { $0.int(0) }.first ?? 0 }
 
-    public func dtc(_ d: RawDTC, make: String?, psaECU: [Int] = [], vehicle: VehicleProfile? = nil, address: ECUAddress? = nil) throws -> DTCInfo {
+    /// VAG-ის ხუთნიშნა კოდი. ერთი ნომერი სხვადასხვა ბლოკში სხვადასხვას ნიშნავს, ამიტომ ზონა აუცილებელია.
+    func vagDTC(_ d: RawDTC, zone: String) throws -> DTCInfo {
+        let r = try core.query("select ka,en from vag_dtc where code=? and zone in (?,'') order by zone desc", [.int(Int(d.code) ?? -1), .text(zone)]) { r in (r.str(0), r.str(1)) }.first
+        var i = DTCInfo(titleKA: r?.0 ?? "VAG-ის ქარხნული კოდი \(d.code)", titleEN: r?.1 ?? "", severity: ["brakes", "airbag", "steering", "engine"].contains(zone) ? 3 : 2, source: "VAG")
+        i.typeKA = d.symptom.flatMap { Self.vagSymptom[$0] }
+        return i
+    }
+    static let vagSymptom: [UInt8: String] = [1: "ზედა ზღვარი გადაცილებულია", 2: "ქვედა ზღვარს ქვემოთაა", 3: "მექანიკური ხარვეზი", 4: "სიგნალი ან კავშირი არ არის", 5: "საბაზისო რეგულირება არ არის ან არასწორია", 6: "მოკლე ჩართვა პლუსზე", 7: "მოკლე ჩართვა მასაზე", 8: "დაუჯერებელი სიგნალი",
+                                              9: "წყვეტა ან მოკლე ჩართვა მასაზე", 10: "წყვეტა ან მოკლე ჩართვა პლუსზე", 11: "წრედის წყვეტა", 12: "ელექტრული ხარვეზი წრედში", 13: "შეამოწმე მეორე ბლოკის შეცდომები", 14: "დაზიანებულია"]
+
+    public func dtc(_ d: RawDTC, make: String?, psaECU: [Int] = [], vehicle: VehicleProfile? = nil, address: ECUAddress? = nil, zone: String = "") throws -> DTCInfo {
+        if d.code.first?.isNumber == true { return try vagDTC(d, zone: zone) }
         lock.lock(); var cs = causes, sy = symptoms; lock.unlock()
         if cs == nil {
             cs = Dictionary(uniqueKeysWithValues: try core.query("select id,ka,act from cause") { r in (r.int(0)!, (r.str(1), r.str(2))) })

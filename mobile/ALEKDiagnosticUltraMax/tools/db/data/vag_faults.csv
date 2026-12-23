@@ -1,0 +1,127 @@
+code,area,en
+532,shared,Power supply terminal 30
+668,shared,Battery voltage terminal 30: voltage too low
+1044,shared,Control unit incorrectly coded
+1312,shared,Drivetrain data bus: malfunction
+1314,shared,Engine control unit: no communication
+1316,shared,Brake control unit: no communication
+1317,shared,Instrument cluster: no communication
+1321,shared,Airbag control unit: no communication
+1304,shared,Radio: no communication
+4096,shared,Control unit faulty
+8213,shared,Control unit incorrectly coded
+65535,shared,Internal control unit fault
+281,engine,Vehicle speed sensor G22
+513,engine,Engine speed sensor G28
+514,engine,Camshaft position sensor G40
+515,engine,Hall sensor G40
+516,engine,Idle switch F60
+517,engine,Full throttle switch F81
+518,engine,Throttle position sensor G69
+519,engine,Intake manifold pressure sensor
+522,engine,Coolant temperature sensor G62
+523,engine,Intake air temperature sensor G72
+524,engine,Knock sensor 1 G61
+525,engine,Oxygen sensor G39
+526,engine,Brake light switch F
+527,engine,Intake air temperature sensor G42
+528,engine,Altitude sensor F96
+530,engine,Throttle position sensor G88
+531,engine,Intake manifold pressure: control unit faulty
+533,engine,Idle speed control: limit reached
+535,engine,Knock sensor 2 G66
+537,engine,Oxygen sensor control: limit reached
+539,engine,Fuel pressure sensor
+540,engine,A/C compressor switched off
+543,engine,Maximum permissible engine speed exceeded
+545,engine,Clutch switch
+546,engine,Drivetrain data bus: no message
+549,engine,Fuel consumption signal
+550,engine,Engine load signal
+552,engine,Mass air flow sensor G70: signal too low
+553,engine,Mass air flow sensor G70
+555,engine,Oxygen sensor control: below lower limit
+558,engine,Injectors: control deviation
+560,engine,Oxygen sensor: control
+561,engine,Mixture adaptation: limit exceeded
+575,engine,Intake manifold pressure: control limit
+577,engine,Knock control cylinder 1
+578,engine,Knock control cylinder 2
+579,engine,Knock control cylinder 3
+580,engine,Knock control cylinder 4
+585,engine,EGR temperature sensor
+586,engine,Exhaust gas recirculation
+587,engine,EGR solenoid valve N18
+609,engine,Ignition signal: output stage
+624,engine,Air conditioning: signal
+625,engine,Vehicle speed signal
+635,engine,Oxygen sensor heater Z19
+640,engine,Throttle position sensor: implausible signal
+652,engine,Oxygen sensor after catalytic converter G130
+660,engine,Camshaft adjustment valve N205
+670,engine,Idle actuator: control limit
+750,engine,Malfunction indicator lamp K83
+1165,engine,Throttle body control: control range
+1177,engine,Control unit: adaptation
+1247,engine,EVAP canister purge valve N80
+1249,engine,Injector cylinder 1 N30
+1250,engine,Injector cylinder 2 N31
+1251,engine,Injector cylinder 3 N32
+1252,engine,Injector cylinder 4 N33
+1253,engine,Injector cylinder 5 N83
+1254,engine,Injector cylinder 6 N84
+1262,engine,Boost pressure control valve N75
+1265,engine,EGR valve N18
+1266,engine,Intake manifold change-over valve N156
+1268,engine,Fuel quantity adjuster
+1271,engine,Throttle body J338
+1276,engine,Brake light switch F
+1289,engine,Immobilizer: not enabled
+1393,engine,Control unit: output stage faulty
+1500,engine,Fuel pump relay J17
+2142,engine,Instrument cluster: data bus
+2564,engine,Climate control unit: no communication
+283,brakes,Wheel speed sensor front left G47
+285,brakes,Wheel speed sensor front right G45
+287,brakes,Wheel speed sensor rear right G44
+290,brakes,Wheel speed sensor rear left G46
+778,brakes,Steering angle sensor G85
+1130,brakes,ABS operation: control permanently active
+1201,brakes,ABS hydraulic pump V64
+1202,brakes,ABS solenoid valves
+1203,brakes,Inlet valve front left N101
+1204,brakes,Outlet valve front left N102
+1205,brakes,Inlet valve front right N99
+1206,brakes,Outlet valve front right N100
+1276,brakes,ABS hydraulic pump V64: circuit
+1279,brakes,Longitudinal acceleration sensor G251
+1423,brakes,Lateral acceleration sensor G200
+1435,brakes,Brake pressure sensor 1 G201
+588,airbag,Driver airbag igniter N95
+589,airbag,Passenger airbag igniter N131
+591,airbag,"Belt tensioner igniter, driver side N153"
+592,airbag,"Belt tensioner igniter, passenger side N154"
+595,airbag,"Side airbag, driver side N199"
+596,airbag,"Side airbag, passenger side N200"
+1217,airbag,"Side airbag, driver side: resistance"
+1218,airbag,"Side airbag, passenger side: resistance"
+1219,airbag,Passenger airbag deactivation: switch
+1221,airbag,"Crash sensor, driver side G179"
+1222,airbag,"Crash sensor, passenger side G180"
+1223,airbag,Passenger seat occupancy detection
+1225,airbag,"Head airbag, driver side"
+1226,airbag,"Head airbag, passenger side"
+771,cluster,Fuel level sensor G
+281,cluster,Vehicle speed sensor G22
+928,comfort,"Central locking, driver door"
+929,comfort,"Central locking, passenger door"
+1331,comfort,"Door control unit, driver side: no communication"
+1332,comfort,"Door control unit, passenger side: no communication"
+1333,comfort,"Door control unit, rear left: no communication"
+1334,comfort,"Door control unit, rear right: no communication"
+1176,immobilizer,Key: no signal or key not adapted
+1177,immobilizer,Engine control unit: adaptation missing or incorrect
+1179,immobilizer,Key adaptation incomplete
+778,steering,Steering angle sensor G85
+281,transmission,Vehicle speed sensor G22
+525,transmission,Transmission fluid temperature

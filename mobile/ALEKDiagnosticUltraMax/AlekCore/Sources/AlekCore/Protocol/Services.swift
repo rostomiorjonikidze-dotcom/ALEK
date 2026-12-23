@@ -87,6 +87,29 @@ public enum DTCCodec {
         }
     }
 
+    /// VAG-ის KWP2000: იგივე 58-ის ფორმატი, მაგრამ ორი ბაიტი ათობითი ნომერია (0x0524 → 01316). 16384-დან — SAE-ს P კოდი.
+    public static func vag(_ p: [UInt8]) -> [RawDTC] {
+        kwp(p).map { d in
+            let v = Int(d.raw, radix: 16) ?? 0, k = v - 16384
+            let c = (0..<4096).contains(k) && k % 1024 <= 999 ? String(format: "P%d%03d", k / 1024, k % 1024) : String(format: "%05d", v)
+            return RawDTC(code: c, raw: d.raw, status: d.status, states: d.states, symptom: d.symptom)
+        }
+    }
+
+    /// GM Class 2 (J1850 VPW): ერთი შეტყობინება ერთ კოდზე — 59 [DTC(2) status]; სიის ბოლოა 59 00 00
+    public static func class2(_ m: [[UInt8]]) -> [RawDTC] {
+        var out: [RawDTC] = []
+        for f in m where f.count >= 4 && f[0] == 0x59 && !(f[1] == 0 && f[2] == 0) {
+            let s = f[3], c = code(f[1], f[2])
+            var st: Set<DTCState> = []
+            if s & 0x02 != 0 { st.insert(.active) }
+            if s & 0x10 != 0 { st.insert(.confirmed) }
+            if st.isEmpty { st = [s & 0x01 != 0 ? .pending : .history] }
+            if !out.contains(where: { $0.code == c }) { out.append(RawDTC(code: c, raw: ELMSession.hex([f[1], f[2]]), status: s, states: st)) }
+        }
+        return out
+    }
+
     /// GMLAN 81 [DTC(2) FTB status]
     public static func gmlan(_ frames: [[UInt8]]) -> [RawDTC] {
         frames.compactMap { f in

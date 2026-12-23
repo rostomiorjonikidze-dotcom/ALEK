@@ -61,6 +61,11 @@ public struct ModuleReport: Codable, Identifiable, Sendable, Equatable {
     }
     static let missing = "none-"
     /// ბლოკის მისამართი უცნობია: ის ანგარიშში მხოლოდ იმიტომაა, რომ „არ შემოწმებულა“ გამოჩნდეს
+    /// სადგომი მუხრუჭის ან ღვედის ბლოკი ABS-სა და ბალიშებს ვერ ცვლის: მხოლოდ მისი პასუხით ზონა შემოწმებული არ არის
+    public var isSecondary: Bool {
+        guard ["brakes", "airbag"].contains(zone) else { return false }
+        return ["სადგომი", "გამაძლიერებელი", "Grip", "პედალი", "ამოცნობის", "სენსორ", "ღვედ", "ფეხით", "რადარი", "დამატებითი"].contains { titleKA.contains($0) }
+    }
     public var isMissing: Bool { id.hasPrefix(Self.missing) }
     public var health: Health {
         guard reachable, dtcRead else { return .unknown }
@@ -88,6 +93,8 @@ public struct ScanReport: Codable, Identifiable, Sendable, Equatable {
     public var seconds: Double = 0
     public var reconnects = 0
     public var complete = false
+    /// ქსელის ძებნა ბოლომდე ვერ დასრულდა
+    public var partialSearch: Bool?
 
     public init(simulation: Bool, vehicle: VehicleProfile, adapter: AdapterInfo, proto: OBDProtocol, obdResponds: Bool) {
         self.simulation = simulation; self.vehicle = vehicle; self.adapter = adapter; self.proto = proto; self.obdResponds = obdResponds
@@ -98,7 +105,7 @@ public struct ScanReport: Codable, Identifiable, Sendable, Equatable {
     /// უსაფრთხოების ბლოკები, რომელთა მდგომარეობა უცნობია
     public var unchecked: [ModuleReport] {
         ["brakes", "airbag"].compactMap { z in
-            let l = modules.filter { $0.zone == z }
+            let l = modules.filter { $0.zone == z && !$0.isSecondary }
             return l.isEmpty || l.contains { $0.health != .unknown } ? nil : l[0]
         }
     }
@@ -108,7 +115,11 @@ public struct ScanReport: Codable, Identifiable, Sendable, Equatable {
     }
     /// მწვანე მხოლოდ მაშინ, როცა უსაფრთხოების ბლოკებიც შემოწმებულია
     public var overall: Health { health == .ok && !unchecked.isEmpty ? .unknown : health }
-    public func health(zone: String) -> Health { modules.filter { $0.zone == zone }.map(\.health).max() ?? .unknown }
+    /// ზონა მწვანეა მხოლოდ მაშინ, როცა მისი მთავარი ბლოკიც შემოწმებულია
+    public func health(zone: String) -> Health {
+        let h = modules.filter { $0.zone == zone }.map(\.health).max() ?? .unknown
+        return h == .ok && unchecked.contains { $0.zone == zone } ? .unknown : h
+    }
 }
 
 public enum Zone {

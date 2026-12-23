@@ -116,7 +116,7 @@ struct ReportView: View {
     private var zones: some View {
         let l = Zone.all.enumerated().compactMap { i, z -> (id: String, title: String, icon: String, h: Health, n: Int, i: Int)? in
             let m = report.modules.filter { $0.zone == z.id }
-            return m.isEmpty ? nil : (z.id, z.titleKA, z.icon, m.map(\.health).max() ?? .unknown, m.reduce(0) { $0 + $1.dtcs.count }, i)
+            return m.isEmpty ? nil : (z.id, z.titleKA, z.icon, report.health(zone: z.id), m.reduce(0) { $0 + $1.dtcs.count }, i)
         }.sorted { ($0.h, $1.i) > ($1.h, $0.i) }
         return CardGrid {
             ForEach(l, id: \.id) { z in

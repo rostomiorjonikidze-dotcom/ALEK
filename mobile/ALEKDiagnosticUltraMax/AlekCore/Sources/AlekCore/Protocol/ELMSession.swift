@@ -9,15 +9,20 @@ public struct ECUAddress: Hashable, Sendable, Codable {
     public var ext: UInt8?
     /// ბაიტი, რომელიც პასუხის თავში უნდა იდგეს გაფართოებული მისამართისას
     public var respExt: UInt8?
-    /// K-Line-ის ცალკეული ბლოკი: როგორ იხსნება მასთან კავშირი (req — ბლოკის ერთბაიტიანი მისამართი)
-    public enum Line: String, Sendable, Codable { case fast, slow }
+    /// ბლოკი, რომელსაც ერთბაიტიანი მისამართი აქვს (req) და CAN-ის ჩვეულებრივი წესით არ იკითხება.
+    /// fast, slow — K-Line; tp20 — VW-ის ჯგუფის TP 2.0 არხი CAN-ზე; vpw — GM-ის J1850 VPW
+    public enum Line: String, Sendable, Codable { case fast, slow, tp20, vpw }
     public var line: Line?
-    public static func line(_ unit: UInt8, _ l: Line) -> ECUAddress { var a = ECUAddress(req: UInt32(unit), resp: UInt32(unit)); a.line = l; return a }
+    /// შეცდომები VAG-ის ხუთნიშნა ნომრებითაა და არა P/C/B/U კოდით
+    public var vag: Bool?
+    public static func line(_ unit: UInt8, _ l: Line) -> ECUAddress { var a = ECUAddress(req: UInt32(unit), resp: UInt32(unit)); a.line = l; if l == .tp20 { a.vag = true }; return a }
+    /// VAG-ის K-Line ბლოკი: 5-ბოდიანი გახსნა VAG-ის ნომრით (`ext`), მოთხოვნები — ბლოკის KWP მისამართზე
+    public static func vagLine(_ number: UInt8, unit: UInt8) -> ECUAddress { var a = line(unit, .slow); a.ext = number; a.resp = nil; a.vag = true; return a }
     public init(req: UInt32, resp: UInt32? = nil, is29: Bool? = nil, ext: UInt8? = nil, respExt: UInt8? = nil) {
         self.req = req; self.resp = resp; self.is29 = is29 ?? (req > 0x7FF); self.ext = ext; self.respExt = respExt
     }
     public var label: String {
-        if line != nil { return String(format: "K-Line %02X", Int(req)) }
+        if let l = line { return (l == .tp20 ? "TP2.0 " : l == .vpw ? "VPW " : "K-Line ") + String(format: "%02X", Int(req)) }
         let r = String(format: is29 ? "%08X" : "%03X", Int(isFunctional ? resp ?? req : req))
         return ext.map { r + String(format: "·%02X", Int($0)) } ?? r
     }
@@ -60,23 +65,25 @@ public struct AdapterInfo: Sendable, Equatable, Codable {
 /// ELM327 სესია: ინიციალიზაცია, პროტოკოლის ამოცნობა, მისამართები, მრავალკადრიანი გაცვლა, განმეორება.
 public actor ELMSession {
     public let channel: ELMChannel
-    public private(set) var info = AdapterInfo()
-    public private(set) var proto: OBDProtocol = .auto
+    public internal(set) var info = AdapterInfo()
+    public internal(set) var proto: OBDProtocol = .auto
     /// პროტოკოლი, რომელზეც OBD-II პასუხობს (ცალკეულ ბლოკთან მუშაობისას `proto` დროებით შეიძლება შეიცვალოს)
     public private(set) var home: OBDProtocol = .auto
     public private(set) var obdResponds = false
     /// ადაპტერი თავისით გადაიტვირთა (კვების ვარდნა) — რამდენჯერ აღვადგინეთ
     public private(set) var recoveries = 0
 
-    private var header = ""
-    private var filter = ""
-    private var flow = ""
-    private var priority = ""
-    private var cea = ""
-    private var st = ""
+    var header = ""
+    var filter = ""
+    var flow = ""
+    var priority = ""
+    var cea = ""
+    var st = ""
     /// ბლოკი, რომელთანაც K-Line ახლა გახსნილია; touched — ადაპტერში K-Line-ის პარამეტრები შეცვლილია და უკან უნდა დაბრუნდეს
-    public private(set) var openUnit: ECUAddress?
-    private var touched = false
+    public internal(set) var openUnit: ECUAddress?
+    var touched = false
+    /// TP 2.0: გახსნილი არხი და „ნედლი“ CAN რეჟიმი
+    var tp: TPChannel?, raw20 = false
 
     public init(channel: ELMChannel) { self.channel = channel }
 
@@ -87,7 +94,7 @@ public actor ELMSession {
     private var held = false
     private var waiting: [CheckedContinuation<Void, Never>] = []
 
-    private func exclusive<T: Sendable>(_ f: () async throws -> T) async throws -> T {
+    func exclusive<T: Sendable>(_ f: () async throws -> T) async throws -> T {
         if Self.holding { return try await f() }
         if held { await withCheckedContinuation { waiting.append($0) } } else { held = true }
         defer { if waiting.isEmpty { held = false } else { waiting.removeFirst().resume() } }
@@ -96,7 +103,7 @@ public actor ELMSession {
 
     // MARK: ქვედა დონე
 
-    private func resetState() { header = ""; filter = ""; flow = ""; priority = ""; cea = ""; st = ""; openUnit = nil; touched = false }
+    private func resetState() { header = ""; filter = ""; flow = ""; priority = ""; cea = ""; st = ""; openUnit = nil; touched = false; tp = nil; raw20 = false }
 
     /// AT ბრძანება. false — ადაპტერს ბრძანება არ აქვს (კლონი)
     @discardableResult
@@ -196,7 +203,7 @@ public actor ELMSession {
         return Detection(proto: p, obdResponds: obd)
     }
 
-    private func resetTarget() { header = ""; filter = ""; flow = ""; priority = ""; cea = "" }
+    func resetTarget() { header = ""; filter = ""; flow = ""; priority = ""; cea = "" }
 
     private func currentProtocol() async throws -> OBDProtocol? {
         if info.supports("ATDPN") {
@@ -232,7 +239,7 @@ public actor ELMSession {
     }
 
     /// კვების ვარდნისას ადაპტერი თავიდან ირთვება და პარამეტრებს კარგავს
-    private func recoverReset() async throws {
+    func recoverReset() async throws {
         recoveries += 1
         let p = touched ? home : proto, o = obdResponds
         try await initialize()
@@ -246,9 +253,12 @@ public actor ELMSession {
     public func open(unit a: ECUAddress) async throws { try await exclusive { try await self.openNow(a) } }
     private func openNow(_ a: ECUAddress) async throws {
         guard let kind = a.line, openUnit != a else { return }
+        if kind == .tp20 { return try await openTP(a) }
+        if kind == .vpw { return try await openVPW(a) }
         // სათაურების გარეშე გრძელი K-Line პასუხი ვერ გაიშიფრება
         guard info.headers else { throw ELMFault.unknownCommand }
         try await closeUnit()
+        if raw20 { try await leaveRaw() }
         let u = String(format: "%02X", Int(a.req & 0xFF)), p: OBDProtocol = kind == .fast ? .kwpFast : .kwpSlow, start = kind == .fast ? "ATFI" : "ATSI"
         guard info.supports(start) else { throw ELMFault.unknownCommand }
         touched = true
@@ -256,7 +266,7 @@ public actor ELMSession {
         proto = p; resetTarget()
         // მისამართის გარეშე ინიციალიზაცია ძრავის ბლოკს გახსნიდა და მისი პასუხი სხვას მიეწერებოდა
         guard try await at("ATSH81" + u + "F1", key: "ATSH") else { throw ELMFault.unknownCommand }
-        if kind == .slow { guard try await at("ATIIA" + u, key: "ATIIA") else { throw ELMFault.unknownCommand } }
+        if kind == .slow { guard try await at("ATIIA" + (a.ext.map { String(format: "%02X", Int($0)) } ?? u), key: "ATIIA") else { throw ELMFault.unknownCommand } }
         try await at("ATWM81" + u + "F13E", key: "ATWM")
         if st != "64" { try await at("ATST64", key: "ATST"); st = "64" }
         for attempt in 0..<2 {
@@ -267,17 +277,20 @@ public actor ELMSession {
             if attempt == 1 { info.unsupported.insert(start); throw ELMFault.unknownCommand }
         }
     }
-    private func closeUnit() async throws {
-        guard openUnit != nil else { return }
+    func closeUnit() async throws {
+        guard let o = openUnit else { return }
         openUnit = nil
+        if o.line == .tp20 { return try await closeTP() }
+        if o.line == .vpw { return }
         do { _ = try await channel.send("82", timeout: 3) } catch ELMFault.linkClosed { throw ELMFault.linkClosed } catch {}     // StopCommunication
         try await at("ATPC", key: "ATPC")
     }
     /// ძირითად პროტოკოლზე დაბრუნება. ATSP საინიციალიზაციო მისამართს არ აბრუნებს, ამიტომ ის ცალკე ისმება.
     public func leaveUnits() async throws { try await exclusive { try await self.leaveLine() } }
-    private func leaveLine() async throws {
+    func leaveLine() async throws {
         guard touched else { return }
         try await closeUnit()
+        if raw20 { return try await leaveRaw() }
         try await at("ATIIA33", key: "ATIIA")
         if home.isKWP { try await at("ATWMC133F13E", key: "ATWM") } else if home == .iso9141 { try await at("ATWM686AF10100", key: "ATWM") }
         try await at("ATST32", key: "ATST"); st = ""
@@ -290,6 +303,7 @@ public actor ELMSession {
     private func select(_ a: ECUAddress, responseMs: Int) async throws {
         if a.line != nil { return try await openNow(a) }
         try await leaveLine()
+        if openUnit?.line == .vpw { openUnit = nil }
         if proto.isCAN, a.is29 != proto.is29bit {
             let p: OBDProtocol = a.is29 ? (proto == .can11_250 ? .can29_250 : .can29_500) : (proto == .can29_250 ? .can11_250 : .can11_500)
             try await at("ATSP\(p.rawValue)", key: "ATSP")
@@ -344,26 +358,35 @@ public actor ELMSession {
     /// გაგზავნა მისამართზე; აბრუნებს ყველა ბლოკის შეტყობინებას.
     public func exchange(_ payload: [UInt8], to a: ECUAddress, timeout: Double = 6, responseMs: Int = 200, retries: Int = 2, frames: Int? = nil) async throws -> ParsedReply { try await exclusive { try await self.exchangeNow(payload, to: a, timeout: timeout, responseMs: responseMs, retries: retries, frames: frames) } }
     private func exchangeNow(_ payload: [UInt8], to a: ECUAddress, timeout: Double = 6, responseMs: Int = 200, retries: Int = 2, frames: Int? = nil) async throws -> ParsedReply {
-        guard payload.count <= (a.ext == nil ? 7 : 6) else { throw ELMFault.malformed("მოთხოვნა ძალიან გრძელია") }
+        guard payload.count <= (a.line == .tp20 ? 5 : a.ext == nil || a.line != nil ? 7 : 6) else { throw ELMFault.malformed("მოთხოვნა ძალიან გრძელია") }
         var last: ELMFault = .timeout
         for attempt in 0...retries {
             do {
                 try Task.checkCancellation()
                 try await select(a, responseMs: attempt == 0 ? responseMs : min(1000, responseMs * 2))
+                if a.line == .tp20 {
+                    do { let m = try await transferTP(payload); return ParsedReply(messages: [ECUMessage(source: a.req, payload: m)]) } catch let f as ELMFault where f != .linkClosed {
+                        // არხი დაიხურა ან პასუხი დაიკარგა: მომდევნო ცდა ახალ არხს ხსნის
+                        if (try? await closeUnit()) == nil { openUnit = nil; tp = nil }
+                        last = f == .noData ? .noData : f
+                        if attempt < retries { continue }
+                        throw last
+                    }
+                }
                 let cmd = Self.hex(payload) + (attempt == 0 ? frames.map { String($0, radix: 16, uppercase: true) } ?? "" : "")
                 let text = try await channel.send(cmd, timeout: timeout).text
                 if text.uppercased().contains("ELM327") {         // ადაპტერი გადაიტვირთა მუშაობისას
                     try await recoverReset()
                     last = .adapterError("RESET"); continue
                 }
-                var r = ResponseParser.parse(text, proto: proto, headers: info.headers, ext: a.ext != nil)
+                var r = ResponseParser.parse(text, proto: proto, headers: info.headers, ext: a.ext != nil && a.line == nil)
                 if !info.headers { r.messages = r.messages.map { ECUMessage(source: a.resp ?? engineResponse, payload: $0.payload, complete: $0.complete) } }
                 else if let want = a.resp { r.messages.removeAll { $0.source != want } }
-                if a.ext != nil, let x = a.respExt { let ok = Set(r.frames.filter { $0.data.first == x }.map(\.id)); r.messages.removeAll { !ok.contains($0.source) } }
+                if a.line == nil, a.ext != nil, let x = a.respExt { let ok = Set(r.frames.filter { $0.data.first == x }.map(\.id)); r.messages.removeAll { !ok.contains($0.source) } }
                 if !r.messages.contains(where: \.complete) {
                     let f = r.fault ?? .noData
                     last = f
-                    if a.line != nil, f == .noData || f == .busInit, attempt < retries { openUnit = nil; continue }     // ბლოკმა კავშირი დახურა: თავიდან ვხსნით
+                    if let l = a.line, l != .vpw, f == .noData || f == .busInit, attempt < retries { openUnit = nil; continue }     // ბლოკმა კავშირი დახურა: თავიდან ვხსნით
                     if f.retryable { continue }
                     throw f
                 }
@@ -416,6 +439,7 @@ public actor ELMSession {
     public func obd(_ payload: [UInt8], timeout: Double = 8, frames: Int? = nil) async throws -> [ECUMessage] { try await exclusive { try await self.obdNow(payload, timeout: timeout, frames: frames) } }
     private func obdNow(_ payload: [UInt8], timeout: Double = 8, frames: Int? = nil) async throws -> [ECUMessage] {
         try await leaveLine()
+        if openUnit?.line == .vpw { openUnit = nil }
         let r: ParsedReply
         if proto.isCAN { r = try await exchange(payload, to: functional, timeout: timeout, frames: frames) }
         else {

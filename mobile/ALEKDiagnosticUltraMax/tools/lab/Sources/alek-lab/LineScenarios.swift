@@ -29,7 +29,10 @@ enum LineScenarios {
                 let home = homes.randomElement(using: &r)!
                 let eng = SimECU(name: "ძრავა", address: home.isCAN ? ECUAddress(req: 0x7E0, resp: 0x7E8) : ECUAddress(req: 0x10, resp: 0x10), style: .kwp, obd: true)
                 eng.pids = SimBuilder.enginePIDs(diesel: Bool.random(using: &r), &r); eng.pids[0x0C] = [0, 0]
-                eng.stored = Scenarios.randomDTC(codes.filter { $0.hasPrefix("P0") }, Int.random(in: 0...3, using: &r), uds: false, &r).map { var q = $0; q.status = 0x6B; return q }
+                // VW-ის ჯგუფი: ქარხნული სია ათობითი ნომრებითაა; ერთ მესამედში ბლოკი SAE-ს კოდებს იძლევა
+                let vag = Catalog.vagOwn.contains(make)
+                eng.vagNumbers = vag && Int.random(in: 0..<3, using: &r) > 0
+                eng.stored = Scenarios.randomDTC(codes.filter { $0.hasPrefix("P0") && (!vag || $0.dropFirst(2).allSatisfy(\.isNumber)) }, Int.random(in: 0...3, using: &r), uds: false, &r).map { var q = $0; q.status = 0x6B; return q }
                 var ecus = [eng], zones = Set<String>()
                 for u in LineUnits.common.shuffled(using: &r) where Bool.random(using: &r) && zones.insert(u.zone).inserted {
                     let e = SimECU(name: u.titleKA, address: .line(u.id, u.slow && Bool.random(using: &r) ? .slow : .fast), style: .kwp)

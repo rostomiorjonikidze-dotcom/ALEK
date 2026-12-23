@@ -225,6 +225,92 @@ final class CoreTests: XCTestCase {
             XCTAssertEqual(Set(r.modules.flatMap { $0.dtcs.map(\.raw.code) }), ["U2105", "P0340"], "\(at)"); XCTAssertEqual(r.reconnects, 1, "\(at)")
         }
     }
+    // MARK: ბლოკების ძებნა და VW TP 2.0
+
+    /// ნამდვილი Audi A4 B8 (2009), ABS ბლოკი, vLinker ადაპტერი: Caruspex-ის ღია ჩანაწერი (issue #93). პასუხები სიტყვასიტყვითაა.
+    final class TraceLink: ByteLink, @unchecked Sendable {
+        let name = "ჩანაწერი", isSimulation = true
+        private let q = DispatchQueue(label: "trace"); private var out: AsyncStream<LinkEvent>.Continuation?, buf: [UInt8] = [], header = ""
+        private(set) var sent: [String] = []
+        static let replies: [String: [String]] = [
+            "7DF 0100": ["7E8 06 41 00 98 3B 80 13"], "200 03C00010000301": ["203 00 D0 00 03 A3 04 01"], "4A3 A00F8AFF32FF": ["300 A1 0F 8A FF 4A FF"],
+            "4A3 1000021089": ["300 B1", "300 10 00 02 50 89"], "4A3 1100041802FF00": ["300 B2", "300 21 00 08 58 02 02 14 22", "300 12 05 24 ED"], "4A3 12000314FF00": ["300 B3", "300 13 00 03 54 FF 00"], "4A3 A8": ["300 A8"]
+        ]
+        func open() async throws -> AsyncStream<LinkEvent> { let (s, c) = AsyncStream<LinkEvent>.makeStream(); q.sync { out = c }; return s }
+        func close() async { q.sync { out?.finish(); out = nil } }
+        func write(_ b: [UInt8]) async throws { q.sync { for x in b { if x == 13 { answer(String(decoding: buf, as: UTF8.self)); buf = [] } else { buf.append(x) } } } }
+        private func answer(_ c: String) {
+            sent.append(c)
+            var r = ["OK"]
+            if c == "ATZ" || c == "ATI" || c == "ATWS" { r = ["ELM327 v1.5"] } else if c == "ATDPN" { r = ["6"] } else if c == "ATRV" { r = ["12.4V"] } else if c.hasPrefix("ATSH") { header = String(c.dropFirst(4)) }
+            else if !c.hasPrefix("AT") { r = Self.replies[(header.isEmpty ? "7DF" : header) + " " + c]?.map { $0.replacingOccurrences(of: " ", with: "") } ?? ["NO DATA"] }
+            out?.yield(.data(Array((r.joined(separator: "\r") + "\r\r>").utf8)))
+        }
+    }
+    func testTP20RealTrace() async throws {
+        let l = TraceLink(), e = DiagnosticEngine(link: l, catalog: cat, timeScale: 0.02), abs = ECUAddress.line(0x03, .tp20)
+        try await e.connect(); let d = try await e.detect(preferred: .can11_500); XCTAssertEqual(d.proto, .can11_500)
+        let o = try await e.opens(abs); XCTAssertEqual(o, true)
+        // ჩანაწერში სია ერთხელ არის წაკითხული, ამიტომ აქ ცალკეული მოთხოვნები მოწმდება და არა ორმაგი წაკითხვა
+        let ses = try await e.session.request([0x10, 0x89], to: abs, retries: 0); XCTAssertEqual(ses, [0x50, 0x89])
+        let r = DTCCodec.vag(try await e.session.request([0x18, 0x02, 0xFF, 0x00], to: abs, retries: 0))
+        XCTAssertEqual(r.map(\.code), ["00532", "01316"]); XCTAssertEqual(r.map(\.status), [0x22, 0xED])
+        let w = try cat.dtc(r[0], make: "Audi", vehicle: VehicleProfile(make: "Audi", model: "A4", year: 2009), address: abs, zone: "brakes")
+        XCTAssertTrue(w.titleKA.contains("ძაბვა"), w.titleKA)       // 00532 — კვების ძაბვა
+        let c = try await e.session.request([0x14, 0xFF, 0x00], to: abs, retries: 0); XCTAssertEqual(c, [0x54, 0xFF, 0x00])
+        try await e.session.leaveUnits()
+        XCTAssertTrue(l.sent.contains("A8")); XCTAssertEqual(l.sent.suffix(2), ["ATCAF1", "ATSP6"])
+    }
+    func testVAGAndClass2Codes() {
+        // VCDS-ის ცნობილი წყვილები: 17704 — P1296, 16684 — P0300
+        XCTAssertEqual(DTCCodec.vag(b("58 02 45 28 22 41 2C 22")).map(\.code), ["P1296", "P0300"])
+        XCTAssertEqual(DTCCodec.vag(b("58 03 05 24 ED 41 54 22 02 14 22")).map(\.code), ["01316", "P0340", "00532"])
+        XCTAssertEqual(DTCCodec.class2([b("59 40 35 12"), b("59 C1 00 02"), b("59 00 00 FF")]).map(\.code), ["C0035", "U0100"])
+        XCTAssertTrue(DTCCodec.class2([b("59 00 00 FF")]).isEmpty)
+    }
+    func testChryslerReplyAddresses() throws {      // opendbc: CHRYSLER_RX_OFFSET = -0x280
+        for m in ["Jeep", "Dodge", "Chrysler", "RAM"] {
+            let u = try cat.units(make: m)
+            XCTAssertEqual(u.filter { $0.address.req == 0x747 }.map(\.address.resp), [0x4C7], m); XCTAssertEqual(u.filter { $0.address.req == 0x744 }.map(\.address.resp), [0x4C4], m)
+        }
+        XCTAssertEqual(try cat.units(make: "Volkswagen").first { $0.address.req == 0x713 }?.address.resp, 0x77D)
+    }
+    func testSearchFindsUnknownBlockAndAvoidsAlarm() async throws {
+        func car(_ make: String) -> (SimVehicle, DiagnosticEngine) {
+            let eng = SimECU(name: "ძრავა", address: ECUAddress(req: 0x7E0, resp: 0x7E8), style: .uds, obd: true); var r = SeededRNG(4); eng.pids = SimBuilder.enginePIDs(diesel: false, &r)
+            let abs = SimECU(name: "ABS", address: ECUAddress(req: 0x70B, resp: 0x48B), style: .uds); abs.stored = [SimDTC("C0035", ftb: 0x11)]; abs.data[[0x22, 0xF1, 0x97]] = Array("ESP MK100".utf8)
+            let bcm = SimECU(name: "სიგნალიზაცია", address: ECUAddress(req: 0x740, resp: 0x748), style: .uds)
+            let v = SimVehicle(proto: .can11_500, ecus: [eng, abs, bcm]); return (v, DiagnosticEngine(link: SimELM(vehicle: v, seed: 3), catalog: cat, timeScale: 0.02))
+        }
+        let (v, e) = car("MG"), r = try await e.fullScan(vehicle: VehicleProfile(make: "MG", model: "ZS", year: 2021)) { _ in }
+        let m = try XCTUnwrap(r.modules.first { $0.zone == "brakes" && $0.reachable }); XCTAssertEqual(m.address, ECUAddress(req: 0x70B, resp: 0x48B)); XCTAssertEqual(m.dtcs.map(\.raw.full), ["C0035-11"])
+        XCTAssertTrue(v.ecus[2].received.isEmpty); XCTAssertEqual(r.unchecked.map(\.zone), ["airbag"]); XCTAssertNotEqual(r.overall, .ok)
+        let f = try await e.sweepAll(make: "MG"); XCTAssertEqual(Set(f.map(\.req)), [0x7E0, 0x70B]); XCTAssertTrue(v.ecus[2].received.isEmpty)
+        let (_, h) = car("Honda"); _ = try await h.connect(); _ = try await h.detect(); let g = try await h.sweepAll(make: "Honda"); XCTAssertEqual(Set(g.map(\.req)), [0x7E0, 0x70B, 0x740])
+    }
+    func testClassifyNeedsRealWords() {
+        func c(_ t: String, _ v: String) -> String? { Coverage.classify([IdentItem(title: t, value: v)])?.zone }
+        XCTAssertEqual(c("სისტემა", "J104  C1 440_ESP MK60EC1"), "brakes"); XCTAssertEqual(c("სისტემა", "AirbagVW20SMEAU"), "airbag"); XCTAssertEqual(c("სისტემა", "EPS_ZFLS Kl. 74"), "steering")
+        XCTAssertNil(c("ნაწილის ნომერი", "ABS1234")); XCTAssertNil(c("სისტემა", "XABSORBER")); XCTAssertNil(c("სისტემა", "1K0907"))
+    }
+    func testParkingBrakeDoesNotHideABS() async throws {        // მხოლოდ სადგომი მუხრუჭის ბლოკი პასუხობს: მუხრუჭები მწვანე არ უნდა იყოს
+        let eng = SimECU(name: "ძრავა", address: ECUAddress(req: 0x7E0, resp: 0x7E8), style: .uds, obd: true); eng.pids = [0x0C: [0, 0], 0x0D: [0]]
+        let e = DiagnosticEngine(link: SimELM(vehicle: SimVehicle(proto: .can11_500, ecus: [eng, SimECU(name: "EPB", address: .line(0x19, .tp20), style: .kwp)]), seed: 2), catalog: cat, timeScale: 0.02)
+        let r = try await e.fullScan(vehicle: VehicleProfile(make: "Volkswagen", model: "Passat", year: 2007)) { _ in }
+        XCTAssertTrue(r.modules.contains { $0.address == .line(0x19, .tp20) && $0.health == .ok })
+        XCTAssertEqual(r.health(zone: "brakes"), .unknown); XCTAssertEqual(r.unchecked.map(\.zone), ["brakes", "airbag"]); XCTAssertEqual(r.overall, .unknown)
+    }
+    func testRenaultClimateIsNotABS() { XCTAssertEqual(LineUnits.list("Renault").filter { $0.id == 0x29 }.map(\.zone), ["climate"]); XCTAssertEqual(LineUnits.list("Opel").filter { $0.id == 0x29 }.map(\.zone), ["brakes"]) }
+    func testCoreBlocksAlwaysListed() async throws {
+        let eng = SimECU(name: "ძრავა", address: ECUAddress(req: 0x7E0, resp: 0x7E8), style: .uds, obd: true); eng.pids = [0x0C: [0, 0], 0x0D: [0]]
+        for (make, model, word) in [("Peugeot", "308", "3/8"), ("Ford", "Focus", "MS-CAN"), ("Toyota", "Corolla", "")] {
+            let e = DiagnosticEngine(link: SimELM(vehicle: SimVehicle(proto: .can11_500, ecus: [eng]), seed: 2), catalog: cat, timeScale: 0.02)
+            let r = try await e.fullScan(vehicle: VehicleProfile(make: make, model: model, year: 2012)) { _ in }
+            for (z, _) in Coverage.core where z != "engine" { XCTAssertTrue(r.modules.contains { $0.zone == z && $0.health == .unknown && $0.noteKA.count > 20 }, "\(make) \(z)") }
+            XCTAssertEqual(r.overall, .unknown); if !word.isEmpty { XCTAssertTrue(r.modules.contains { $0.noteKA.contains(word) }, make) }
+        }
+    }
+
     func testOldReportsStillOpen() throws {      // 9.1-ის შენახულ ანგარიშებში K-Line-ის ველი არ არის
         let a = try JSONDecoder().decode(ECUAddress.self, from: Data(#"{"req":2016,"resp":2024,"is29":false}"#.utf8)); XCTAssertEqual(a, ECUAddress(req: 0x7E0, resp: 0x7E8))
         let l = try JSONDecoder().decode(ECUAddress.self, from: JSONEncoder().encode(ECUAddress.line(0x28, .slow))); XCTAssertEqual(l, .line(0x28, .slow))

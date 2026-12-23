@@ -63,6 +63,7 @@ public final class SimELM: ByteLink, @unchecked Sendable {
     private var cra: UInt32?, cf: UInt32?, cm: UInt32?
     private var cea: UInt8?
     private var iia: UInt32 = 0x33, unit: SimECU?       // K-Line: 5-ბოდიანი მისამართი და გახსნილი ბლოკი
+    private var pb = "", raw20: SimTP?                  // პროტოკოლი B და TP 2.0-ის გახსნილი არხი
     private var fcMode = 0, fcHeader: UInt32?, fcData: [UInt8] = []
 
     public init(vehicle: SimVehicle, profile: AdapterProfile = .genuine15, plan: FaultPlan = FaultPlan(), seed: UInt64 = 1) {
@@ -71,7 +72,7 @@ public final class SimELM: ByteLink, @unchecked Sendable {
 
     private func reset() {
         echo = true; lf = profile.linefeeds; spaces = true; headers = false; caf = true
-        sp = .auto; active = .auto; header = 0x7DF; headerSet = false; priority = 0x18; cra = nil; cf = nil; cm = nil; cea = nil; fcMode = 0; fcHeader = nil; fcData = []; iia = 0x33; unit = nil
+        sp = .auto; active = .auto; header = 0x7DF; headerSet = false; priority = 0x18; cra = nil; cf = nil; cm = nil; cea = nil; fcMode = 0; fcHeader = nil; fcData = []; iia = 0x33; unit = nil; pb = ""; raw20 = nil
     }
 
     /// ATFI / ATSI: მისამართი სათაურიდან ან ATIIA-დან; 33 — საერთო OBD მისამართი
@@ -149,11 +150,12 @@ public final class SimELM: ByteLink, @unchecked Sendable {
         case a.hasPrefix("SP"), a.hasPrefix("TP"):
             guard let n = Int(a.dropFirst(2).filter { $0 != "A" || a.count == 3 }, radix: 16), let p = OBDProtocol(rawValue: n) else { return ["?"] }
             sp = p; active = p; unit = nil; headerSet = false; header = 0x7DF; cra = nil; cf = nil; cm = nil; return ["OK"]
+        case a.hasPrefix("PB"): guard a.count == 6, hex(2) != nil else { return ["?"] }; pb = String(a.dropFirst(2)); return ["OK"]
         case a.hasPrefix("SH"): guard let h = hex(2) else { return ["?"] }; header = h; headerSet = true; return ["OK"]
         case a == "CRA": cra = nil; cf = nil; cm = nil; return ["OK"]
-        case a.hasPrefix("CRA"): guard let h = hex(3) else { return ["?"] }; cra = h; return ["OK"]
+        case a.hasPrefix("CRA"): guard let h = hex(3) else { return ["?"] }; cra = h; cf = nil; cm = nil; return ["OK"]
         case a == "AR": cra = nil; cf = nil; cm = nil; return ["OK"]
-        case a.hasPrefix("CF"): cf = hex(2); return ["OK"]
+        case a.hasPrefix("CF"): cf = hex(2); cra = nil; return ["OK"]
         case a.hasPrefix("CM"): cm = hex(2); return ["OK"]
         case a.hasPrefix("CP"): guard let h = hex(2) else { return ["?"] }; priority = h; return ["OK"]
         case a == "CEA": cea = nil; return ["OK"]
@@ -201,6 +203,18 @@ public final class SimELM: ByteLink, @unchecked Sendable {
             // ავტოძებნა პულობს მხოლოდ იმ პროტოკოლს, რომელზეც OBD პასუხობს
             guard vehicle.ecus.contains(where: \.obd), sameBus(vehicle.proto) else { return ["SEARCHING...", "UNABLE TO CONNECT"] }
             active = vehicle.proto; pre = ["SEARCHING..."]
+        }
+        if active == .userB {
+            // C0 01: 11 ბიტი, ცვლადი სიგრძე, ფორმატირების გარეშე, 500 კბიტ/წმ
+            guard vehicle.ignition, pb == "C001", vehicle.proto == .can11_500 else { return pre + ["CAN ERROR"] }
+            guard payload.count <= 8 else { return ["?"] }
+            let l = tp20(payload).filter { pass($0.0, false) }.map { show($0.0, false, $0.1) }
+            return pre + (l.isEmpty ? ["NO DATA"] : damage(l))
+        }
+        if active == .j1850vpw, headerSet, header >> 16 == 0x6C {
+            guard vehicle.ignition, sameBus(active) else { return pre + ["NO DATA"] }
+            let l = vpw(payload, UInt32(header >> 8 & 0xFF))
+            return pre + (l.isEmpty ? ["NO DATA"] : damage(l))
         }
         if !active.isCAN, headerSet, header > 0xFFFF { return pre + unitReply(payload) }
         // საერთო OBD ბლოკი 5-ბოდიან ინიციალიზაციას მხოლოდ 33 მისამართზე პასუხობს
@@ -304,9 +318,77 @@ public final class SimELM: ByteLink, @unchecked Sendable {
     }
     private func kwpLine(_ e: SimECU, _ r: [UInt8]) -> String {
         let src = UInt8(truncatingIfNeeded: e.address.req)
+        // მოთხოვნა სხვა KWP მისამართზე წავიდა: ბლოკი დუმს
+        guard header >> 8 & 0xFF == e.address.req else { return "NO DATA" }
         var f: [UInt8] = r.count < 64 ? [0x80 | UInt8(r.count), 0xF1, src] + r : [0x80, 0xF1, src, UInt8(r.count)] + r
         f.append(f.reduce(0, &+))
         return (headers ? f : r).map { String(format: "%02X", Int($0)) }.joined(separator: spaces ? " " : "")
+    }
+
+    /// GM Class 2: ფიზიკური მოთხოვნა 6C xx F1; ყოველი შეცდომა ცალკე შეტყობინებაა, ბოლოს 59 00 00 FF
+    private func vpw(_ p: [UInt8], _ to: UInt32) -> [String] {
+        guard let e = vehicle.ecus.first(where: { $0.address.line == .vpw && $0.address.req == to }) else { return [] }
+        var r: [[UInt8]]
+        switch p {
+        case [0x19, 0xD2, 0xFF, 0x00]: e.note(p); r = (e.stored + e.pending).map { [0x59] + $0.bytes + [$0.status] } + [[0x59, 0x00, 0x00, 0xFF]]
+        case [0x14]: _ = e.handle([0x04], functional: false, can: false); r = [[0x54]]
+        default: e.note(p); r = [[0x7F] + p + [0x11]]
+        }
+        return r.map { x in
+            var f: [UInt8] = [0x6C, 0xF1, UInt8(to)] + x
+            f.append(ResponseParser.crc8(f[...]))
+            return (headers ? f : x).map { String(format: "%02X", Int($0)) }.joined(separator: spaces ? " " : "")
+        }
+    }
+
+    /// VW TP 2.0: არხის გახსნა 200-ზე, პარამეტრები, პაკეტები რიგითი ნომრით და დასტურით. ბლოკი დაუდასტურებელ პაკეტს იმეორებს.
+    private struct SimTP { let e: SimECU; let rx: UInt32, tx: UInt32; var want: UInt8 = 0, seq: UInt8 = 0, ready = false; var queue: [[UInt8]] = [], last: [[UInt8]] = [] }
+    private func tp20(_ d: [UInt8]) -> [(UInt32, [UInt8])] {
+        if header == 0x200 {
+            guard d.count == 7, Array(d[1...]) == [0xC0, 0x00, 0x10, 0x00, 0x03, 0x01], let e = vehicle.ecus.first(where: { $0.address.line == .tp20 && $0.address.req == UInt32(d[0]) }) else { return [] }
+            let tx = 0x740 + UInt32(d[0] & 0x3F)
+            raw20 = SimTP(e: e, rx: 0x300, tx: tx)
+            return [(0x200 + UInt32(d[0]), [0x00, 0xD0, 0x00, 0x03, UInt8(tx & 0xFF), UInt8(tx >> 8), 0x01])]
+        }
+        guard var c = raw20, header == c.tx, let op = d.first else { return [] }
+        defer { if raw20 != nil { raw20 = c } }
+        func out(_ f: [[UInt8]]) -> [(UInt32, [UInt8])] { f.map { (c.rx, $0) } }
+        /// შემდეგი პაკეტი: ტელეფონს ვაძლევთ მაქსიმუმ block კადრს, მერე დასტურს ველოდებით
+        func burst() -> [(UInt32, [UInt8])] {
+            guard !c.queue.isEmpty else { return [] }
+            var f: [[UInt8]] = []
+            while !c.queue.isEmpty, f.count < 15 {
+                var x = c.queue.removeFirst()
+                let end = c.queue.isEmpty || x[0] & 0x10 != 0
+                let wait = end || f.count == 14
+                x[0] = (end ? wait ? 0x10 : 0x30 : wait ? 0x00 : 0x20) | c.seq & 15
+                c.seq &+= 1; f.append(x)
+                if wait { break }
+            }
+            c.last = f
+            return out(f)
+        }
+        switch op >> 4 {
+        case 0xA:
+            if op == 0xA0 { guard d.count == 6 else { return [] }; c.ready = true; return out([[0xA1, 0x0F, 0x8A, 0xFF, 0x4A, 0xFF]]) }
+            if op == 0xA3 { return out([[0xA1, 0x0F, 0x8A, 0xFF, 0x4A, 0xFF]] + c.last) }
+            if op == 0xA8 { raw20 = nil; return out([[0xA8]]) }
+            return []
+        case 0xB:
+            guard op & 15 == c.seq & 15 else { return out(c.last) }
+            c.last = []
+            return burst()
+        case 0x1:
+            guard c.ready, d.count >= 4, op & 15 == c.want & 15, d.count == 3 + Int(d[2]) else { return [] }
+            c.want &+= 1
+            for r in c.e.handle(Array(d[3...]), functional: false, can: false) {
+                let b: [UInt8] = [UInt8(r.count >> 8), UInt8(r.count & 255)] + r
+                let parts = stride(from: 0, to: b.count, by: 7).map { Array(b[$0..<min($0 + 7, b.count)]) }
+                for (i, x) in parts.enumerated() { c.queue.append([i == parts.count - 1 ? 0x10 : 0x00] + x) }
+            }
+            return out([[0xB0 | c.want & 15]]) + burst()
+        default: return []
+        }
     }
 
     private func legacy(_ p: [UInt8]) -> [String] {

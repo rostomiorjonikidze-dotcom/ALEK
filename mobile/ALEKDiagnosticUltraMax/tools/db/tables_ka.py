@@ -34,11 +34,15 @@ ECU_TYPES = {  # ტიპი: (ქართული სახელი, ჯგ
     'fwdCamera': ('წინა კამერა', 'adas'), 'parkingAdas': ('პარკინგის დახმარების ბლოკი', 'adas'), 'hud': ('საპროექციო ეკრანი', 'cluster'), 'shiftByWire': ('გადაცემის ელექტრონული სელექტორი', 'transmission'), 'debug': ('სადიაგნოსტიკო ბლოკი', 'body'),
     'epb': ('ელექტრო სადგომი მუხრუჭის ბლოკი', 'brakes'), 'other': ('ელექტრონული ბლოკი', 'other'),
 }
-PSA_ZONE = {  # PSA კვანძი → ზონა
-    'engine': 'CMM ADDGO SCR STT BSM ECOMP', 'transmission': 'BVA BVN SBW CAFR AWD EDL BPGA', 'brakes': 'ABS ASR FSE EBB TBMU', 'steering': 'DAE CAV', 'suspension': 'AIR_SUSPENSION AMVAR CSS BEBA',
-    'airbag': 'RBG ECR CTPA CTPE', 'body': 'BSI BCM BSE BSC BSS BPL CDPL CDSP ALARM MUS BAAS BTE CVM KML SIR MATT DEF PIU BRHF REMOTE_EV BIR SAM BSP BSTL MDS OSS BCD BSG BLVV', 'cluster': 'CMB VTH CLOCK TACHO EMF',
-    'climate': 'CLIM_AV CLIM_AR CCE', 'media': 'RAD NAV BTEL BTA IVC_D CDC AMPLI IDVR CRT OLVI AVAS CMU', 'lights': 'AFS LED_DRIVER FEU_AR HDC LCE', 'adas': 'AAS ARTIV AVP AVE BSR BDCP', 'tires': 'SPB DSG',
-    'battery': 'HCU1 HCU2 MCM OBC DCDC BECB BECH DMTR LVNSD RMCU VCU BPV BRNC BML MAE TNB TO1', 'doors': 'EDP_AR EDP_C EDP_P MDPLC MDPLC_D PDS_C PDS_P BDM_A BDM_C BDM_P FMUX CSP ESV CMEL EPLU ESM',
+PSA_ZONE = {  # PSA კვანძი → ზონა (ყოველი კვანძი მისი ინგლისური აღწერითაა შედარებული)
+    'engine': 'CMM ADDGO SCR STT BPV BEBA', 'transmission': 'BVA SBW AWD EDL EPLU ESM', 'brakes': 'ABS ASR FSE EBB', 'steering': 'DAE CAV', 'suspension': 'AIR_SUSPENSION AMVAR CSS',
+    'airbag': 'RBG ECR OSS', 'body': 'BSI BSM BPL CDPL ALARM MUS SIR DEF BRHF BIR BSP BSG BLVV BSR AVE BML BECB DMTR LVNSD MAE MCM BPGA CAFR ESV FMUX CSP HDC LCE REMOTE_EV', 'cluster': 'CMB VTH CLOCK TACHO EMF MATT BCD TNB',
+    'climate': 'CLIM_AV CLIM_AR CCE ECOMP CTPA CTPE BECH', 'media': 'RAD NAV BTEL BTA CDC AMPLI IDVR CRT AVAS KML MDS', 'lights': 'AFS LED_DRIVER FEU_AR BSE BSS', 'adas': 'AAS ARTIV AVP BDCP SAM CVM BSTL IVC_D BVN', 'tires': 'DSG',
+    'battery': 'HCU1 HCU2 OBC DCDC RMCU VCU TBMU CMU PIU CMEL', 'doors': 'EDP_AR EDP_C EDP_P MDPLC MDPLC_D PDS_C PDS_P BDM_A BDM_C BDM_P BCM BSC BAAS BTE CDSP TO1 BRNC SPB',
+}
+PSA_NAME = {  # ავტომატური თარგმანის შეცდომები ბლოკების სახელებში
+    'Motorised seatbelt retractor': 'უსაფრთხოების ღვედის ელექტროდამჭიმი', 'Inside rear view mirror': 'სალონის სარკე', 'On-board charger / DC-DC': 'ბორტის დამტენი და DC-DC გარდამქმნელი',
+    'Grip Control traction module (ASR+)': 'Grip Control ჩაჭიდების ბლოკი (ASR+)', 'Night vision': 'ღამის ხედვის ბლოკი', 'Sunroof': 'ლუქის ბლოკი', 'Driving video recorder': 'ვიდეორეგისტრატორი', 'Seatbelt/door warning display': 'ღვედისა და კარის გაფრთხილების ეკრანი',
 }
 
 # კანონიკური მიზეზები: (რეგულარული გამოსახულება ინგლისურ აღწერაზე, ქართული ტექსტი, რა ვქნათ)

@@ -5,6 +5,7 @@ from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ka_translate as K
 import tables_ka as T
+import units
 
 S, OUT = sys.argv[1], sys.argv[2]
 G = lambda n: json.load(open(f'{S}/stage/{n}.json'))
@@ -155,6 +156,8 @@ def core(pool):
                     r = a + 0x6a
                 elif d == 'nissan' and a < 0x7e0:
                     r = a + 0x20
+                elif d == 'chrysler' and a < 0x7e0:
+                    r = a - 0x280       # CHRYSLER_RX_OFFSET
                 else:
                     r = a + 8
                 for mk in mks:
@@ -395,5 +398,6 @@ if __name__ == '__main__':
     with Pool(4) as p:
         for f in (lambda: core(p), lambda: signals(p), vehicles):
             print(json.dumps(f(), ensure_ascii=False))
+    print('units', units.apply(OUT + '/AlekCore.sqlite'))
     for f in sorted(glob.glob(OUT + '/*.sqlite')):
         print(os.path.basename(f), round(os.path.getsize(f) / 1e6, 1), 'MB')
