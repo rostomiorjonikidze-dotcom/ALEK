@@ -72,7 +72,7 @@ jobs:
       - name: დამოუკიდებელი ემულატორი
         if: matrix.name == 'unit'
         run: |
-          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install ELM327-emulator
+          python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/pip" -q install "setuptools<80" wheel && "$RUNNER_TEMP/venv/bin/pip" -q install --no-build-isolation ELM327-emulator
           nohup "$RUNNER_TEMP/venv/bin/python" -m elm -n 35000 -s car -d >"$RUNNER_TEMP/elm.log" 2>&1 &
           for i in $(seq 20); do nc -z 127.0.0.1 35000 && break; sleep 1; done
           nc -z 127.0.0.1 35000 && echo "TEST_RUNNER_ELM_TCP_PORT=35000" >> "$GITHUB_ENV" || cat "$RUNNER_TEMP/elm.log"
