@@ -256,6 +256,23 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(r.reachable.map(\.zone), ["engine"]); XCTAssertEqual(r.dtcCount, 1)
         XCTAssertTrue(try XCTUnwrap(r.modules.first { $0.zone == "brakes" }).noteKA.contains("STN"))
     }
+    /// ბლოკის ძებნისას პასუხი ერთხელ დაიკარგა: ბლოკი მაინც უნდა მოიძებნოს („პასუხი დაიკარგა“ და „ბლოკი დუმს“ სხვადასხვაა)
+    func testLostProbeReply() async throws {
+        let (v, p, s0, e0) = try demo(); _ = try await e0.fullScan(vehicle: p) { _ in }
+        let h = s0.history; XCTAssertEqual(h.count, s0.commands)
+        var header = "", at: [Int] = []
+        let reqs = Set(v.ecus.map { String($0.address.req, radix: 16, uppercase: true) })
+        for (i, c) in h.enumerated() {
+            if c.hasPrefix("ATSH") { header = String(c.dropFirst(4)) }
+            if c.hasPrefix("3E"), reqs.contains(header) { at.append(i + 1) }
+        }
+        XCTAssertGreaterThanOrEqual(at.count, 4)
+        for i in at {
+            var plan = FaultPlan(); plan.silentAtCommands = [i]
+            let (_, _, s, x) = try demo(plan: plan); let r = try await x.fullScan(vehicle: p) { _ in }
+            XCTAssertEqual(s.injected, 1); XCTAssertEqual(r.reachable.count, v.ecus.count, "ბრძანება \(i)")
+        }
+    }
     func testLineSweepAndLostLink() async throws {
         let (_, _, _, e) = alfa(pins: [7, 1, 3]); _ = try await e.connect(); _ = try await e.detect()
         let f = try await e.sweepLine(); XCTAssertEqual(f, [.line(0x10, .fast), .line(0x28, .fast), .line(0x58, .fast)])

@@ -269,14 +269,17 @@ public actor DiagnosticEngine {
         for p in c.protos {
             let q: [UInt8]
             switch p { case .uds: q = [0x3E, 0x00]; case .kwp: q = [0x3E]; case .gmlan: q = [0x3E]; case .obd: q = [0x01, 0x00] }
-            do {
-                _ = try await guarded { try await self.session.request(q, to: c.address, timeout: 3, responseMs: 120, retries: 0) }
-                return p
-            } catch ELMFault.negative(_, let code) {
-                // 0x11/0x12/0x13: ბლოკი ცოცხალია, მაგრამ ეს ფორმატი არ აქვს — ვცდით შემდეგ პროტოკოლს
-                if c.protos.count > 1, p != c.protos.last, code == 0x11 || code == 0x12 || code == 0x13 { continue }
-                return p
-            } catch ELMFault.noData, ELMFault.timeout { continue } catch let f as ELMFault { if f == .linkClosed { throw f }; continue }
+            // „NO DATA“ ბლოკის დუმილია; დაკარგული ან დაზიანებული პასუხი კი კავშირის ხარვეზია და კითხვა მეორდება
+            ask: for last in [false, true] {
+                do {
+                    _ = try await guarded { try await self.session.request(q, to: c.address, timeout: 3, responseMs: 120, retries: 0) }
+                    return p
+                } catch ELMFault.negative(_, let code) {
+                    // 0x11/0x12/0x13: ბლოკი ცოცხალია, მაგრამ ეს ფორმატი არ აქვს — ვცდით შემდეგ პროტოკოლს
+                    if c.protos.count > 1, p != c.protos.last, code == 0x11 || code == 0x12 || code == 0x13 { break ask }
+                    return p
+                } catch ELMFault.noData { break ask } catch let f as ELMFault { if f == .linkClosed { throw f }; if last { break ask } }
+            }
         }
         return nil
     }
