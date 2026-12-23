@@ -583,6 +583,9 @@ def x_ddt():
             put(mk, '*', None, v)
     out = {}
     for (mk, md, y0), s in g.items():
+        if mk == 'Alpine':      # სხვა ბაზებში ეს მარკა საერთოდ არ არის: მოდელი ცალკე ჩანს, თორემ მარკის სია ცარიელი გაიხსნებოდა
+            alpine = s
+            continue
         out.setdefault(json.dumps(sorted((q, r, i) for (q, r), i in s.items())), []).append((mk, md, y0, None, 0))
     res = []
     for js, ln in out.items():
@@ -590,7 +593,10 @@ def x_ddt():
         for q, r, i in json.loads(js):
             c.ecu(q, r, *DDT[i], 2018 if len(q) == 8 else None)
         res.append(c.d)
-    return res
+    c = Car('cedricp_ddt4all', 'ddt4all', 'Alpine', 'A110', [('Alpine', 'A110', 2017, None, 1), ('Alpine', '*', None, None, 0)])
+    for (q, r), i in alpine.items():
+        c.ecu(q, r, *DDT[i], 2018 if len(q) == 8 else None)
+    return res + [c.d]
 
 
 def x_psadtc():

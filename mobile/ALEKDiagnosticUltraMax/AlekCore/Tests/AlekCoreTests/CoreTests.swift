@@ -84,6 +84,8 @@ final class CoreTests: XCTestCase {
         let makes = try cat.makes()
         XCTAssertGreaterThanOrEqual(makes.count, 148)
         for m in ["Alfa Romeo", "smart", "Peugeot", "Citroën", "DS", "Opel", "BMW", "Toyota", "Mercedes-Benz", "Volkswagen", "Ford", "Hyundai", "Renault", "Fiat"] { XCTAssertTrue(makes.contains(m), m); XCTAssertFalse(try cat.models(make: m).isEmpty, m) }
+        for m in makes { XCTAssertFalse(try cat.models(make: m).isEmpty, "მარკა მოდელების გარეშე: \(m)") }      // მარკის არჩევისას ცარიელი სია არ უნდა გაიხსნას
+        XCTAssertEqual(BodyType.of(make: "Alpine", model: "A110"), .coupe)
         XCTAssertGreaterThan(try cat.dtcCodesCount(), 9500)
         XCTAssertFalse(try cat.psaCandidates(cars: cat.psaCars(make: "Opel", model: "Corsa", year: 2021)).isEmpty)
     }
