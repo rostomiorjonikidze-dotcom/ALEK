@@ -123,6 +123,10 @@ public final class SimECU: @unchecked Sendable {
             session = q[1]
             let timing: [UInt8] = style == .uds ? [0, 0x32, 1, 0xF4] : []
             return ok([0x50, q[1]] + timing)
+        case 0x19 where q.count == 6 && (q[1] == 0x04 || q[1] == 0x06):     // დეტალები: პასუხი მზა ბაიტებია
+            guard style == .uds else { return neg(0x11) }
+            guard let d = data[q] else { return neg(data.keys.contains { $0.count == 6 && $0[0] == 0x19 && $0[1] == q[1] } ? 0x31 : 0x12) }
+            return ok([0x59, q[1]] + d)
         case 0x19:
             guard style == .uds else { return neg(0x11) }
             guard q.count == 3, q[1] == 2 else { return neg(0x12) }

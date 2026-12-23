@@ -1,0 +1,14 @@
+App/Resources/Database/AlekGPL.sqlite is a derived database. Its content comes from these GPL-3.0 projects:
+
+  fesch/CanZE                  https://github.com/fesch/CanZE                  e9554a6081187b034ff79d032e2eaeb94c1206b1
+  cedricp/ddt4all              https://github.com/cedricp/ddt4all              ebcdaf12baa283f822b45632dba24dc5b5cc7e32
+  meatpiHQ/wican-fw            https://github.com/meatpiHQ/wican-fw            b44b3998f4ebf7c4b4eeb8ad12df75738de67c10
+  ludwig-v/arduino-psa-diag    https://github.com/ludwig-v/arduino-psa-diag    c1409e60798f66bb63149505826170b5eb3c163f
+
+Changes: 2026-12, selected read-only definitions, names translated to Georgian, formulas converted to bit positions,
+definitions that contradict independent sources removed. Built by tools/db/extract_extra.py and tools/db/build_extra.py.
+License: GNU General Public License version 3 (GPL-3.0.txt).
+
+The file is optional: the app works without it (delete the file from the Xcode project folder).
+Anyone who gives the app to other people together with this file must follow GPL-3.0, including offering the complete source code.
+GPL-3.0 and the App Store terms are generally considered incompatible: remove this file before publishing there.

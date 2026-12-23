@@ -30,6 +30,8 @@ public enum Health: String, Codable, Sendable, CaseIterable, Comparable {
 public struct FoundDTC: Codable, Identifiable, Sendable, Equatable {
     public var raw: RawDTC
     public var info: DTCInfo
+    /// რა შეინახა ბლოკმა შეცდომასთან ერთად: გარბენი, რაოდენობა, პირობები
+    public var detail: [IdentItem]?
     public init(raw: RawDTC, info: DTCInfo) { self.raw = raw; self.info = info }
     public var id: String { raw.raw + raw.code }
     public var health: Health {

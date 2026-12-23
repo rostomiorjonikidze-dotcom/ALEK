@@ -93,6 +93,12 @@ final class UITests: XCTestCase {
             app.buttons["dtc-P0299"].tap(); see(text("სავარაუდო მიზეზები")); shot("\(t)-13-შეცდომა"); back()
             app.buttons["მონაცემები"].tap()
             see(app.buttons.matching(identifier: "sensor").firstMatch, 60, "ბლოკის მონაცემები არ მოვიდა"); sleep(2); shot("\(t)-14-ბლოკი-მონაცემები")
+            // სენსორის ფანჯარაში მონაცემი ცოცხალი რჩება და უკან დაბრუნებისას სია მაშინვე ჩანს
+            app.buttons.matching(identifier: "sensor").firstMatch.tap(); see(any("sensorValue"))
+            let v = any("sensorValue").label; var changed = false
+            for _ in 0..<40 where !changed { usleep(300_000); changed = any("sensorValue").label != v }
+            XCTAssertTrue(changed, "ბლოკის სენსორი არ ახლდება: \(v)"); back()
+            see(app.buttons.matching(identifier: "sensor").firstMatch, 6, "დაბრუნებისას სია თავიდან იძებნება")
             app.buttons["ბლოკი"].tap(); see(text("მისამართი")); shot("\(t)-15-ბლოკი-ინფორმაცია")
         }
     }

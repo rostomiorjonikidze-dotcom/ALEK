@@ -204,6 +204,112 @@ final class CoreTests: XCTestCase {
         XCTAssertThrowsError(try OEMPackage.decode(Data(j.replacingOccurrences(of: "029900", with: "ZZ").utf8)))
         XCTAssertThrowsError(try OEMPackage.decode(Data(count: 5_000_001)))
     }
+    // MARK: დამატებითი ბაზები და შეცდომის დეტალები
+
+    /// რეალური e-CMP ავტომობილიდან ჩაწერილი გაყინული კადრები (EsaHub/EscoEvObdScanner, MIT)
+    func testRealFreezeFrames() throws {
+        let vcu = b("59 04108309280111D49C00CD10D4CA1E5B7A93D8CF0000D4660000D4020000D8CD0000D80B0000D80F0000D82204E2D82A00D8DE007DD8DF0000D8E001D8E800D8E900D8EA01D8EE02")
+        func n(_ v: [DTCDetails.Value], _ d: Int) -> Int? { v.first { $0.did == d }.map { $0.data.reduce(0) { $0 << 8 | Int($1) } } }
+        let a = DTCDetails.snapshot(vcu, dtc: b("108309"), known: [0xD49C: 3, 0xD4CA: 4])
+        XCTAssertEqual(n(a, 0xD49C), 52496); XCTAssertEqual(n(a, 0xD4CA), 0x1E5B7A93)
+        let c = DTCDetails.snapshot(b("59 041C021628010AD49C0000E5BFD4CA22351A0CD40700D80501EBD82500D8240000D8EB0192D82702D82204E1D83B00"), dtc: b("1C0216"), known: [0xD49C: 4, 0xD4CA: 4])
+        XCTAssertEqual(n(c, 0xD49C), 58815); XCTAssertEqual(n(c, 0xD4CA), 0x22351A0C)
+        let st = DTCDetails.snapshot(b("59 04D31383280111D40100E667D4030000D4046CD40535D40701D40801D40900D40B018A00D40C03D40D0097D40FFFD41000D41200D41400D41500D4180000D41BFF"), dtc: b("D31383"), known: [:])
+        XCTAssertEqual(n(st, 0xD401), 58983)
+        // სხვა შეცდომის პასუხი, მოჭრილი პასუხი და ცარიელი კადრი — არაფერი
+        XCTAssertTrue(DTCDetails.snapshot(vcu, dtc: b("108310"), known: [:]).isEmpty)
+        XCTAssertTrue(DTCDetails.snapshot(Array(vcu.dropLast()), dtc: b("108309"), known: [0xD49C: 3, 0xD4CA: 4, 0xD8EE: 1]).isEmpty)
+        XCTAssertTrue(DTCDetails.snapshot(b("59 04520E00200111"), dtc: b("520E00"), known: [:]).isEmpty)
+        // იგივე წყარო: კადრის საათი და 2026-09-27 16:57:00 UTC-ზე წაკითხული საათი → 05:20:56 UTC
+        let t = try XCTUnwrap(DTCDetails.when(0x22577754, now: 0x225DD6B7, at: Date(timeIntervalSince1970: 1_790_528_220)))
+        XCTAssertEqual(t.timeIntervalSince1970, 1_790_528_220 - 41_764, accuracy: 1)
+        XCTAssertNil(DTCDetails.when(10, now: 5, at: Date()))
+    }
+
+    func testRenaultExtendedData() {
+        let r = DTCDetails.extended(b("59 06 0A8011 2F 80 01E240 82 05 85 01E2A4 86 FFFFFF"), dtc: b("0A8011"))
+        XCTAssertEqual(r, [IdentItem(title: "გარბენი შეცდომის დროს", value: "123 456 კმ"), IdentItem(title: "რამდენჯერ მოხდა", value: "5"), IdentItem(title: "გარბენი ბოლო გაქრობისას", value: "123 556 კმ")])
+        for bad in ["59 06 0A8011 2F 01 05", "59 06 0A8011 2F 80 01E2", "59 06 0A8011 2F 82 05 33 01", "59 06 0A8012 2F 82 05", "59 06 0A8011 2F", "7F 19 31"] { XCTAssertTrue(DTCDetails.extended(b(bad), dtc: b("0A8011")).isEmpty, bad) }
+    }
+
+    func testExtraSources() throws {
+        XCTAssertTrue(try cat.extraIntegrity())
+        // ზუსტი მოდელი, მონათესავე და წლის საზღვარი
+        let zoe = try cat.extraVehicles(make: "Renault", model: "Zoe", year: 2021)
+        XCTAssertEqual(zoe.first?.model, "Zoe (2019+)"); XCTAssertEqual(zoe.first?.exact, true)
+        XCTAssertFalse(try cat.extraVehicles(make: "Renault", model: "Zoe", year: 2015).contains { $0.model == "Zoe (2019+)" })
+        XCTAssertEqual(try cat.extraVehicles(make: "Opel", model: "Corsa-e", year: 2020).first?.source, "esco")
+        XCTAssertEqual(try cat.extraVehicles(make: "Opel", model: "Corsa F", year: 2021).first { $0.source == "esco" }?.exact, false)
+        XCTAssertTrue(try cat.extraVehicles(make: "Peugeot", model: "208", year: 2014).isEmpty)
+        XCTAssertTrue(try cat.extraVehicles(make: "Peugeot", model: "2008", year: 2021).allSatisfy { !$0.exact })
+        // CanZE: ბლოკის საკუთარი აღწერა მხოლოდ თავის მისამართზე
+        let bms = try cat.candidates(make: "Renault", model: "Zoe", year: 2016, is29: false)
+        XCTAssertTrue(bms.contains { $0.address.req == 0x79B && !$0.quiet })
+        XCTAssertTrue(try cat.models(make: "Dacia").contains { $0.name == "Spring" })
+        XCTAssertFalse(try cat.models(make: "Kia").contains { $0.name.hasPrefix("-") })
+        // ერთი მისამართი სიაში ერთხელ
+        for (m, x, y) in [("smart", "ForTwo", 2016), ("Renault", "Zoe", 2021), ("Opel", "Corsa-e", 2021), ("Nissan", "Leaf", 2019), ("Alfa Romeo", "Giulia", 2018)] {
+            let c = try cat.candidates(make: m, model: x, year: y, is29: true).filter { $0.source != "PSA-RE" }
+            XCTAssertEqual(Set(c.map { "\($0.address.req)/\($0.address.ext ?? 0)" }).count, c.count, m)
+        }
+    }
+
+    /// ორი წყაროს ერთი და იგივე მოთხოვნა: ერთხელ იგზავნება, სიგნალები ემატება და არ მეორდება
+    func testSourcesUnited() async throws {
+        let e = DiagnosticEngine(link: SimELM(vehicle: SimVehicle(proto: .can11_500, ecus: [])), catalog: cat)
+        let l = try e.extendedCommands(vehicle: VehicleProfile(make: "smart", model: "ForTwo", year: 2013)).commands.filter { $0.payload == [0x22, 0x03, 0x10] }
+        XCTAssertEqual(l.count, 1); let c = try XCTUnwrap(l.first)
+        XCTAssertTrue(c.signals.contains { $0.key == "FORTWO_ED_CAP_AS_MIN" }); XCTAssertEqual(c.signals.filter { $0.key.hasPrefix("ED_CELL_CAP_") }.count, 93)
+        XCTAssertEqual(Set(c.signals.map(\.key)).count, c.signals.count)
+        for (i, a) in c.signals.enumerated() { for b in c.signals[(i + 1)...] { XCTAssertTrue(a.bit + a.length <= b.bit || b.bit + b.length <= a.bit, "\(a.key) \(b.key)") } }
+        // 18545 · 10 As = 51.5 Ah: OBDb-ის საწყისი ფორმულა 5.15-ს აჩვენებდა
+        var d = [UInt8](repeating: 0, count: 230); d[17] = 0x48; d[18] = 0x71
+        let v = c.decode([0x62, 0x03, 0x10] + d).first { $0.0.key == "FORTWO_ED_CAP_AS_MIN" }
+        guard case .number(let n)? = v?.1 else { return XCTFail() }
+        XCTAssertEqual(n, 51.51, accuracy: 0.01)
+        // იგივე წესი ყველა დამატებით წყაროზე: განმეორებული გასაღები ერთ ბრძანებაში ეკრანს ააფეთქებდა
+        for v in try cat.allExtraVehicles() where v.commands > 0 { for c in try e.extendedCommands(vehicle: VehicleProfile(make: v.make, model: v.model, year: 2021), limit: .max).commands { XCTAssertEqual(Set(c.signals.map(\.key)).count, c.signals.count, c.id) } }
+    }
+
+    /// დიდი ბლოკი ნაწილებად: ყოველი მომუშავე ბრძანება ზუსტად ერთხელ, არარსებული — არასდროს
+    func testProbePages() async throws {
+        let v = try XCTUnwrap(try cat.allExtraVehicles().first { $0.source == "canze" && $0.model == "Zoe (2012–2019)" })
+        let by = Dictionary(grouping: try cat.extraCommands(v).filter { $0.payload[0] == 0x22 && !$0.address.is29 }, by: \.address)
+        let (a, all) = try XCTUnwrap(by.max { $0.value.count < $1.value.count }), cmds = Array(all.prefix(130))
+        XCTAssertEqual(cmds.count, 130)
+        let e = SimECU(name: "x", address: a, style: .uds)
+        for (i, c) in cmds.enumerated() where i % 3 != 0 { e.data[c.payload] = [UInt8](repeating: UInt8(i), count: c.signals.map(\.needsBytes).max() ?? 1) }
+        let g = DiagnosticEngine(link: SimELM(vehicle: SimVehicle(proto: .can11_500, ecus: [e])), catalog: cat, timeScale: 0.01)
+        try await g.connect(); _ = try await g.detect(preferred: .can11_500)
+        let want = cmds.enumerated().filter { $0.offset % 3 != 0 }.map(\.element.id)
+        var rest = cmds, got: [String] = [], sizes: [Int] = []
+        while !rest.isEmpty { let p = try await g.probePage(rest, limit: 40); got += p.found.map(\.id); sizes.append(p.found.count); rest = p.rest }
+        XCTAssertEqual(got, want); XCTAssertEqual(sizes, [40, 40, 6])
+        await g.disconnect()
+    }
+    func testNewSmartHasNoOldSignals() throws { XCTAssertTrue(try cat.signalSources(make: "smart", model: "#1").related.isEmpty); XCTAssertNil(try cat.coverage(make: "smart", model: "#1").related) }
+    func testCoverageCountsOnce() throws {
+        // Zoe რამდენიმე წყაროშია: საერთო მოთხოვნა ორჯერ არ ითვლება, მაგრამ არც ერთ წყაროზე ნაკლები არ არის
+        let x = try cat.extraVehicles(make: "Renault", model: "Zoe", year: nil, anyYear: true).filter { $0.exact && $0.commands > 0 }, n = try cat.coverage(make: "Renault", model: "Zoe").signals
+        XCTAssertGreaterThan(x.count, 1); XCTAssertGreaterThanOrEqual(n, x.map(\.signals).max()!); XCTAssertLessThanOrEqual(n, x.map(\.signals).reduce(0, +) + (try cat.signalSources(make: "Renault", model: "Zoe").exact?.signals ?? 0))
+    }
+
+    /// აპი GPL და CC-BY ფაილების გარეშეც უნდა მუშაობდეს
+    func testWorksWithoutExtraFiles() throws {
+        let d = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString); try FileManager.default.createDirectory(at: d, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: d) }
+        for f in ["AlekCore", "AlekSignals", "AlekVehicles"] { try FileManager.default.createSymbolicLink(at: d.appendingPathComponent(f + ".sqlite"), withDestinationURL: Self.db.appendingPathComponent(f + ".sqlite")) }
+        let c = try Catalog(directory: d)
+        XCTAssertTrue(try c.extraVehicles(make: "Renault", model: "Zoe", year: 2021).isEmpty)
+        XCTAssertFalse(try c.candidates(make: "smart", model: "ForTwo", year: 2016, is29: false).isEmpty)
+        XCTAssertFalse(try c.dtc(RawDTC(code: "P1083", raw: "108309", states: []), make: "Opel").titleKA.isEmpty)
+    }
+    func testOldReportStillOpens() throws {
+        let f = FoundDTC(raw: RawDTC(code: "P0171", raw: "0171", states: [.confirmed]), info: try cat.dtc(RawDTC(code: "P0171", raw: "0171", states: []), make: nil))
+        var o = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(f)) as? [String: Any]); o["detail"] = nil
+        XCTAssertNil(try JSONDecoder().decode(FoundDTC.self, from: JSONSerialization.data(withJSONObject: o)).detail)
+    }
+
     func testYears() throws {
         let c = try XCTUnwrap(try Self.cat.models(make: "Alfa Romeo").first { $0.name == "4C" }), y = c.years(now: 2026)
         XCTAssertEqual(y.known.first, 2013); XCTAssertTrue(y.other.contains(2016)); XCTAssertEqual(Set(y.known + y.other), Set(1980...2027)); XCTAssertEqual(y.known.count + y.other.count, 48)

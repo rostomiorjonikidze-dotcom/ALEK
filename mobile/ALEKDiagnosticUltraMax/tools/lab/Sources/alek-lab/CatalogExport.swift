@@ -14,8 +14,8 @@ enum CatalogExport {
             for x in try c.models(make: make) {
                 var l: [ECUCandidate] = []
                 for w in [false, true] { for k in try c.candidates(make: make, model: x.name, year: nil, is29: w) where k.source != "ზოგადი" && !l.contains(where: { $0.id == k.id }) { l.append(k) } }
-                let s = try c.signalSources(make: make, model: x.name)
-                let r = Model(make: make, model: x.name, y0: x.y0, y1: x.y1, ecus: Set(l.map(\.titleKA)).count, addresses: l.count, engines: try c.engines(make: make, model: x.name, year: nil).count, signals: s.exact?.signals ?? 0, related: s.exact == nil ? s.related.first.map { $0.make + " " + $0.model } ?? "" : "")
+                let s = try c.coverage(make: make, model: x.name)
+                let r = Model(make: make, model: x.name, y0: x.y0, y1: x.y1, ecus: Set(l.map(\.titleKA)).count, addresses: l.count, engines: try c.engines(make: make, model: x.name, year: nil).count, signals: s.signals, related: s.related ?? "")
                 models.append(r)
                 m += csv([make, x.name, x.y0.map(String.init) ?? "", x.y1.map(String.init) ?? "", "\(r.ecus)", "\(r.addresses)", "\(r.engines)", "\(r.signals)", r.related])
                 for k in l { e += csv([make, x.name, k.titleKA, Zone.title(k.zone), k.address.label, k.address.resp.map { String($0, radix: 16, uppercase: true) } ?? "", k.protos.map { $0.rawValue.uppercased() }.joined(separator: "/"), k.source]) }

@@ -38,7 +38,7 @@ struct ModuleView: View {
             EmptyState(icon: m.health.icon, title: m.health == .ok ? "შეცდომა არ არის" : "არ შემოწმებულა", text: m.health == .ok ? "ბლოკმა უპასუხა და მის მეხსიერებაში შეცდომა არ არის." : m.noteKA.isEmpty ? "ბლოკმა არ უპასუხა. ეს არ ნიშნავს, რომ ის წესრიგშია: შესაძლოა ამ კომპლექტაციაში არ იყოს ან ადაპტერი მის ქსელს ვერ სწვდება." : m.noteKA)
         } else {
             ForEach(m.dtcs) { d in
-                NavigationLink { DTCView(info: d.info, code: d.raw.full, health: d.health, states: d.raw.states.map(\.titleKA).sorted(), searchable: false) } label: {
+                NavigationLink { DTCView(info: d.info, code: d.raw.full, health: d.health, states: d.raw.states.map(\.titleKA).sorted(), detail: d.detail ?? [], searchable: false) } label: {
                     HStack(alignment: .top, spacing: 14) {
                         Image(systemName: d.health.icon).font(.title2).foregroundStyle(d.health.color).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 4) {
@@ -68,7 +68,9 @@ struct ModuleView: View {
 
 /// შეცდომის განმარტება
 struct DTCView: View {
-    let info: DTCInfo, code: String, health: Health, states: [String], searchable: Bool
+    let info: DTCInfo, code: String, health: Health, states: [String]
+    var detail: [IdentItem] = []
+    let searchable: Bool
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
@@ -78,6 +80,7 @@ struct DTCView: View {
                     if let t = info.typeKA { Text(t).font(.body) }
                     if !states.isEmpty { Text(states.joined(separator: ", ")).font(.body).foregroundStyle(.secondary) }
                 }.card()
+                if !detail.isEmpty { section("როცა შეცდომა მოხდა") { ForEach(detail) { InfoRow(title: $0.title, value: $0.value) } }.accessibilityIdentifier("dtcDetail") }
                 if info.limp { Label("ავტომობილი შესაძლოა ავარიულ რეჟიმში გადავიდეს", systemImage: "exclamationmark.triangle.fill").font(.headline).foregroundStyle(Health.warning.color).card() }
                 if !info.causes.isEmpty {
                     section("სავარაუდო მიზეზები") {

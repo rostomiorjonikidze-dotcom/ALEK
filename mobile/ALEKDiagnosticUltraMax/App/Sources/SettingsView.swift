@@ -49,6 +49,14 @@ struct LicensesView: View {
         Source(name: "Wal33D/dtc-database", use: "შეცდომის კოდები", license: "MIT"),
         Source(name: "opendbc (comma.ai)", use: "ბლოკების მისამართები", license: "MIT"),
         Source(name: "Open Vehicle Monitoring System 3", use: "ელექტრომობილების სიგნალები", license: "MIT"),
+        Source(name: "CanZE", use: "Renault, Dacia, smart: ბლოკების მონაცემები და შეცდომები", license: "GPL 3.0"),
+        Source(name: "ddt4all", use: "Renault, Dacia, Nissan, smart: ბლოკების მისამართები", license: "GPL 3.0"),
+        Source(name: "WiCAN", use: "მოდელების სიგნალები", license: "GPL 3.0"),
+        Source(name: "arduino-psa-diag", use: "Peugeot, Citroën, DS, Opel: შეცდომის კოდები", license: "GPL 3.0"),
+        Source(name: "Esco EV OBD Scanner (Esa Pelttari)", use: "Opel, Peugeot, Citroën, DS, Fiat, Jeep, Alfa Romeo ელექტრომობილები, Kia, Volvo. მონაცემები შეცვლილია: გადათარგმნილი და SQLite-ში გადატანილი", license: "CC BY 4.0"),
+        Source(name: "ED_BMSdiag (MyLab-odyssey)", use: "smart Electric Drive: ბატარეის უჯრედები", license: "MIT"),
+        Source(name: "ev-obd-pids (Iternio)", use: "ელექტრომობილების სიგნალები", license: "Apache 2.0"),
+        Source(name: "VW_Flash (bri3d)", use: "Volkswagen-ის ჯგუფის შეცდომის კოდები", license: "BSD 2-Clause"),
         Source(name: "Inter (შრიფტი)", use: "ლოგოს წარწერა", license: "SIL OFL 1.1")
     ]
     var body: some View {
@@ -121,8 +129,8 @@ struct CoverageDetail: View {
             let (a, b) = (make, model.name)
             info = await Task.detached {
                 let e = ((try? c.candidates(make: a, model: b, year: nil, is29: false)) ?? []).filter { $0.source != "ზოგადი" }
-                let s = try? c.signalSources(make: a, model: b)
-                return Info(ecus: e.map(\.titleKA).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }, signals: s?.exact?.signals ?? 0, engines: (try? c.engines(make: a, model: b, year: nil).count) ?? 0, related: s?.exact == nil ? s?.related.first.map { $0.make + " " + $0.model } : nil)
+                let s = try? c.coverage(make: a, model: b)
+                return Info(ecus: e.map(\.titleKA).reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }, signals: s?.signals ?? 0, engines: (try? c.engines(make: a, model: b, year: nil).count) ?? 0, related: s?.related)
             }.value
         }
     }

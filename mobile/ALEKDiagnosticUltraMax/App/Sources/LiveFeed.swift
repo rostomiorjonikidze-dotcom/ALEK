@@ -13,11 +13,21 @@ final class LiveFeed {
     private(set) var recorded = 0
     @ObservationIgnored private var log: [Reading] = []
     @ObservationIgnored private var n = 0
+    /// ვინ კითხულობს ახლა: ბლოკის გვერდი სენსორის ფანჯრის გახსნისას ჩერდება და კითხვას ფანჯარა აგრძელებს
+    @ObservationIgnored private(set) var running = 0
+    @ObservationIgnored private var cmds: [LiveCommand] = []
     static let keep = 240, logLimit = 60_000
+
+    func clear() { readings = []; cmds = [] }
+    func resume(_ app: AppModel) async {
+        try? await Task.sleep(for: .milliseconds(600))
+        if running == 0, !Task.isCancelled { await run(app, cmds) }
+    }
 
     func run(_ app: AppModel, _ cmds: [LiveCommand]) async {
         guard let e = app.engine, !cmds.isEmpty else { return }
-        error = nil
+        error = nil; self.cmds = cmds; running += 1
+        defer { running -= 1 }
         let ids = Set(cmds.map(\.id))
         readings.removeAll { r in !ids.contains(String(r.id.prefix { $0 != "." })) }
         app.busy += 1
@@ -103,7 +113,7 @@ struct SensorDetail: View {
                     Button { favorites = Favorites.toggle(favorites, id) } label: { Label(on ? "რჩეულიდან ამოშლა" : "რჩეულში დამატება", systemImage: on ? "star.slash" : "star") }.buttonStyle(SoftButton()).accessibilityIdentifier("favorite")
                 } else { ProgressView().controlSize(.large).padding(60) }
             }.padding(20)
-        }.screen("სენსორი")
+        }.screen("სენსორი").task { await feed.resume(app) }
     }
     private func stat(_ t: String, _ v: Double, _ u: String) -> some View {
         VStack(spacing: 4) {
@@ -139,26 +149,46 @@ struct ModuleLive: View {
     @State private var feed = LiveFeed()
     @State private var probing: Double? = 0
     @State private var error: String?
+    @State private var std: [LiveCommand] = []
+    @State private var pages: [[LiveCommand]] = []
+    @State private var rest: [LiveCommand]?
+    @State private var page = 0
+    static let portion = 60      // მეტი ერთდროულად ELM327-ზე ძალიან ნელა განახლდებოდა
     var body: some View {
         VStack(spacing: 14) {
             if let e = error ?? feed.error { Text(e).font(.body).card() }
             if let p = probing {
                 VStack(spacing: 10) { ProgressView(value: p); Text("ვამოწმებ, რომელ მონაცემს იძლევა ბლოკი…").font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center) }.card()
-            } else if feed.readings.isEmpty, error == nil {
-                EmptyState(icon: "gauge.with.dots.needle.67percent", title: "მონაცემი არ არის", text: "ამ ბლოკის ცოცხალი მონაცემები ბაზაში არ არის ან ბლოკი მათ არ გასცემს.")
-            }
-            SensorGrid(feed: feed)
-        }
-        .task {
-            let m = module, v = vehicle
-            do {
-                let l = try await app.use { e in try await e.moduleCommands(m, vehicle: v) }
-                let ext = try await app.use { e in
-                    try await e.probe(l.extended, limit: 60) { p in Task { @MainActor in if probing != nil { probing = p } } }
+            } else {
+                if feed.readings.isEmpty, error == nil {
+                    EmptyState(icon: "gauge.with.dots.needle.67percent", title: "მონაცემი არ არის", text: page > 0 ? "დანარჩენ მონაცემებს ბლოკი არ გასცემს." : "ამ ბლოკის ცოცხალი მონაცემები ბაზაში არ არის ან ბლოკი მათ არ გასცემს.")
                 }
-                probing = nil
-                await feed.run(app, l.standard + ext)
-            } catch is CancellationError {} catch { probing = nil; self.error = error.localizedDescription }
+                SensorGrid(feed: feed)
+                if page > 0 { Button { page -= 1 } label: { Label("წინა მონაცემები", systemImage: "chevron.left") }.buttonStyle(SoftButton()).accessibilityIdentifier("prevData") }
+                if page + 1 < pages.count || rest?.isEmpty == false { Button { page += 1 } label: { Label("შემდეგი მონაცემები", systemImage: "chevron.right") }.buttonStyle(SoftButton()).accessibilityIdentifier("nextData") }
+            }
         }
+        .task(id: page) { await load() }
+    }
+
+    /// სენსორის ფანჯრიდან დაბრუნებისას ხელახლა აღარ ეძებს: ნაპოვნი სია შენახულია
+    private func load() async {
+        let m = module, v = vehicle
+        do {
+            if rest == nil {
+                let l = try await app.use { e in try await e.moduleCommands(m, vehicle: v) }
+                std = l.standard; rest = l.extended
+            }
+            if pages.count <= page, let r = rest {
+                probing = 0
+                let x = try await app.use { e in
+                    try await e.probePage(r, limit: Self.portion) { p in Task { @MainActor in if probing != nil { probing = p } } }
+                }
+                pages.append(x.found); rest = x.rest
+            }
+            probing = nil
+            let l = (page == 0 ? std : []) + pages[page]
+            if l.isEmpty { feed.clear() } else { await feed.run(app, l) }
+        } catch is CancellationError {} catch { probing = nil; self.error = error.localizedDescription }
     }
 }

@@ -124,7 +124,7 @@ public struct SignalDef: Sendable, Identifiable, Equatable {
 
 /// ერთი წაკითხვა: მისამართი, მოთხოვნა და მასში არსებული პარამეტრები
 public struct LiveCommand: Sendable, Identifiable, Equatable {
-    public enum Source: String, Sendable, Codable { case sae, obdb, psa }
+    public enum Source: String, Sendable, Codable { case sae, obdb, psa, extra }
     public var id: String
     public var source: Source
     public var address: ECUAddress
@@ -136,6 +136,20 @@ public struct LiveCommand: Sendable, Identifiable, Equatable {
     public var titleKA = ""
     public var kind = "live"
     public var echo: Int { payload.first == 0x22 ? 3 : 2 }
+
+    /// რამდენიმე წყაროს ერთი და იგივე მოთხოვნა ერთხელ იგზავნება. პირველი წყაროს სიგნალები რჩება;
+    /// მომდევნოდან ემატება მხოლოდ ის, რაც პასუხის ჯერ აუღწერელ ბიტებს კითხულობს.
+    public static func union(_ list: [LiveCommand]) -> [LiveCommand] {
+        struct Key: Hashable { let req: UInt32; let ext: UInt8?; let p: [UInt8] }
+        var out: [LiveCommand] = [], at: [Key: Int] = [:]
+        for c in list {
+            let k = Key(req: c.address.req, ext: c.address.ext, p: c.payload)
+            guard let i = at[k] else { at[k] = out.count; out.append(c); continue }
+            let have = out[i].signals
+            out[i].signals += c.signals.filter { s in !have.contains { $0.key == s.key || (s.bit < $0.bit + $0.length && $0.bit < s.bit + s.length) } }
+        }
+        return out
+    }
 
     public init(id: String, source: Source, address: ECUAddress, payload: [UInt8], signals: [SignalDef], session: UInt8? = nil, sessionEnd: UInt8? = nil) {
         self.id = id; self.source = source; self.address = address; self.payload = payload; self.signals = signals; self.session = session; self.sessionEnd = sessionEnd

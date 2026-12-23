@@ -162,7 +162,8 @@ final class AppTests: XCTestCase {
         let open = CACurrentMediaTime() - t
         print("MEASURE db_open_ms \(Int(open * 1000))")
         XCTAssertLessThan(open, 0.5)
-        XCTAssertTrue(try c.core.integrity()); XCTAssertTrue(try c.signals.integrity()); XCTAssertTrue(try c.vehicles.integrity())
+        XCTAssertTrue(try c.core.integrity()); XCTAssertTrue(try c.signals.integrity()); XCTAssertTrue(try c.vehicles.integrity()); XCTAssertTrue(try c.extraIntegrity())
+        XCTAssertGreaterThan(try c.allExtraVehicles().count, 50)     // დამატებითი წყაროები აპში ნამდვილად ჩადებულია
         XCTAssertGreaterThanOrEqual(try c.makes().count, 148)
         let q = CACurrentMediaTime(); _ = try c.searchDTC("ტურბო"); let s = CACurrentMediaTime() - q
         print("MEASURE dtc_search_ms \(Int(s * 1000))"); XCTAssertLessThan(s, 0.5)

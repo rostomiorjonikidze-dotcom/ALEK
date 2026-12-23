@@ -21,15 +21,23 @@ extension DiagnosticEngine {
         if let s = try catalog.signalSources(make: v.make, model: v.model).exact {
             ext += try catalog.commands(vehicle: s.id, year: v.year, liveOnly: true).filter { $0.address.req == m.address.req && $0.address.ext == m.address.ext }
         }
-        var seen = Set<[UInt8]>()
-        return (std, ext.filter { Self.readable($0) && seen.insert($0.payload).inserted })
+        for x in try catalog.extraVehicles(make: v.make, model: v.model, year: v.year) where x.commands > 0 {
+            ext += try catalog.extraCommands(x).filter { $0.address.req == m.address.req && $0.address.ext == m.address.ext }
+        }
+        return (std, LiveCommand.union(ext.filter(Self.readable)))
     }
 
-    /// მოდელის ყველა დამატებითი სიგნალი. `related` — როცა ზუსტი მოდელი ბაზაში არ არის და მონათესავე მოდელი გამოიყენება
-    public nonisolated func extendedCommands(vehicle v: VehicleProfile) throws -> (commands: [LiveCommand], related: String?) {
+    /// მოდელის ყველა დამატებითი სიგნალი: ზუსტი წყაროები ჯერ, შემდეგ იმავე პლატფორმის მოდელები (ჯგუფის სახელში ჩანს).
+    /// `related` — როცა ზუსტი მოდელი ბაზაში არ არის და მხოლოდ მონათესავე გამოიყენება
+    public nonisolated func extendedCommands(vehicle v: VehicleProfile, limit: Int = 400) throws -> (commands: [LiveCommand], related: String?) {
         let s = try catalog.signalSources(make: v.make, model: v.model)
-        guard let x = s.exact ?? s.related.first else { return ([], nil) }
-        return (try catalog.commands(vehicle: x.id, year: v.year, liveOnly: true).filter(Self.readable), s.exact == nil ? x.make + " " + x.model : nil)
+        let extra = try catalog.extraVehicles(make: v.make, model: v.model, year: v.year).filter { $0.commands > 0 }
+        var all: [LiveCommand] = [], related: String?
+        if let x = s.exact { all += try catalog.commands(vehicle: x.id, year: v.year, liveOnly: true) }
+        for x in extra where x.exact { all += try catalog.extraCommands(x) }
+        for x in extra where !x.exact { if all.isEmpty { related = x.title }; all += try catalog.extraCommands(x) }
+        if all.isEmpty, let x = s.related.first { related = x.make + " " + x.model; all = try catalog.commands(vehicle: x.id, year: v.year, liveOnly: true) }
+        return (Array(LiveCommand.union(all.filter(Self.readable)).prefix(limit)), related)
     }
 }
 

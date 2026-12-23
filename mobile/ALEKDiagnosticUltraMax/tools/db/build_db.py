@@ -321,6 +321,10 @@ def signals(pool):
                     fixes.append(('SAE 5D add', ad, -210))
                     ad = -210
                     f = dict(f, min=-210, max=301.992)
+                # smart ED: ნედლი მნიშვნელობა 10 As-ია. ED_BMSdiag და OVMS3 ერთნაირად 360-ზე ყოფს (52 Ah ბატარეა), OBDb — 3600-ზე
+                if g['id'].startswith('FORTWO_ED_CAP_AS_') and f.get('div') == 3600:
+                    fixes.append((g['id'], 3600, 360))
+                    f = dict(f, div=360, max=65535 / 360)      # ზღვარიც 10-ჯერ მცირე იყო
                 nid = X(g['name'])
                 if vi == 0:
                     t = T.SAE.get('%s:%d' % (pid.upper(), gi)) or T.SAE.get(g['id'])

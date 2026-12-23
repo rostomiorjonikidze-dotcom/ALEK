@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ინგლისური ტექნიკური სათაურების ქართულ შედგენილ სათაურებად გარდაქმნა (ოფლაინ, დეტერმინისტული).
 
-ლექსიკონი: lexicon_nouns.txt, lexicon_adj.txt, lexicon_phrases.txt, lexicon_more.txt
+ლექსიკონი: lexicon_nouns.txt, lexicon_adj.txt, lexicon_phrases.txt, lexicon_more.txt, lexicon_extra.txt
 შედეგი: (ტექსტი, უცნობი_სიტყვების_სია). უცნობი სიტყვის შემთხვევაში თარგმანი სრულად არ ითვლება.
 """
 import html
@@ -31,6 +31,8 @@ def genitive(n):
     c = w[-1]
     if not ('ა' <= c <= 'ჰ'):
         return w + '-ის' + p
+    if w.endswith('ებელი'):      # მომხმარებელი → მომხმარებლის
+        return w[:-3] + 'ლის' + p
     if c == 'ი':
         return w[:-1] + 'ის' + p
     if c in 'აე':
@@ -127,7 +129,7 @@ def _load():
                 NOUN[e] = noun(ka)
     for en, ka in rows('lexicon_adj.txt'):
         adj(en, ka)
-    for f in ('lexicon_phrases.txt', 'lexicon_more.txt'):
+    for f in ('lexicon_phrases.txt', 'lexicon_extra.txt', 'lexicon_more.txt'):
         for en, ka in rows(f):
             t, _, e = en.partition(' ')
             e = e.strip()

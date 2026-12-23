@@ -400,12 +400,12 @@ public actor DiagnosticEngine {
                 cand.insert(ECUCandidate(address: a, titleKA: t.0, zone: t.1, protos: [.uds, .kwp], source: "OBD"), at: 0)
             }
             // იგივე ბიტის სიგანის მისამართები ჯერ — პროტოკოლის გადართვა ერთხელ
-            cand = cand.filter { $0.address.is29 == det.proto.is29bit } + cand.filter { $0.address.is29 != det.proto.is29bit && $0.source != "ზოგადი" }
+            cand = cand.filter { $0.address.is29 == det.proto.is29bit } + cand.filter { $0.address.is29 != det.proto.is29bit && $0.source != "ზოგადი" && (!$0.quiet || (car.year ?? 0) >= 2018) }
         } else {
             for id in Set(supported.keys).union(obd.keys).sorted() {
                 let t = id == 0x18 || id == 0x1A ? ("გადაცემათა კოლოფის ბლოკი", "transmission") : ("ძრავის მართვის ბლოკი", "engine")
                 var m = ModuleReport(id: String(format: "%02X", Int(id)), address: ECUAddress(req: id, resp: id), titleKA: t.0, zone: t.1, proto: .obd, reachable: true, dtcRead: obd[id] != nil)
-                m.dtcs = try (obd[id] ?? []).map { FoundDTC(raw: $0, info: try catalog.dtc($0, make: car.make)) }
+                m.dtcs = try (obd[id] ?? []).map { FoundDTC(raw: $0, info: try catalog.dtc($0, make: car.make, vehicle: car, address: m.address)) }
                 mods.append(m)
             }
         }
@@ -422,7 +422,7 @@ public actor DiagnosticEngine {
             let pr = c.address.isFunctional ? nil : try await present(c)      // საერთო მისამართზე მხოლოდ OBD მოთხოვნები იგზავნება
             if pr == nil && !inOBD {
                 // მხოლოდ მოდელისთვის ცნობილი ბლოკები ჩანს ნაცრისფრად; ზოგადი დიაპაზონის ცარიელი მისამართები — არა
-                if c.source != "ზოგადი" { mods.append(ModuleReport(id: c.id, address: c.address, titleKA: c.titleKA, zone: c.zone, proto: c.protos.first ?? .uds, reachable: false, dtcRead: false)) }
+                if c.source != "ზოგადი", !c.quiet { mods.append(ModuleReport(id: c.id, address: c.address, titleKA: c.titleKA, zone: c.zone, proto: c.protos.first ?? .uds, reachable: false, dtcRead: false)) }
                 continue
             }
             var m = ModuleReport(id: c.id, address: c.address, titleKA: c.titleKA, zone: c.zone, proto: pr ?? .obd, reachable: true, dtcRead: own != nil)
@@ -440,7 +440,11 @@ public actor DiagnosticEngine {
                 await endSession(c.address, kwp: m.proto == .kwp)
             }
             let psa = m.psaECU.map { [$0] } ?? c.psaIDs
-            m.dtcs = try raw.map { FoundDTC(raw: $0, info: try catalog.dtc($0, make: car.make, psaECU: psa)) }.sorted { ($0.health.rank, $1.raw.code) > ($1.health.rank, $0.raw.code) }
+            m.dtcs = try raw.map { FoundDTC(raw: $0, info: try catalog.dtc($0, make: car.make, psaECU: psa, vehicle: car, address: c.address)) }.sorted { ($0.health.rank, $1.raw.code) > ($1.health.rank, $0.raw.code) }
+            if pr != nil, !m.dtcs.isEmpty {
+                try await addDetails(&m, vehicle: car)
+                await endSession(c.address, kwp: false)
+            }
             mods.append(m)
         }
 
@@ -503,7 +507,7 @@ public actor DiagnosticEngine {
         if emission || m.proto == .obd, let r = m.address.resp { raw = try await obdDTCs()[r] ?? [] }
         if m.proto != .obd, let r = try await readDTC(m.address, m.proto) { for d in r.dtcs where !raw.contains(where: { $0.code == d.code }) { raw.append(d) } }
         await endSession(m.address, kwp: m.proto == .kwp)
-        out.dtcs = try raw.map { FoundDTC(raw: $0, info: try catalog.dtc($0, make: make, psaECU: m.psaECU.map { [$0] } ?? [])) }
+        out.dtcs = try raw.map { d in FoundDTC(raw: d, info: try m.dtcs.first { $0.raw.raw == d.raw && $0.raw.code == d.code }?.info ?? catalog.dtc(d, make: make, psaECU: m.psaECU.map { [$0] } ?? [])) }
         return out
     }
 
@@ -536,6 +540,13 @@ public actor DiagnosticEngine {
         }
         progress?(1)
         return ok
+    }
+
+    /// დიდი სია ნაწილებად: პირველი `limit` მომუშავე ბრძანება და ის, რაც ჯერ არ შემოწმებულა
+    public func probePage(_ cmds: [LiveCommand], limit: Int, progress: (@Sendable (Double) -> Void)? = nil) async throws -> (found: [LiveCommand], rest: [LiveCommand]) {
+        let ok = try await probe(cmds, limit: limit, progress: progress)
+        guard ok.count >= limit, let l = ok.last, let i = cmds.firstIndex(where: { $0.id == l.id }) else { return (ok, []) }
+        return (ok, Array(cmds[(i + 1)...]))
     }
 
     func run(_ c: LiveCommand, retries: Int = 1) async throws -> [UInt8] {

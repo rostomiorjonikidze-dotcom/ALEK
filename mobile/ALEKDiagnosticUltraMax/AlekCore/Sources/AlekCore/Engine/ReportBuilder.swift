@@ -27,6 +27,7 @@ public enum ReportBuilder {
                     if let t = d.info.typeKA { b += "<br><span class='m'>\(esc(t))</span>" }
                     b += "<br><span class='m'>\(d.raw.states.map(\.titleKA).sorted().joined(separator: ", "))</span>"
                     if let c = d.info.causes.first { b += "<br>სავარაუდო მიზეზი: \(esc(c.ka))" }
+                    for i in d.detail ?? [] { b += "<br><span class='m'>\(esc(i.title)): \(esc(i.value))</span>" }
                     b += "</td></tr>"
                 }
                 b += "</table>"

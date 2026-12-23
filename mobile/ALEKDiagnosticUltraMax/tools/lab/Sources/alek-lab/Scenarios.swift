@@ -93,7 +93,7 @@ enum Scenarios {
         guard proto.isCAN else { return (SimVehicle(proto: proto, ecus: ecus), vin, []) }
         let cand = try cat.candidates(make: make, model: model, year: year, is29: is29)
         var used: Set<String> = [eng.address.label, "7E0", "18DA10F1"]
-        for c in cand.shuffled(using: &r) where ecus.count < 9 && (c.address.is29 == is29 || c.source != "ზოგადი") {
+        for c in cand.shuffled(using: &r) where ecus.count < 9 && (c.address.is29 == is29 || c.source != "ზოგადი" && (!c.quiet || y >= 2018)) {
             guard c.address.resp != nil, used.insert(c.address.label).inserted, !ecus.contains(where: { $0.address.resp == c.address.resp && c.address.ext == nil }) else { continue }
             let st: SimECU.Style = c.protos.first == .gmlan ? .gmlan : c.protos.contains(.uds) && (c.protos.first == .uds || Bool.random(using: &r)) ? .uds : .kwp
             let e = SimECU(name: c.titleKA, address: c.address, style: st)
@@ -228,6 +228,7 @@ enum Scenarios {
             }))
         }
         j += try clearing(cat, codes)
+        j += try Extra.jobs(cat, codes)
         if let recordings { j += try Replay.jobs(cat, recordings) }
         j += controls(codes)
         return j
