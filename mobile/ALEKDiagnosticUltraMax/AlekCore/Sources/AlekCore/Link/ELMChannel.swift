@@ -1,0 +1,152 @@
+import Foundation
+
+/// ერთი ბრძანება — ერთი პასუხი „>“ ნიშნამდე. სრულად ასინქრონული: მთავარ ნაკადს არ ეხება.
+public actor ELMChannel {
+    public struct Reply: Sendable { public let text: String; public let elapsed: Double }
+    public struct LogLine: Sendable, Equatable { public let time: Date; public let out: Bool; public let text: String }
+
+    private let link: ByteLink
+    private var buffer: [UInt8] = []
+    private var waiter: CheckedContinuation<String, Error>?
+    private var ticket = 0
+    private var pump: Task<Void, Never>?
+    private var closed = true
+    private var busy = false
+    private var queue: [CheckedContinuation<Void, Never>] = []
+    private var onClose: (@Sendable () -> Void)?
+    /// ტესტებში დრო შემოკლებულია; რეალურ ადაპტერზე 1.0
+    public let timeScale: Double
+    public private(set) var log: [LogLine] = []
+    public private(set) var bytesIn = 0
+    public private(set) var bytesOut = 0
+    public private(set) var commandCount = 0
+    public static let logLimit = 4000
+    static let maxReply = 262_144
+
+    public init(link: ByteLink, timeScale: Double = 1) { self.link = link; self.timeScale = timeScale }
+
+    public func setOnClose(_ f: @escaping @Sendable () -> Void) { onClose = f }
+    public var isOpen: Bool { !closed }
+
+    public func open() async throws {
+        pump?.cancel()
+        buffer.removeAll(); waiter = nil
+        let stream = try await link.open()
+        closed = false
+        pump = Task { [weak self] in
+            for await e in stream {
+                guard let self else { return }
+                switch e {
+                case .data(let d): await self.receive(d)
+                case .closed: await self.linkClosed(); return
+                }
+            }
+            await self?.linkClosed()
+        }
+    }
+
+    public func close() async {
+        pump?.cancel(); pump = nil
+        await link.close()
+        linkClosed(notify: false)
+    }
+
+    private func linkClosed(notify: Bool = true) {
+        guard !closed else { return }
+        closed = true
+        note(false, "— კავშირი გაწყდა —")
+        if let w = waiter { waiter = nil; w.resume(throwing: ELMFault.linkClosed) }
+        if notify { onClose?() }
+    }
+
+    private func receive(_ d: [UInt8]) {
+        bytesIn += d.count
+        for b in d where b != 0 {            // ELM327-ის ცნობილი NUL ბაიტები იგნორირდება
+            if b == 0x3E {                    // „>“
+                let s = String(decoding: buffer, as: UTF8.self)
+                buffer.removeAll(keepingCapacity: true)
+                if let w = waiter { waiter = nil; w.resume(returning: s) }
+            } else {
+                buffer.append(b)
+                if buffer.count > Self.maxReply { buffer.removeFirst(buffer.count / 2) }   // დაცვა უსასრულო ნაკადისგან
+            }
+        }
+    }
+
+    private func expire(_ t: Int) {
+        guard t == ticket, let w = waiter else { return }
+        waiter = nil
+        w.resume(throwing: ELMFault.timeout)
+    }
+
+    private func lock() async {
+        if !busy { busy = true; return }
+        await withCheckedContinuation { queue.append($0) }
+    }
+    private func unlock() {
+        if queue.isEmpty { busy = false } else { queue.removeFirst().resume() }
+    }
+
+    private func note(_ out: Bool, _ s: String) {
+        log.append(LogLine(time: Date(), out: out, text: s))
+        if log.count > Self.logLimit { log.removeFirst(Self.logLimit / 4) }
+    }
+    public func clearLog() { log.removeAll() }
+
+    /// აგზავნის ბრძანებას და აბრუნებს პასუხს ექოს გარეშე.
+    public func send(_ command: String, timeout: Double) async throws -> Reply {
+        await lock()
+        defer { unlock() }
+        guard !closed else { throw ELMFault.linkClosed }
+        commandCount += 1
+        let start = Date()
+        note(true, command)
+        do {
+            let raw = try await exchange(Array(command.utf8) + [13], timeout: timeout)
+            let t = Self.strip(raw, echo: command)
+            note(false, t)
+            return Reply(text: t, elapsed: Date().timeIntervalSince(start))
+        } catch ELMFault.timeout {
+            note(false, "— დრო ამოიწურა —")
+            // ხელახალი სინქრონიზაცია: ნებისმიერი სიმბოლო აწყვეტინებს მიმდინარე ოპერაციას
+            if !closed { _ = try? await exchange([13], timeout: 1.5) }
+            throw ELMFault.timeout
+        }
+    }
+
+    private func exchange(_ bytes: [UInt8], timeout: Double) async throws -> String {
+        buffer.removeAll(keepingCapacity: true)
+        ticket += 1
+        let t = ticket
+        bytesOut += bytes.count
+        let ns = UInt64(max(0.005, timeout * timeScale) * 1e9)
+        let timer = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: ns)
+            if !Task.isCancelled { await self?.expire(t) }
+        }
+        defer { timer.cancel() }
+        let link = self.link
+        return try await withCheckedThrowingContinuation { c in
+            waiter = c
+            Task { [weak self] in
+                do { try await link.write(bytes) } catch { await self?.failWrite(t) }
+            }
+        }
+    }
+
+    private func failWrite(_ t: Int) {
+        guard t == ticket, let w = waiter else { return }
+        waiter = nil
+        w.resume(throwing: ELMFault.linkClosed)
+    }
+
+    static func strip(_ raw: String, echo: String) -> String {
+        var s = raw.replacingOccurrences(of: "\r\n", with: "\r").replacingOccurrences(of: "\n", with: "\r")
+        while let f = s.first, f == "\r" || f == " " { s.removeFirst() }
+        let key = echo.replacingOccurrences(of: " ", with: "").uppercased()
+        if let i = s.firstIndex(of: "\r") {
+            if s[..<i].replacingOccurrences(of: " ", with: "").uppercased() == key { s = String(s[s.index(after: i)...]) }
+        } else if s.replacingOccurrences(of: " ", with: "").uppercased() == key { s = "" }
+        return s.split(separator: "\r", omittingEmptySubsequences: true).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: "\r")
+    }
+}

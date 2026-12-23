@@ -1,0 +1,440 @@
+import Foundation
+
+public struct DTCInfo: Sendable, Equatable, Codable {
+    public var titleKA: String
+    public var titleEN: String
+    public var severity: Int            // 1 ინფორმაცია, 2 გაფრთხილება, 3 მნიშვნელოვანი
+    public var limp = false
+    public var components: [String] = []
+    public var causes: [Cause] = []
+    public var symptoms: [String] = []
+    public var related: [String] = []
+    public var difficulty = 0
+    public var typeKA: String?          // ხარვეზის ტიპი (FTB ან მწარმოებლის)
+    public var source: String
+    public struct Cause: Sendable, Equatable, Codable { public let ka: String; public let action: String; public let likelihood: Int }
+}
+
+public struct EngineConfig: Sendable, Equatable, Codable, Identifiable {
+    public var id: String { [code, name, version, kw.map { String($0) } ?? "", ecm].joined(separator: "|") }
+    public let version: String, y0: Int?, y1: Int?, code: String, name: String, fuel: String, kw: Double?, ecm: String
+}
+
+public struct ECUCandidate: Sendable, Equatable, Identifiable {
+    public enum Proto: String, Sendable, Codable { case obd, uds, kwp, gmlan }
+    public var id: String { address.label + "/" + (address.resp.map { String($0, radix: 16) } ?? "") }
+    public var address: ECUAddress
+    public var titleKA: String
+    public var zone: String
+    public var protos: [Proto]
+    public var source: String
+    public var psaIDs: [Int] = []
+}
+
+/// ოფლაინ მონაცემთა ბაზა. ყველა მეთოდი უსაფრთხოა ფონური ნაკადიდან.
+public final class Catalog: @unchecked Sendable {
+    public let core: SQLiteDB, signals: SQLiteDB, vehicles: SQLiteDB
+    private let lock = NSLock()
+    private var maps: [String: [String: String]] = [:]
+
+    public init(directory: URL) throws {
+        core = try SQLiteDB(path: directory.appendingPathComponent("AlekCore.sqlite").path)
+        signals = try SQLiteDB(path: directory.appendingPathComponent("AlekSignals.sqlite").path)
+        vehicles = try SQLiteDB(path: directory.appendingPathComponent("AlekVehicles.sqlite").path)
+    }
+
+    // MARK: ავტომობილები
+
+    public static let priorityMakes = ["Alfa Romeo", "smart", "Peugeot", "Citroën", "DS", "Opel"]
+
+    public func makes() throws -> [String] {
+        var s = Set(try vehicles.query("select name from make") { $0.text(0) })
+        s.formUnion(try signals.query("select distinct make from vehicle where make<>'*'") { $0.text(0) })
+        s.formUnion(try core.query("select distinct make from make_ecu union select distinct brand from psa_car") { $0.text(0) })
+        return s.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+
+    public struct Model: Sendable, Equatable, Identifiable, Hashable { public var id: String { name }; public let name: String; public let y0: Int?; public let y1: Int? }
+
+    public static func norm(_ s: String) -> String {
+        s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US_POSIX")).lowercased().filter { $0.isLetter || $0.isNumber }
+    }
+
+    public func models(make: String) throws -> [Model] {
+        var by: [String: Model] = [:]
+        func put(_ n: String, _ a: Int?, _ b: Int?) {
+            let k = Self.norm(n)
+            guard !k.isEmpty else { return }
+            if let o = by[k] {
+                by[k] = Model(name: o.name, y0: [o.y0, a].compactMap { $0 }.min(), y1: [o.y1, b].compactMap { $0 }.max())
+            } else { by[k] = Model(name: n, y0: a, y1: b) }
+        }
+        for (n, a, b) in try vehicles.query("select m.name,m.y0,m.y1 from model m join make k on k.id=m.make where k.name=?", [.text(make)], { r in (r.str(0), r.int(1), r.int(2)) }) { put(n, a, b) }
+        for (n, a, b) in try signals.query("select model,y0,y1 from vehicle where make=?", [.text(make)], { r in (r.str(0), r.int(1), r.int(2)) }) { put(make == "smart" && Int(n) != nil ? "#" + n : n, a, b) }
+        for (n, a, b) in try core.query("select name,min(y0),max(coalesce(y1,2026)) from psa_car where brand=? group by name", [.text(make)], { r in (r.str(0), r.int(1), r.int(2)) }) { put(n, a, b) }
+        return by.values.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+    }
+
+    public func engines(make: String, model: String, year: Int?) throws -> [EngineConfig] {
+        let k = Self.norm(model)
+        let ids = try vehicles.query("select m.id,m.name from model m join make k on k.id=m.make where k.name=?", [.text(make)]) { r in Self.norm(r.str(1)) == k ? r.int(0) : nil }
+        var out: [EngineConfig] = []
+        for i in ids {
+            out += try vehicles.query("select ver,y0,y1,code,name,fuel,kw,ecm from config where model=?", [.int(i)]) { r in
+                EngineConfig(version: r.str(0), y0: r.int(1), y1: r.int(2), code: r.str(3), name: r.str(4), fuel: r.str(5), kw: r.double(6), ecm: r.str(7))
+            }
+        }
+        if let y = year {
+            let f = out.filter { ($0.y0 ?? 0) <= y && y <= ($0.y1 ?? 9999) }
+            if !f.isEmpty { out = f }
+        }
+        var seen = Set<String>()
+        return out.filter { seen.insert($0.id).inserted }
+    }
+
+    // MARK: სიგნალები (OBDb)
+
+    public struct SignalVehicle: Sendable, Equatable, Identifiable { public let id: Int; public let make: String; public let model: String; public let commands: Int; public let signals: Int; public let tests: Int; public let y0: Int?; public let y1: Int?; public let repo: String }
+
+    public func signalVehicles(make: String? = nil) throws -> [SignalVehicle] {
+        let m: (SQLiteDB.Row) -> SignalVehicle? = { r in SignalVehicle(id: r.int(0) ?? 0, make: r.str(1), model: r.str(2), commands: r.int(3) ?? 0, signals: r.int(4) ?? 0, tests: r.int(5) ?? 0, y0: r.int(6), y1: r.int(7), repo: r.str(8)) }
+        let c = "select id,make,model,ncmd,nsig,ntest,y0,y1,repo from vehicle"
+        return try make.map { try signals.query(c + " where make=? order by id", [.text($0)], m) } ?? signals.query(c + " order by id", [], m)
+    }
+
+    /// ერთი პლატფორმის მოდელები: თუ მოდელს საკუთარი სიგნალები არ აქვს, მოწმდება მონათესავეც
+    static let siblings: [String: [String]] = [
+        "Opel": ["Vauxhall", "Peugeot", "Citroën", "DS"], "Vauxhall": ["Opel", "Peugeot"], "Citroën": ["Peugeot", "DS", "Opel"], "DS": ["Peugeot", "Citroën", "Opel"], "Peugeot": ["Citroën", "DS", "Opel"],
+        "Alfa Romeo": ["Fiat", "Jeep", "Lancia"], "Lancia": ["Fiat", "Alfa Romeo"], "Fiat": ["Alfa Romeo", "Jeep"], "smart": ["Renault", "Mercedes-Benz"], "Cupra": ["SEAT", "Volkswagen"], "SEAT": ["Volkswagen", "Cupra"], "Škoda": ["Volkswagen"], "Dacia": ["Renault"]
+    ]
+
+    /// ზუსტი მოდელი და, თუ მას მონაცემი არ აქვს, უახლოესი მონათესავე
+    public func signalSources(make: String, model: String) throws -> (exact: SignalVehicle?, related: [SignalVehicle]) {
+        let own = try signalVehicles(make: make)
+        let k = Self.norm(model.replacingOccurrences(of: "#", with: ""))
+        var exact = own.first { Self.norm($0.model) == k && $0.commands > 0 }
+        if exact == nil {   // „308 SW“ → „308“, „C-Class Coupe“ → „C Class“
+            exact = own.filter { $0.commands > 0 && Self.norm($0.model).count >= 2 && k.hasPrefix(Self.norm($0.model)) && !(Self.norm($0.model).last!.isNumber && k.dropFirst(Self.norm($0.model).count).first?.isNumber == true) }.max { $0.model.count < $1.model.count }
+        }
+        if exact != nil { return (exact, []) }
+        var rel = own.filter { $0.commands > 0 }.sorted { $0.commands > $1.commands }
+        if rel.isEmpty { for s in Self.siblings[make] ?? [] { rel += try signalVehicles(make: s).filter { $0.commands > 0 }.sorted { $0.commands > $1.commands }.prefix(1) } }
+        return (nil, Array(rel.prefix(2)))
+    }
+
+    private func json(_ db: SQLiteDB, _ table: String, _ id: Int?) -> [String: String]? {
+        guard let id else { return nil }
+        let k = table + String(id)
+        lock.lock(); let c = maps[k]; lock.unlock()
+        if let c { return c }
+        guard let s = try? db.query("select v from \(table) where id=?", [.int(id)], { $0.text(0) }).first, let d = s.data(using: .utf8), let m = try? JSONDecoder().decode([String: String].self, from: d) else { return nil }
+        lock.lock(); if maps.count > 600 { maps.removeAll() }; maps[k] = m; lock.unlock()
+        return m
+    }
+
+    public static func address(hdr: String, rax: String?, eax: String?, pri: String?, tst: String?) -> ECUAddress? {
+        guard let h = UInt32(hdr, radix: 16) else { return nil }
+        let ext = eax.flatMap { UInt8($0, radix: 16) }
+        if hdr.count <= 3 {
+            let rx = rax.flatMap { UInt32($0, radix: 16) } ?? (h == 0x7DF ? nil : h + 8)
+            return ECUAddress(req: h, resp: rx, is29: false, ext: ext, respExt: ext == nil ? nil : (h == 0x6F1 ? 0xF1 : ext))
+        }
+        let p = pri.flatMap { UInt32($0, radix: 16) } ?? 0x18
+        let t = tst.flatMap { UInt32($0, radix: 16) } ?? 0xF1
+        var rx: UInt32?
+        if let r = rax, let v = UInt32(r, radix: 16) { rx = r.count <= 2 ? (p << 24 | 0xDA0000 | t << 8 | v) : r.count == 6 ? (p << 24 | v) : v } else if h >> 8 == 0xDA { rx = p << 24 | 0xDA0000 | t << 8 | (h & 0xFF) }
+        return ECUAddress(req: p << 24 | h << 8 | t, resp: rx, is29: true, ext: ext, respExt: ext)
+    }
+
+    static func yearOK(_ y: Int?, _ f0: Int?, _ f1: Int?, _ list: String?) -> Bool {
+        guard let y else { return true }
+        if let l = list, l.split(separator: ",").contains(where: { Int($0) == y }) { return true }
+        if f0 == nil && f1 == nil { return list == nil }
+        if let a = f0, let b = f1, a > b { return y >= a || y <= b }
+        return (f0 ?? 0) <= y && y <= (f1 ?? 9999)
+    }
+
+    /// ავტომობილის ყველა ბრძანება; year == nil — ფილტრის გარეშე
+    public func commands(vehicle: Int, year: Int?, liveOnly: Bool = false) throws -> [LiveCommand] {
+        struct C { let id: Int; let a: ECUAddress; let p: [UInt8]; let din: UInt8?; let dout: UInt8? }
+        let cs: [C] = try signals.query("select id,hdr,rax,eax,svc,pid,pri,tst,din,dout,f0,f1,fy,freq from cmd where vehicle=? order by id", [.int(vehicle)]) { r in
+            guard Self.yearOK(year, r.int(10), r.int(11), r.text(12)), let a = Self.address(hdr: r.str(1), rax: r.text(2), eax: r.text(3), pri: r.text(6), tst: r.text(7)),
+                  let p = ResponseParser.bytes(Substring(r.str(4) + r.str(5))) else { return nil }
+            if liveOnly, (r.double(13) ?? 1) > 600 { return nil }
+            return C(id: r.int(0)!, a: a, p: p, din: r.text(8).flatMap { UInt8($0, radix: 16) }, dout: r.text(9).flatMap { UInt8($0, radix: 16) })
+        }
+        guard !cs.isEmpty else { return [] }
+        var sg: [Int: [SignalDef]] = [:]
+        let rows = try signals.query("""
+            select s.cmd,s.id,s.key,t.ka,t.en,p.ka,s.bix,s.len,s.mul,s.div,s.ad,s.mn,s.mx,s.nmin,s.nmax,s.sign,s.blsb,u.key,u.ka,u.dec,s.map,m.key
+            from cmd c join sig s on s.cmd=c.id left join txt t on t.id=s.name left join path p on p.id=s.path left join unit u on u.id=s.unit left join metric m on m.id=s.metric where c.vehicle=? order by s.id
+            """, [.int(vehicle)]) { r -> (Int, SignalDef, Int?)? in
+            var d = SignalDef(id: r.int(1)!, key: r.str(2), titleKA: r.str(3), titleEN: r.str(4), bit: r.int(6) ?? 0, length: r.int(7) ?? 0)
+            d.groupKA = r.str(5)
+            d.mul = r.double(8) ?? 1; d.div = r.double(9) ?? 1; d.add = r.double(10) ?? 0
+            d.min = r.double(11); d.max = r.double(12); d.nullMin = r.double(13); d.nullMax = r.double(14)
+            d.signed = r.int(15) == 1; d.littleEndian = r.int(16) == 1
+            d.unitKey = r.str(17); d.unit = ["offon", "onoff", "noyes", "yesno"].contains(d.unitKey) ? "" : r.str(18); d.decimals = r.int(19) ?? 0
+            d.metric = r.text(21)
+            return (r.int(0)!, d, r.int(20))
+        }
+        for (c, d0, m) in rows { var d = d0; d.labels = json(signals, "map", m); if d.labels != nil { d.unitKey = ""; d.unit = "" }; sg[c, default: []].append(d) }
+        return cs.compactMap { c in
+            guard let s = sg[c.id], !s.isEmpty else { return nil }
+            return LiveCommand(id: "o\(c.id)", source: vehicle == 0 ? .sae : .obdb, address: c.a, payload: c.p, signals: s, session: c.din, sessionEnd: c.dout)
+        }
+    }
+
+    private var saeCache: [UInt8: LiveCommand]?
+    /// SAE J1979 PID-ები (01 სერვისი)
+    public func sae() throws -> [UInt8: LiveCommand] {
+        lock.lock(); let c = saeCache; lock.unlock()
+        if let c { return c }
+        var d: [UInt8: LiveCommand] = [:]
+        for x in try commands(vehicle: 0, year: nil) where x.payload.count == 2 && x.payload[0] == 1 { d[x.payload[1]] = x }
+        lock.lock(); saeCache = d; lock.unlock()
+        return d
+    }
+
+    // MARK: ბლოკები
+
+    public struct PSACar: Sendable, Equatable { public let id: Int; public let code: String; public let name: String; public let y0: Int?; public let y1: Int?; public let arch: String }
+
+    public func psaCars(make: String, model: String, year: Int?) throws -> [PSACar] {
+        let k = Self.norm(model)
+        let all = try core.query("select id,code,name,y0,y1,arch from psa_car where brand=?", [.text(make)]) { r in PSACar(id: r.int(0)!, code: r.str(1), name: r.str(2), y0: r.int(3), y1: r.int(4), arch: r.str(5)) }
+        var c = all.filter { Self.norm($0.name) == k }
+        if c.isEmpty { c = all.filter { let n = Self.norm($0.name); return n.count >= 2 && (k.hasPrefix(n) || n.hasPrefix(k)) } }
+        if let y = year { let f = c.filter { ($0.y0 ?? 0) <= y && y <= ($0.y1 ?? 9999) }; if !f.isEmpty { c = f } }
+        return c
+    }
+
+    public func psaCandidates(cars: [PSACar]) throws -> [ECUCandidate] {
+        struct Key: Hashable { let req: Int; let resp: Int }
+        var by: [Key: ECUCandidate] = [:]
+        var order: [Key] = []
+        for car in cars {
+            let rows = try core.query("""
+                select a.req,a.resp,a.proto,e.id,e.ka,e.zone from psa_node n join psa_ecu e on e.node=n.node and e.arch=? join psa_addr a on a.ecu=e.id
+                where n.car=? and a.req is not null and a.resp is not null
+                and (not exists(select 1 from psa_ecu_car x where x.ecu=e.id) or exists(select 1 from psa_ecu_car x where x.ecu=e.id and x.code=?))
+                """, [.text(car.arch), .int(car.id), .text(car.code)]) { r in (r.int(0)!, r.int(1)!, r.str(2), r.int(3)!, r.str(4), r.str(5)) }
+            for (q, p, pr, id, ka, z) in rows {
+                let k = Key(req: q, resp: p)
+                let proto: ECUCandidate.Proto = pr == "UDS" ? .uds : .kwp
+                if by[k] == nil {
+                    by[k] = ECUCandidate(address: ECUAddress(req: UInt32(q), resp: UInt32(p)), titleKA: ka, zone: z, protos: [proto], source: "PSA-RE", psaIDs: [id]); order.append(k)
+                } else {
+                    if !by[k]!.protos.contains(proto) { by[k]!.protos.append(proto) }
+                    if !by[k]!.psaIDs.contains(id) { by[k]!.psaIDs.append(id) }
+                }
+            }
+        }
+        return order.map { by[$0]! }
+    }
+
+    public struct PSAIdent: Sendable, Equatable { public let id: Int; public let node: String; public let model: String; public let titleKA: String; public let zone: String; public let ident: [UInt8]; public let pos: Range<Int> }
+
+    public func psaIdents(_ ids: [Int]) throws -> [PSAIdent] {
+        try ids.flatMap { i in
+            try core.query("select id,node,model,ka,zone,ident,pos0,pos1 from psa_ecu where id=?", [.int(i)]) { r -> PSAIdent? in
+                guard let n = r.int(5), let a = r.int(6), let b = r.int(7), a >= 1, b >= a else { return nil }
+                let q: [UInt8] = n > 0xFFFF ? [UInt8(n >> 16 & 255), UInt8(n >> 8 & 255), UInt8(n & 255)] : [UInt8(n >> 8 & 255), UInt8(n & 255)]
+                return PSAIdent(id: r.int(0)!, node: r.str(1), model: r.str(2), titleKA: r.str(3), zone: r.str(4), ident: q, pos: (a - 1)..<b)
+            }
+        }
+    }
+    /// ნომრით ვადგენთ ბლოკის ზუსტ ვარიანტს
+    public func psaECU(part: String, among ids: [Int]) throws -> Int? {
+        let hit = try core.query("select ecu from psa_part where part=?", [.text(part)]) { $0.int(0) }
+        return hit.first { ids.contains($0) }
+    }
+
+    public func psaCommands(ecu: Int, address: ECUAddress, kinds: Set<String> = ["live"]) throws -> [LiveCommand] {
+        struct R { let id: Int; let svc: Int; let did: Int; let title: String; let kind: String }
+        let cs = try core.query("select c.id,c.svc,c.did,t.ka,c.kind from psa_cmd c left join txt t on t.id=c.name where c.ecu=? order by c.id", [.int(ecu)]) { r in R(id: r.int(0)!, svc: r.int(1)!, did: r.int(2)!, title: r.str(3), kind: r.str(4)) }
+        var sg: [Int: [SignalDef]] = [:]
+        let rows = try core.query("""
+            select s.cmd,s.id,s.key,t.ka,t.en,s.o,s.l,s.t,s.f,s.a,s.unit,s.mn,s.mx,s.inv,s.le,s.map from psa_cmd c join psa_sig s on s.cmd=c.id left join txt t on t.id=s.name where c.ecu=? order by s.id
+            """, [.int(ecu)]) { r -> (Int, SignalDef, Int?)? in
+            var d = SignalDef(id: r.int(1)!, key: r.str(2), titleKA: r.str(3), titleEN: r.str(4), bit: r.int(5) ?? 0, length: r.int(6) ?? 0)
+            let t = r.str(7)
+            d.kind = t == "bcd" ? .bcd : t == "str" ? .text : t == "bytes" || (t == "uint" && d.length > 64) ? .bytes : .number
+            d.signed = t == "sint"
+            d.mul = r.double(8) ?? 1; d.add = r.double(9) ?? 0
+            d.unit = r.str(10); d.min = r.double(11); d.max = r.double(12); d.clamp = false
+            d.littleEndian = r.int(14) == 1
+            d.invalidRaw = (r.text(13) ?? "").split { !$0.isNumber && $0 != "-" }.compactMap { Int($0) }
+            d.decimals = d.mul == 1 && d.add == floor(d.add) ? 0 : d.mul >= 0.05 ? 1 : 2
+            return (r.int(0)!, d, r.int(15))
+        }
+        for (c, d0, m) in rows { var d = d0; d.labels = json(core, "psa_map", m); sg[c, default: []].append(d) }
+        return cs.compactMap { c in
+            guard kinds.contains(c.kind), let s = sg[c.id] else { return nil }
+            let p: [UInt8] = c.svc == 0x22 ? [0x22, UInt8(c.did >> 8 & 255), UInt8(c.did & 255)] : [UInt8(c.svc), UInt8(c.did & 255)]
+            var l = LiveCommand(id: "p\(c.id)", source: .psa, address: address, payload: p, signals: s, session: c.svc == 0x22 ? 0x03 : 0xC0, sessionEnd: c.svc == 0x22 ? nil : 0x81)
+            l.titleKA = c.title; l.kind = c.kind
+            return l
+        }
+    }
+
+    /// შესამოწმებელი ბლოკების სია მარკის, მოდელისა და წლის მიხედვით. წესრიგი: ზუსტი წყაროები, შემდეგ ზოგადი.
+    public func candidates(make: String, model: String, year: Int?, is29: Bool) throws -> [ECUCandidate] {
+        var out: [ECUCandidate] = []
+        var seen = Set<String>()
+        func add(_ c: ECUCandidate) {
+            let k = "\(c.address.req)/\(c.address.ext ?? 0)"
+            if seen.insert(k).inserted { out.append(c) }
+        }
+        let types = Dictionary(uniqueKeysWithValues: try core.query("select id,ka,zone from ecu_type") { r in (r.str(0), (r.str(1), r.str(2))) })
+        if !make.isEmpty { try psaCandidates(cars: psaCars(make: make, model: model, year: year)).forEach(add) }
+        if !make.isEmpty {
+            let src = try signalSources(make: make, model: model)
+            for v in [src.exact].compactMap({ $0 }) + src.related {
+                for (a, t, svc) in try signals.query("select hdr,rax,eax,pri,type,svc,n from ecu_addr where vehicle=? order by n desc", [.int(v.id)], { r in (Self.address(hdr: r.str(0), rax: r.text(1), eax: r.text(2), pri: r.text(3), tst: nil), r.text(4), r.int(5)) }) {
+                    guard let a, a.resp != nil, a.req != 0x7DF, a.req & 0xFF == 0xF1 || !a.is29 else { continue }
+                    let n = t.flatMap { types[$0] }
+                    add(ECUCandidate(address: a, titleKA: n?.0 ?? Self.defaultTitle(a).0, zone: n?.1 ?? Self.defaultTitle(a).1, protos: svc == 0x21 ? [.kwp, .uds] : [.uds, .kwp], source: "OBDb"))
+                }
+            }
+            for c in try core.query("select req,resp,ext,name,zone,src from make_ecu where make=?", [.text(Self.ecuFamily[make] ?? make)], { r -> ECUCandidate in
+                let e = r.int(2).map { UInt8($0) }
+                return ECUCandidate(address: ECUAddress(req: UInt32(r.int(0)!), resp: r.int(1).map { UInt32($0) }, ext: e, respExt: e), titleKA: r.str(3), zone: r.str(4), protos: [.uds, .kwp], source: r.str(5))
+            }) where c.address.resp != nil { add(c) }
+        }
+        Self.generic(make: make, year: year, is29: is29).forEach(add)
+        return out
+    }
+
+    static func defaultTitle(_ a: ECUAddress) -> (String, String) {
+        let engine = ("ძრავის მართვის ბლოკი", "engine"), gear = ("გადაცემათა კოლოფის ბლოკი", "transmission")
+        if a.req == 0x7E0 { return engine }
+        if a.req == 0x7E1 { return gear }
+        if a.is29 {
+            switch a.req >> 8 & 0xFFFF {
+            case 0xDA10: return engine
+            case 0xDA18: return gear
+            case 0xDA28: return ("ABS/ESP მუხრუჭის ბლოკი", "brakes")
+            case 0xDA40: return ("კუზოვის მართვის ბლოკი", "body")
+            case 0xDA60: return ("ხელსაწყოთა პანელი", "cluster")
+            default: break
+            }
+        }
+        return ("ელექტრონული ბლოკი \(a.label)", "other")
+    }
+
+    /// ერთი ჯგუფის საერთო ბლოკების მისამართები
+    static let ecuFamily = ["Alfa Romeo": "Fiat", "Lancia": "Fiat", "Abarth": "Fiat", "Maserati": "Fiat"]
+    static let gm: Set<String> = ["Opel", "Vauxhall", "Chevrolet", "Buick", "Cadillac", "GMC", "Holden", "Pontiac", "Saturn", "Hummer", "Daewoo", "Saab"]
+    static let vag: Set<String> = ["Volkswagen", "Audi", "SEAT", "Škoda", "Cupra", "Bentley", "Lamborghini", "Porsche"]
+    static let bmw: Set<String> = ["BMW", "MINI", "Rolls-Royce", "Alpina"]
+
+    /// ზოგადი მისამართები: OBD‑II (7E0–7E7), 29-ბიტიანი და მწარმოებლის სტანდარტული დიაპაზონები
+    static func generic(make: String, year: Int?, is29: Bool) -> [ECUCandidate] {
+        var r: [ECUCandidate] = []
+        func c(_ q: UInt32, _ p: UInt32, ext: UInt8? = nil, _ protos: [ECUCandidate.Proto] = [.uds, .kwp]) {
+            let a = ECUAddress(req: q, resp: p, ext: ext, respExt: ext == nil ? nil : 0xF1)
+            let t = defaultTitle(a)
+            r.append(ECUCandidate(address: a, titleKA: t.0, zone: t.1, protos: protos, source: "ზოგადი"))
+        }
+        if is29 { for t: UInt32 in [0x10, 0x18, 0x28, 0x30, 0x40, 0x60, 0x98, 0xC0, 0xC7, 0x1D, 0x2A, 0x58, 0x87, 0xD6] { c(0x18DA00F1 | t << 8, 0x18DAF100 | t) } }
+        for i: UInt32 in 0..<8 { c(0x7E0 + i, 0x7E8 + i) }
+        if gm.contains(make), (year ?? 2010) < 2020 {
+            for q: UInt32 in [0x241, 0x242, 0x243, 0x244, 0x245, 0x247, 0x248, 0x249, 0x24B, 0x24C, 0x24D, 0x251, 0x253, 0x257, 0x258] { c(q, q + 0x400, [.gmlan, .uds]) }
+        }
+        if vag.contains(make) {
+            for q: UInt32 in [0x70A, 0x70C, 0x70E, 0x710, 0x711, 0x712, 0x713, 0x714, 0x715, 0x716, 0x717, 0x71D, 0x71E, 0x72E, 0x732, 0x733, 0x746, 0x747, 0x74A, 0x74B, 0x74C, 0x74F, 0x751, 0x752, 0x754, 0x757, 0x767, 0x769, 0x773] { c(q, q + 0x6A) }
+        }
+        if bmw.contains(make) {
+            for e: UInt8 in [0x01, 0x10, 0x12, 0x13, 0x14, 0x18, 0x19, 0x1A, 0x22, 0x26, 0x29, 0x2A, 0x30, 0x31, 0x40, 0x43, 0x44, 0x56, 0x5D, 0x5E, 0x60, 0x61, 0x63, 0x64, 0x67, 0x72, 0x73, 0x78] { c(0x6F1, 0x600 + UInt32(e), ext: e) }
+        }
+        return r
+    }
+
+    // MARK: შეცდომები
+
+    private var causes: [Int: (String, String)]?
+    private var symptoms: [Int: String]?
+
+    public func dtcCodesCount() throws -> Int { try core.query("select count(*) from dtc") { $0.int(0) }.first ?? 0 }
+
+    public func dtc(_ d: RawDTC, make: String?, psaECU: [Int] = []) throws -> DTCInfo {
+        lock.lock(); var cs = causes, sy = symptoms; lock.unlock()
+        if cs == nil {
+            cs = Dictionary(uniqueKeysWithValues: try core.query("select id,ka,act from cause") { r in (r.int(0)!, (r.str(1), r.str(2))) })
+            sy = Dictionary(uniqueKeysWithValues: try core.query("select id,ka from symptom") { r in (r.int(0)!, r.str(1)) })
+            lock.lock(); causes = cs; symptoms = sy; lock.unlock()
+        }
+        var info: DTCInfo?
+        info = try core.query("select en,ka,sev,limp,comp,causes,sym,rel,diff from dtc where code=?", [.text(d.code)]) { r in
+            var i = DTCInfo(titleKA: r.str(1), titleEN: r.str(0), severity: r.int(2) ?? 2, source: "SAE J2012")
+            i.limp = r.int(3) == 1
+            i.components = r.str(4).split(separator: "|").map(String.init)
+            i.causes = r.str(5).split(separator: ",").compactMap { p in
+                let x = p.split(separator: ":").compactMap { Int($0) }
+                guard x.count == 2, let c = cs?[x[0]] else { return nil }
+                return DTCInfo.Cause(ka: c.0, action: c.1, likelihood: x[1])
+            }
+            i.symptoms = r.str(6).split(separator: ",").compactMap { Int($0).flatMap { sy?[$0] } }
+            i.related = r.str(7).split(separator: ",").map(String.init)
+            i.difficulty = r.int(8) ?? 0
+            return i
+        }.first
+        // მწარმოებლის ზუსტი აღწერა უფრო სანდოა, ვიდრე ზოგადი
+        var own: (String, String, String)?
+        var ft: Int?
+        for e in psaECU {
+            let raw = d.raw
+            if let r = try core.query("select t.ka,t.en,d.ft from psa_dtc d left join txt t on t.id=d.name where d.ecu=? and d.raw=?", [.int(e), .text(raw)], { r in (r.str(0), r.str(1), r.int(2)) }).first {
+                if !(r.0.isEmpty && r.1.isEmpty) { own = (r.0, r.1, "PSA-RE") }
+                ft = r.2; break
+            }
+        }
+        if own == nil, let m = make {
+            for k in [m] + (Self.gm.contains(m) ? ["GM"] : []) {
+                if let r = try core.query("select ka,en from dtc_mfr where code=? and make=?", [.text(d.code), .text(k)], { r in (r.str(0), r.str(1)) }).first { own = (r.0, r.1, k); break }
+            }
+        }
+        let specific = d.code.dropFirst().first.map { "13".contains($0) } ?? false
+        if let o = own, info == nil || o.2 == "PSA-RE" || specific {
+            var i = info ?? DTCInfo(titleKA: "", titleEN: "", severity: Self.severity(o.1), source: o.2)
+            if info != nil && specific && info!.titleEN != o.1 { i.causes = []; i.components = []; i.symptoms = []; i.related = []; i.severity = Self.severity(o.1) }
+            i.titleKA = o.0.isEmpty ? i.titleKA : o.0; i.titleEN = o.1; i.source = o.2
+            info = i
+        }
+        var i = info ?? DTCInfo(titleKA: Self.genericTitle(d.code), titleEN: "", severity: 2, source: "")
+        if i.titleKA.isEmpty { i.titleKA = Self.genericTitle(d.code) }
+        if let f = ft, let m = json(core, "psa_ft", f) {
+            let k = d.ftb.map(Int.init) ?? d.symptom.map(Int.init)
+            if let k, let t = m[String(k)], !t.isEmpty { i.typeKA = t }
+        }
+        if i.typeKA == nil, let b = d.ftb, b != 0 { i.typeKA = try core.query("select ka from ftb where id=?", [.int(Int(b))]) { $0.text(0) }.first }
+        return i
+    }
+
+    static func severity(_ en: String) -> Int {
+        let l = en.lowercased()
+        return ["misfire", "throttle", "pedal", "injector", "fuel pressure", "rail", "turbo", "boost", "crank", "camshaft", "airbag", "squib", "steering", "brake", "abs", "torque", "overheat", "oil pressure", "transmission", "gear", "clutch"].contains { l.contains($0) } ? 3 : 2
+    }
+    static func genericTitle(_ c: String) -> String {
+        switch c.first {
+        case "P": return "ძრავის ან კოლოფის სისტემის შეცდომა"
+        case "C": return "სავალი ნაწილის სისტემის შეცდომა"
+        case "B": return "კუზოვის სისტემის შეცდომა"
+        default: return "ბლოკებს შორის კავშირის შეცდომა"
+        }
+    }
+
+    public struct DTCHit: Sendable, Equatable, Identifiable { public var id: String { code }; public let code: String; public let titleKA: String; public let severity: Int }
+    /// ძებნა კოდით ან ქართული/ინგლისური სიტყვით
+    public func searchDTC(_ q: String, limit: Int = 100) throws -> [DTCHit] {
+        let t = q.trimmingCharacters(in: .whitespaces)
+        guard !t.isEmpty else { return [] }
+        let m: (SQLiteDB.Row) -> DTCHit? = { r in DTCHit(code: r.str(0), titleKA: r.str(1).isEmpty ? r.str(2) : r.str(1), severity: r.int(3) ?? 2) }
+        let esc = t.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "%", with: "\\%").replacingOccurrences(of: "_", with: "\\_")
+        if t.range(of: "^[PBCUpbcu][0-9A-Fa-f]{0,4}$", options: .regularExpression) != nil {
+            return try core.query("select code,ka,en,sev from dtc where code like ? order by code limit ?", [.text(t.uppercased() + "%"), .int(limit)], m)
+        }
+        return try core.query("select code,ka,en,sev from dtc where ka like ? escape '\\' or en like ? escape '\\' order by code limit ?", [.text("%" + esc + "%"), .text("%" + esc + "%"), .int(limit)], m)
+    }
+}
