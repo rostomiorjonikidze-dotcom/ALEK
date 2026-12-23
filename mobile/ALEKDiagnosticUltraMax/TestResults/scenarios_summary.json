@@ -1,8 +1,8 @@
 {
  "groups": {
   "ადაპტერები": {
-   "passed": 1127,
-   "total": 1127
+   "passed": 1134,
+   "total": 1134
   },
   "ავტომობილი არჩეული არ არის": {
    "passed": 90,
@@ -13,8 +13,8 @@
    "total": 180
   },
   "შეცდომების წაშლა": {
-   "passed": 161,
-   "total": 161
+   "passed": 162,
+   "total": 162
   },
   "უარყოფითი კონტროლი": {
    "passed": 240,
@@ -53,8 +53,8 @@
    "total": 180
   },
   "მოდელები": {
-   "passed": 5235,
-   "total": 5235
+   "passed": 5238,
+   "total": 5238
   },
   "PSA/Opel/DS ავტომობილები": {
    "passed": 267,
@@ -73,19 +73,19 @@
    "total": 180
   },
   "ბლოკი მხოლოდ საერთო მოთხოვნას პასუხობს": {
-   "passed": 322,
-   "total": 322
+   "passed": 324,
+   "total": 324
   },
   "ადაპტერი დუმს": {
    "passed": 180,
    "total": 180
   }
  },
- "makes": 161,
- "models": 1988,
- "commands": 3145122,
+ "makes": 162,
+ "models": 1989,
+ "commands": 3153931,
  "injectedFaults": 10248,
- "modules": 90813,
+ "modules": 90922,
  "skipped": 543,
  "failures": []
 }
