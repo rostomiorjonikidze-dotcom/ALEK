@@ -39,6 +39,12 @@ enum TCPRun {
     /// tcp --port N --make M --model X --year Y [--live] : შედეგი JSON-ად
     static func run(_ cat: Catalog) async throws {
         let e = DiagnosticEngine(link: TCPLink(port: UInt16(opt("port")!)!), catalog: cat, timeScale: Double(opt("scale") ?? "0.3")!)
+        if opt("quick") != nil {   // იგივე თანმიმდევრობა, რასაც აპი აკეთებს: დაკავშირება → VIN → სენსორები, დიაგნოსტიკის გარეშე
+            _ = try await e.connect(); try await e.detect()
+            let v = try await e.readVIN()?.text ?? "", c = try await e.saeCommands(), k = DiagnosticEngine.key(c), r = try await e.poll(k)
+            for l in await e.channel.log { FileHandle.standardError.write(Data(((l.out ? "> " : "< ") + l.text.replacingOccurrences(of: "\r", with: " / ") + "\n").utf8)) }
+            print("VIN \(v), ბრძანება \(c.count), მთავარი \(k.count), წაკითხული \(r.count)"); await e.disconnect(); return
+        }
         let rep = try await e.fullScan(vehicle: VehicleProfile(make: opt("make") ?? "", model: opt("model") ?? "", year: opt("year").flatMap { Int($0) })) { _ in }
         var o: [String: Any] = ["vin": rep.vin?.text ?? "", "proto": rep.proto.rawValue, "obd": rep.obdResponds, "voltage": rep.voltage ?? 0]
         o["modules"] = rep.modules.filter(\.reachable).map { m -> [String: Any] in ["req": m.address.label, "resp": m.address.resp.map { String($0, radix: 16) } ?? "", "dtcRead": m.dtcRead, "health": m.health.rawValue, "dtcs": m.dtcs.map(\.raw.full).sorted(), "titles": m.dtcs.map(\.info.titleKA), "ident": m.ident.map { "\($0.title)=\($0.value)" }] }

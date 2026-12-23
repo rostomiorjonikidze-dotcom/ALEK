@@ -80,7 +80,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild -project ALEKDiagnostic.xcodeproj -scheme ALEKDiagnostic -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath build -resultBundlePath out/${{ matrix.name }}.xcresult ${{ matrix.only }} CODE_SIGNING_ALLOWED=NO test > out/log.txt 2>&1 || F=1
-          grep -E "error:|Test Case.*(passed|failed|skipped)|MEASURE|AUDIT|measured|Executed|\*\* " out/log.txt | cut -c1-600 | tee out/summary.txt
+          grep -E "error:|Test Case.*(passed|failed|skipped)|MEASURE|ELMLOG|AUDIT|measured|Executed|\*\* " out/log.txt | cut -c1-600 | tee out/summary.txt
+          [ -f "$RUNNER_TEMP/elm.log" ] && tail -c 200000 "$RUNNER_TEMP/elm.log" > out/elm.txt || true
           xcrun xcresulttool export attachments --path out/${{ matrix.name }}.xcresult --output-path out/shots || true
           xcrun xcresulttool get test-results summary --path out/${{ matrix.name }}.xcresult > out/summary.json || true
           exit ${F:-0}

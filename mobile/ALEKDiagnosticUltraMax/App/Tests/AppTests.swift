@@ -24,7 +24,7 @@ final class AppTests: XCTestCase {
     func testEverySymbolExists() throws {
         var names = Set(Zone.all.map(\.icon) + Health.allCases.map(\.icon))
         for (_, s) in try code() {
-            for lit in matches(#""([a-z0-9]+(?:\.[a-z0-9]+)+)""#, s) where !["alek.bluetooth", "alek.wifi"].contains(lit) { names.insert(lit) }
+            for lit in matches(#""([a-z0-9]+(?:\.[a-z0-9]+)+)""#, s) where !["alek.bluetooth", "alek.wifi"].contains(lit) && lit.contains(where: \.isLetter) { names.insert(lit) }
             names.formUnion(matches(#"(?:systemImage|systemName|icon): "([a-z0-9.]+)""#, s))
             names.formUnion(matches(#"tool\("([a-z0-9.]+)""#, s))
         }
@@ -174,7 +174,11 @@ final class AppTests: XCTestCase {
         let a = AppModel(); await a.start()
         await a.connect(.wifi("127.0.0.1", p))
         XCTAssertTrue(a.connected, a.message?.text ?? ""); XCTAssertFalse(a.simulation)
-        let r = try await a.use { e in (try await e.readVIN()?.text, try await e.poll(DiagnosticEngine.key(try await e.saeCommands())).count) }
+        let r = try await a.use { e -> (String?, Int, Int, [String]) in
+            let v = try await e.readVIN()?.text, c = try await e.saeCommands(), n = try await e.poll(DiagnosticEngine.key(c)).count
+            return (v, n, c.count, await e.channel.log.map { ($0.out ? "> " : "< ") + $0.text.replacingOccurrences(of: "\r", with: " / ") })
+        }
+        if r.1 <= 3 { print("ELMLOG ბრძანება \(r.2)"); r.3.forEach { print("ELMLOG", $0) } }
         XCTAssertEqual(r.0, "WP0ZZZ99ZTS390000"); XCTAssertGreaterThan(r.1, 3)
         await a.disconnect()
         AppModel.lastAdapter = nil

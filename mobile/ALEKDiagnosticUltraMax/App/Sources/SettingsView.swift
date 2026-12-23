@@ -57,7 +57,7 @@ struct LicensesView: View {
                 ForEach(list) { s in
                     VStack(alignment: .leading, spacing: 4) { Text(s.name).font(.headline); Text(s.use).font(.body).foregroundStyle(.secondary); Text(s.license).font(.body.weight(.medium)) }.card()
                 }
-                Text("სრული სია და ლიცენზიების ტექსტები პროექტის Docs საქაღალდეშია.").font(.body).foregroundStyle(.secondary)
+                Text("სრული სია და ლიცენზიების ტექსტები პროექტის LICENSES საქაღალდეშია.").font(.body).foregroundStyle(.secondary)
             }.padding(20)
         }.screen("ლიცენზიები")
     }
