@@ -190,6 +190,15 @@ final class CoreTests: XCTestCase {
         let n = Catalog.Model(name: "X", y0: nil, y1: nil).years(now: 2026); XCTAssertEqual(n.known, Array((1990...2027).reversed())); XCTAssertEqual(n.other.first, 1989)
         XCTAssertEqual(Catalog.Model(name: "X", y0: 2030, y1: 2031).years(now: 2026).known.count, 48)
     }
+    func testBodyTypesOfPriorityMakes() {
+        let e: [(String, String, BodyType)] = [
+            ("Alfa Romeo", "Giulia", .sedan), ("Alfa Romeo", "159", .sedan), ("Alfa Romeo", "Stelvio", .suv), ("Alfa Romeo", "Tonale", .suv), ("Alfa Romeo", "4C", .coupe), ("Alfa Romeo", "GT", .coupe), ("Alfa Romeo", "MiTo", .hatch), ("Alfa Romeo", "Giulietta", .hatch),
+            ("smart", "fortwo", .city), ("smart", "forfour", .hatch), ("smart", "#1", .suv), ("DS", "7", .suv), ("DS", "4", .hatch), ("DS", "5", .hatch), ("DS", "DS 7 Crossback", .suv), ("DS", "DS3 Cabrio", .hatch), ("DS", "DS 9 E-Tense", .sedan), ("DS", "N4", .hatch), ("DS", "N8", .suv), ("DS", "No8", .suv), ("DS", "DS 6", .suv),
+            ("Peugeot", "e 208", .hatch), ("Peugeot", "e-2008", .suv), ("Peugeot", "308 SW", .wagon), ("Peugeot", "407 coupe", .coupe), ("Peugeot", "406 break", .wagon), ("Peugeot", "508 RXH", .wagon), ("Peugeot", "Rifter", .van), ("Peugeot", "Partner Tepee", .van), ("Peugeot", "301", .sedan), ("Peugeot", "307 Sedan (Mercosur/China)", .sedan), ("Peugeot", "RCZ-R", .coupe), ("Peugeot", "6008", .suv), ("Peugeot", "e-3008", .suv), ("Peugeot", "Bipper", .van), ("Peugeot", "1007", .city), ("Peugeot", "3008 HYbrid4", .suv),
+            ("Citroën", "C4 Sedan", .sedan), ("Citroën", "C5 Tourer", .wagon), ("Citroën", "C5 Aircross II", .suv), ("Citroën", "Berlingo", .van), ("Citroën", "SpaceTourer", .van), ("Citroën", "Grand C4 SpaceTourer", .hatch), ("Citroën", "C3 Picasso", .hatch), ("Citroën", "e-C3", .hatch), ("Citroën", "C-Elysee", .sedan), ("Citroën", "C-Zero", .city), ("Citroën", "Nemo", .van), ("Citroën", "Ami", .city), ("Citroën", "C4 Coupe", .coupe), ("Citroën", "C8", .van),
+            ("Opel", "Corsa-e", .hatch), ("Opel", "Astra L Sports Tourer", .wagon), ("Opel", "Mokka-e", .suv), ("Opel", "Grandland X", .suv), ("Opel", "Combo Life", .van), ("Opel", "Zafira", .hatch), ("Opel", "Zafira Life", .van), ("Opel", "Insignia", .sedan), ("Opel", "Vectra", .sedan), ("Opel", "Trax", .suv), ("Opel", "Rocks-e", .city), ("Opel", "Adam", .city), ("Opel", "Vivaro C", .van), ("Opel", "Cascada", .coupe)]
+        for (m, n, b) in e { XCTAssertEqual(BodyType.of(make: m, model: n), b, "\(m) \(n)") }
+    }
     func testCarSpots() {
         for b in BodyType.allCases {
             let s = BodyType.spots[b] ?? [:]
