@@ -1,7 +1,7 @@
 {
  "tool": "python-can + can-isotp + udsoncan",
  "vehicles": 48,
- "passed": 0,
+ "passed": 48,
  "checks": 834,
  "runs": [
   {
