@@ -18,6 +18,7 @@ env:
 jobs:
   build-intel:
     name: აწყობა Intel Mac-ზე (Xcode 16.4)
+    if: ${{ !contains(github.event.head_commit.message, '[audit-only]') }}
     runs-on: macos-15-intel
     timeout-minutes: 40
     steps:
@@ -46,6 +47,7 @@ jobs:
         with: { name: build-intel, path: mobile/ALEKDiagnosticUltraMax/out, retention-days: 14 }
   test:
     name: iPhone 15 სიმულატორი, ${{ matrix.name }}
+    if: ${{ !contains(github.event.head_commit.message, '[audit-only]') }}
     runs-on: macos-15-intel   # Intel Mac: როგორიც მომხმარებელს აქვს; arm64 მანქანებს GitHub ხშირად ვერ გამოყოფს
     timeout-minutes: 60
     strategy:
@@ -55,7 +57,7 @@ jobs:
           - { name: unit, only: '-only-testing:ALEKUnitTests' }
           - { name: ui-a, only: '-only-testing:ALEKUITests/UITests/testHomeAndScanLight -only-testing:ALEKUITests/UITests/testHomeAndScanDark -only-testing:ALEKUITests/UITests/testReportButtons -only-testing:ALEKUITests/UITests/testModuleWindow -only-testing:ALEKUITests/UITests/testClearFlow' }
           - { name: ui-b, only: '-only-testing:ALEKUITests/UITests/testSensors -only-testing:ALEKUITests/UITests/testExtendedSensors -only-testing:ALEKUITests/UITests/testVehiclePicker -only-testing:ALEKUITests/UITests/testHistory' }
-          - { name: ui-c, only: '-only-testing:ALEKUITests/UITests/testMechanicTools -only-testing:ALEKUITests/UITests/testMechanicSpecialist -only-testing:ALEKUITests/UITests/testSettings -only-testing:ALEKUITests/UITests/testAdapterSheet -only-testing:ALEKUITests/UITests/testAccessibilityAudit -only-testing:ALEKUITests/UITests/testLargestText -only-testing:ALEKUITests/UITests/testLaunchTime' }
+          - { name: ui-c, only: '-only-testing:ALEKUITests/UITests/testMechanicTools -only-testing:ALEKUITests/UITests/testMechanicSpecialist -only-testing:ALEKUITests/UITests/testSettings -only-testing:ALEKUITests/UITests/testAdapterSheet -only-testing:ALEKUITests/UITests/testLargestText -only-testing:ALEKUITests/UITests/testLaunchTime' }
     steps:
       - uses: actions/checkout@v4
       - name: iPhone 15
@@ -92,10 +94,37 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'test-${{ matrix.name }}', path: mobile/ALEKDiagnosticUltraMax/out, retention-days: 14 }
+  audit:
+    name: ხელმისაწვდომობის შემოწმება, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-15, macos-15-intel] }
+    steps:
+      - uses: actions/checkout@v4
+      - name: iPhone 15
+        run: |
+          mkdir -p out
+          R=$(xcrun simctl list runtimes -j | python3 -c 'import json,sys; r=[x for x in json.load(sys.stdin)["runtimes"] if x["platform"]=="iOS" and x["isAvailable"] and x["version"].startswith("18")]; print(sorted(r,key=lambda x:[int(n) for n in x["version"].split(".")])[-1]["identifier"])')
+          ID=$(xcrun simctl create "ALEK iPhone 15" com.apple.CoreSimulator.SimDeviceType.iPhone-15 "$R")
+          echo "SIM=$ID" >> "$GITHUB_ENV"
+          { xcodebuild -version; echo "$R"; } | tee out/environment.txt
+          xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" >/dev/null
+      - name: ტესტი
+        run: |
+          set -o pipefail
+          xcodebuild -project ALEKDiagnostic.xcodeproj -scheme ALEKDiagnostic -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath build -only-testing:ALEKUITests/UITests/testAccessibilityAudit CODE_SIGNING_ALLOWED=NO test > out/log.txt 2>&1 || F=1
+          grep -E "error:|Test Case.*(passed|failed|skipped)|AUDIT|Executed|\*\* " out/log.txt | cut -c1-600 | tee out/summary.txt
+          tail -c 1000000 out/log.txt > out/log-tail.txt; rm -f out/log.txt
+          exit ${F:-0}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'test-audit-${{ matrix.os }}', path: mobile/ALEKDiagnosticUltraMax/out, retention-days: 14 }
   results:
     name: შედეგების შენახვა ცალკე ბრენჩში
-    needs: [build-intel, test]
-    if: always()
+    needs: [build-intel, test, audit]
+    if: ${{ always() && !contains(github.event.head_commit.message, '[audit-only]') }}
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:

@@ -203,12 +203,21 @@ final class UITests: XCTestCase {
         var issues: [String] = []
         func audit(_ n: String) throws {
             sleep(1)
-            try app.performAccessibilityAudit(for: [.textClipped, .hitRegion, .sufficientElementDescription]) { i in issues.append("\(n): \(i.compactDescription) — \(i.element?.label ?? "?") [\(i.element?.identifier ?? "")]"); return true }
+            // თითო ტიპი ცალკე: ნელ სიმულატორზე ერთიანი შემოწმება Apple-ის ვადაში ვერ ეტევა. მეორდება მხოლოდ ვადის გასვლა (-56), ნაპოვნი ხარვეზი კი ყოველთვის იწერება.
+            for t: XCUIAccessibilityAuditType in [.textClipped, .hitRegion, .sufficientElementDescription] {
+                for attempt in 1...4 {
+                    var found: [String] = []
+                    do {
+                        try app.performAccessibilityAudit(for: t) { i in found.append("\(n): \(i.compactDescription) — \(i.element?.label ?? "?") [\(i.element?.identifier ?? "")]"); return true }
+                        issues += found; print("AUDIT დასრულდა", n, t.rawValue, "ცდა", attempt); break
+                    } catch let e as NSError where e.code == -56 && attempt < 4 { issues += found; print("AUDIT ვადა გავიდა", n, t.rawValue, "ცდა", attempt); sleep(3) }
+                }
+            }
         }
         try audit("შედეგი"); tab("მთავარი"); try audit("მთავარი"); tab("ისტორია"); try audit("ისტორია"); tab("მექანიკოსი"); try audit("მექანიკოსი")
         tab("სენსორები"); see(app.buttons.matching(identifier: "sensor").firstMatch, 40); try audit("სენსორები")
         tab("მექანიკოსი"); reach(app.buttons["tool-settings"]).tap(); try audit("პარამეტრები")
-        for i in issues { print("AUDIT", i) }
+        for i in issues { print("AUDIT ხარვეზი", i) }
         XCTAssertTrue(issues.isEmpty, issues.joined(separator: "\n"))
     }
 
