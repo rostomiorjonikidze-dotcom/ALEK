@@ -29,6 +29,7 @@ for n in ('dark', 'light'):
     s, w = lockup(n == 'dark'); open(f'{BR}/logo-for-{n}.svg', 'w').write(s); job(f'{BR}/logo-for-{n}.svg', f'{BR}/ALEK-logo-for-{n}.png', w, 1024, True)
     job(f'{BR}/mark-for-{n}.svg', f'{T}/mark-{n}.png', 660, alpha=True)
 for k in C.B: open(f'{BR}/car-{k}.svg', 'w').write(C.car(k)); job(f'{BR}/car-{k}.svg', f'{T}/car-{k}.png', 1200, 480, True)
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../AlekCore/Sources/AlekCore/Data/CarSpots.swift'), 'w').write(C.swift())
 json.dump(jobs, open(T + '/j.json', 'w')); subprocess.check_call(['node', os.path.dirname(os.path.abspath(__file__)) + '/render.cjs', T + '/j.json'])
 INFO = {'author': 'xcode', 'version': 1}
 def contents(d, **k): os.makedirs(f'{XC}/{d}', exist_ok=True); json.dump({**k, 'info': INFO}, open(f'{XC}/{d}/Contents.json' if d else f'{XC}/Contents.json', 'w'), indent=1)

@@ -40,7 +40,26 @@ extension View {
     func card(_ padding: CGFloat = 16) -> some View { modifier(CardStyle(padding: padding)) }
     /// ეკრანის საერთო ფონი და სათაური
     func screen(_ title: String) -> some View {
-        navigationTitle(title).navigationBarTitleDisplayMode(.inline).background(Color.page.ignoresSafeArea())
+        navigationTitle(title).navigationBarTitleDisplayMode(.inline).toolbarRole(.editor)   // უკან დაბრუნება მხოლოდ ისრით: iOS თავისით ინგლისურ „Back“-ს წერდა
+            .background(Color.page.ignoresSafeArea())
+    }
+}
+
+/// ბარათების ბადე: ძალიან დიდ ტექსტზე ერთ სვეტად, რომ სიტყვა არ დაიჭრას
+struct CardGrid<C: View>: View {
+    @Environment(\.dynamicTypeSize) private var size
+    @ViewBuilder let content: C
+    var body: some View {
+        LazyVGrid(columns: [size.isAccessibilitySize ? GridItem(.flexible(), alignment: .top) : GridItem(.adaptive(minimum: 150), spacing: 12, alignment: .top)], spacing: 12) { content }
+    }
+}
+
+/// ბადის სათაური: ყველა ბარათი ერთი სიმაღლისაა, დიდ ტექსტზე კი სტრიქონები არ იზღუდება
+struct TileTitle: View {
+    @Environment(\.dynamicTypeSize) private var size
+    let text: String, lines: Int
+    var body: some View {
+        if size.isAccessibilitySize { Text(text).multilineTextAlignment(.leading) } else { Text(text).lineLimit(lines, reservesSpace: true).multilineTextAlignment(.leading) }
     }
 }
 

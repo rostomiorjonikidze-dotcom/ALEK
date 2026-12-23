@@ -66,6 +66,9 @@ jobs:
           echo "SIM=$ID" >> "$GITHUB_ENV"
           { xcodebuild -version; echo "$R"; } | tee out/environment.txt
           xcrun simctl boot "$ID" && xcrun simctl bootstatus "$ID" >/dev/null
+      - uses: actions/setup-python@v5
+        if: matrix.name == 'unit'
+        with: { python-version: '3.13' }
       - name: დამოუკიდებელი ემულატორი
         if: matrix.name == 'unit'
         run: |

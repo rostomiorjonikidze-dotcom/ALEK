@@ -45,13 +45,15 @@ struct SensorsTab: View {
     }
 
     private var chips: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) { chip("მთავარი", .key); chip("რჩეული", .favorites); chip("ყველა", .all); chip("დამატებითი", .extended) }
-        }.scrollClipDisabled()
+        ViewThatFits(in: .horizontal) {
+            chipRow
+            ScrollView(.horizontal, showsIndicators: false) { chipRow }.scrollClipDisabled()   // მხოლოდ დიდ ტექსტზე
+        }
     }
+    private var chipRow: some View { HStack(spacing: 6) { chip("მთავარი", .key); chip("რჩეული", .favorites); chip("ყველა", .all); chip("ქარხნული", .extended) } }
     private func chip(_ t: String, _ f: Filter) -> some View {
         Button { withAnimation(.snappy) { filter = f } } label: {
-            Text(t).font(.headline).foregroundStyle(filter == f ? .white : .primary).padding(.horizontal, 16).frame(minHeight: 44)
+            Text(t).font(.callout.weight(.semibold)).lineLimit(1).fixedSize().foregroundStyle(filter == f ? .white : .primary).padding(.horizontal, 11).frame(minHeight: 44)
                 .background(filter == f ? Color.buttonTop : Color.card, in: Capsule())
         }.buttonStyle(PressStyle()).accessibilityAddTraits(filter == f ? .isSelected : []).accessibilityIdentifier("chip-\(f)")
     }

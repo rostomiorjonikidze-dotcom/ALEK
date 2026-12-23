@@ -18,15 +18,16 @@ struct GarageView: View {
                                 HStack(spacing: 14) {
                                     Image(BodyType.of(make: v.make, model: v.model).image).resizable().scaledToFit().frame(width: 92).accessibilityHidden(true)
                                     VStack(alignment: .leading, spacing: 2) {
-                                        Text(v.title.isEmpty ? "უსახელო" : v.title).font(.headline).foregroundStyle(.primary)
-                                        Text([v.year.map(String.init) ?? "", v.engine].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
+                                        Text(v.title.isEmpty ? "უსახელო" : v.title).font(.headline).foregroundStyle(Color.primary)
+                                        Text([v.year.map(String.init) ?? "", v.engine].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(Color.secondary)
                                     }
                                     Spacer(minLength: 0)
                                     if v.id == app.vehicle.id { Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(Health.ok.color).accessibilityLabel("არჩეულია") }
                                 }.frame(minHeight: 60)
                             }
-                            .listRowBackground(Color.card)
+                            .listRowBackground(Color.card).accessibilityIdentifier("car-row")
                             .swipeActions { Button("წაშლა", role: .destructive) { app.delete(v) } }
+                            .contextMenu { Button("წაშლა", systemImage: "trash", role: .destructive) { app.delete(v) } }
                         }
                         Section { add.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
                     }.scrollContentBackground(.hidden)
@@ -79,7 +80,7 @@ struct ModelPicker: View {
                     NavigationLink { YearPicker(make: make, model: m, done: done) } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(m.name).font(.title3)
-                            if let a = m.y0 { Text(String(a) + " – " + (m.y1.map(String.init) ?? "დღემდე")).font(.subheadline).foregroundStyle(.secondary) }
+                            if let a = m.y0 { Text(String(a) + " – " + (m.y1.map(String.init) ?? "დღემდე")).font(.subheadline).foregroundStyle(Color.secondary) }
                         }.frame(minHeight: 44)
                     }.listRowBackground(Color.card).accessibilityIdentifier("model-" + m.name)
                 }
@@ -132,8 +133,8 @@ struct EnginePicker: View {
                 ForEach(names, id: \.title) { e in
                     Button { save(e.title) } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(e.title).font(.title3).foregroundStyle(.primary)
-                            if !e.detail.isEmpty { Text(e.detail).font(.subheadline).foregroundStyle(.secondary) }
+                            Text(e.title).font(.title3).foregroundStyle(Color.primary)
+                            if !e.detail.isEmpty { Text(e.detail).font(.subheadline).foregroundStyle(Color.secondary) }
                         }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }.listRowBackground(Color.card)
                 }
@@ -147,7 +148,7 @@ struct EnginePicker: View {
     private var names: [Name] {
         var seen = Set<String>()
         return (engines ?? []).compactMap { e in
-            let t = [e.name.isEmpty ? e.version : e.name, e.code].filter { !$0.isEmpty }.joined(separator: " · ")
+            let t = [e.name.isEmpty ? e.version : e.name, e.code == e.name ? "" : e.code].filter { !$0.isEmpty }.joined(separator: " · ")
             guard !t.isEmpty, seen.insert(t).inserted else { return nil }
             return Name(title: t, detail: [Self.fuel(e.fuel), e.kw.map { "\(Int($0.rounded())) კვტ (\(Int(($0 * 1.35962).rounded())) ცხ.ძ.)" } ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
         }

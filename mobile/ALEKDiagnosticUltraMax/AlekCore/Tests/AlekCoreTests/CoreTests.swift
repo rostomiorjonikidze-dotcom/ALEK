@@ -190,5 +190,12 @@ final class CoreTests: XCTestCase {
         let n = Catalog.Model(name: "X", y0: nil, y1: nil).years(now: 2026); XCTAssertEqual(n.known, Array((1990...2027).reversed())); XCTAssertEqual(n.other.first, 1989)
         XCTAssertEqual(Catalog.Model(name: "X", y0: 2030, y1: 2031).years(now: 2026).known.count, 48)
     }
+    func testCarSpots() {
+        for b in BodyType.allCases {
+            let s = BodyType.spots[b] ?? [:]
+            XCTAssertEqual(Set(s.keys), Set(Zone.all.map(\.id)), b.rawValue)
+            for (z, p) in s { XCTAssertTrue((0.04...0.96).contains(p.x) && (0.05...0.9).contains(p.y), "\(b) \(z)") }
+        }
+    }
     func testCSVInjection() { XCTAssertEqual(ReportBuilder.csvField("=1+1"), "\"'=1+1\""); XCTAssertEqual(ReportBuilder.csvField("-5.5"), "\"-5.5\"") }
 }

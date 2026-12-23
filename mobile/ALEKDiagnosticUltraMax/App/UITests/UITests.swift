@@ -7,7 +7,7 @@ final class UITests: XCTestCase {
     override func setUp() { continueAfterFailure = false; app = XCUIApplication() }
 
     private func launch(_ theme: String = "light", _ extra: [String] = []) {
-        app.launchArguments = ["-uitest", "-alek_theme", theme, "-alek_favorites", ""] + extra
+        app.launchArguments = ["-uitest", "-alek_theme", theme] + extra
         app.launch()
         XCTAssertTrue(app.buttons["fullScan"].waitForExistence(timeout: 30))
     }
@@ -18,8 +18,10 @@ final class UITests: XCTestCase {
     @discardableResult private func see(_ e: XCUIElement, _ t: Double = 15, _ m: String = "", line: UInt = #line) -> XCUIElement { XCTAssertTrue(e.waitForExistence(timeout: t), m.isEmpty ? e.description : m, line: line); return e }
     private func any(_ id: String) -> XCUIElement { app.descendants(matching: .any)[id].firstMatch }
     /// ჩამოსქროლვა, სანამ ელემენტი დასაჭერი არ გახდება
-    private func reach(_ e: XCUIElement, line: UInt = #line) -> XCUIElement {
-        for _ in 0..<12 where !(e.exists && e.isHittable && e.frame.maxY < app.frame.maxY - 95) { app.swipeUp(velocity: .slow) }
+    @discardableResult private func reach(_ e: XCUIElement, line: UInt = #line) -> XCUIElement {
+        func ok() -> Bool { e.exists && e.isHittable && e.frame.maxY < app.frame.maxY - 95 }
+        for _ in 0..<12 where !ok() { app.swipeUp(velocity: .slow) }
+        for _ in 0..<16 where !ok() { app.swipeDown(velocity: .slow) }
         XCTAssertTrue(e.exists && e.isHittable, "ვერ მოიძებნა: \(e)", line: line)
         return e
     }
@@ -71,7 +73,7 @@ final class UITests: XCTestCase {
         app.buttons["startScan"].tap(); see(app.buttons["zone-engine"], 90)
         reach(app.buttons["compare"]).tap(); title("შედარება"); see(text("დარჩენილი")); shot("light-10-შედარება"); back()
         for (k, _) in [("PDF ანგარიში", 0), ("ცხრილი (CSV)", 1), ("ტექსტი", 2)] {
-            app.buttons["share"].tap(); see(app.buttons[k]).tap()
+            app.buttons["share"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); see(app.buttons[k]).tap()   // შეხება ზუსტად ეკრანის წერტილში
             let s = app.otherElements["ActivityListView"]
             see(s, 25, "გაზიარების ფანჯარა არ გაიხსნა: \(k)")
             if k.hasPrefix("PDF") { shot("light-11-გაზიარება") }
@@ -145,7 +147,7 @@ final class UITests: XCTestCase {
         XCTAssertTrue(any("vehicle").label.contains("Alfa Romeo Giulietta"))
         // შენახულია გადატვირთვის შემდეგაც
         app.terminate(); app.launchArguments += ["-keep"]; app.launch(); see(app.buttons["fullScan"], 30); see(app.staticTexts["Alfa Romeo Giulietta"].firstMatch)
-        app.buttons["vehicle"].tap(); let row = see(app.staticTexts["Alfa Romeo Giulietta"].firstMatch); row.swipeLeft(); see(app.buttons["წაშლა"]).tap(); see(text("ავტომობილი არ არის")); app.buttons["close"].tap()
+        app.buttons["vehicle"].tap(); see(app.staticTexts["Alfa Romeo Giulietta"].firstMatch); shot("light-29a-გარაჟი"); see(any("car-row")).swipeLeft(); see(app.buttons["წაშლა"]).tap(); see(text("ავტომობილი არ არის")); app.buttons["close"].tap()
     }
 
     func testHistory() {

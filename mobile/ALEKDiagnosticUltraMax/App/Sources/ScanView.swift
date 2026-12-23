@@ -115,7 +115,7 @@ struct ReportView: View {
             let m = report.modules.filter { $0.zone == z.id }
             return m.isEmpty ? nil : (z.id, z.titleKA, z.icon, m.map(\.health).max() ?? .unknown, m.reduce(0) { $0 + $1.dtcs.count }, i)
         }.sorted { ($0.h, $1.i) > ($1.h, $0.i) }
-        return LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12, alignment: .top)], spacing: 12) {
+        return CardGrid {
             ForEach(l, id: \.id) { z in
                 NavigationLink { ZoneView(report: report, zone: z.id, current: current) } label: { ZoneTile(title: z.title, icon: z.icon, health: z.h, count: z.n) }.buttonStyle(PressStyle()).accessibilityIdentifier("zone-" + z.id)
             }
@@ -132,7 +132,7 @@ struct ZoneTile: View {
                 Spacer()
                 Image(systemName: health.icon).font(.title3).foregroundStyle(health.color)
             }
-            Text(title).font(.headline).foregroundStyle(.primary).lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
+            TileTitle(text: title, lines: 2).font(.headline).foregroundStyle(.primary)
             Text(count > 0 ? "შეცდომა: \(count)" : health == .ok ? "წესრიგშია" : "არ შემოწმებულა").font(.subheadline.weight(.medium)).foregroundStyle(count > 0 ? .primary : .secondary)
         }
         .card(14)
@@ -145,20 +145,17 @@ struct ZoneTile: View {
 struct CarMap: View {
     let report: ScanReport
     @State private var on = false
-    static let spots: [(String, CGFloat, CGFloat)] = [
-        ("lights", 0.905, 0.53), ("battery", 0.845, 0.44), ("engine", 0.785, 0.43), ("transmission", 0.70, 0.60), ("brakes", 0.757, 0.63), ("steering", 0.655, 0.42), ("climate", 0.72, 0.45), ("cluster", 0.60, 0.33),
-        ("airbag", 0.53, 0.30), ("media", 0.575, 0.47), ("adas", 0.50, 0.12), ("body", 0.40, 0.62), ("doors", 0.34, 0.45), ("suspension", 0.225, 0.47), ("tires", 0.225, 0.63), ("other", 0.115, 0.55)
-    ]
     var body: some View {
-        Image(BodyType.of(make: report.vehicle.make, model: report.vehicle.model).image).resizable().scaledToFit()
+        let b = BodyType.of(make: report.vehicle.make, model: report.vehicle.model), spots = (BodyType.spots[b] ?? [:]).sorted { $0.key < $1.key }
+        Image(b.image).resizable().scaledToFit()
             .overlay {
                 GeometryReader { g in
-                    ForEach(Array(Self.spots.enumerated()), id: \.element.0) { i, s in
-                        let m = report.modules.filter { $0.zone == s.0 }
+                    ForEach(Array(spots.enumerated()), id: \.element.key) { i, s in
+                        let m = report.modules.filter { $0.zone == s.key }
                         if !m.isEmpty {
-                            Circle().fill(report.health(zone: s.0).color).frame(width: 16, height: 16).overlay(Circle().strokeBorder(.white, lineWidth: 2.5)).shadow(color: .black.opacity(0.35), radius: 3, y: 1)
+                            Circle().fill(report.health(zone: s.key).color).frame(width: 16, height: 16).overlay(Circle().strokeBorder(.white, lineWidth: 2.5)).shadow(color: .black.opacity(0.35), radius: 3, y: 1)
                                 .scaleEffect(on ? 1 : 0.01).animation(.spring(duration: 0.5, bounce: 0.4).delay(Double(i) * 0.04), value: on)
-                                .position(x: g.size.width * s.1, y: g.size.height * s.2)
+                                .position(x: g.size.width * s.value.x, y: g.size.height * s.value.y)
                         }
                     }
                 }

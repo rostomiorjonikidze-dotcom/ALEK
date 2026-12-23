@@ -57,7 +57,7 @@ struct SensorTile: View {
     var body: some View {
         let old = Date().timeIntervalSince(r.time) > 8
         VStack(alignment: .leading, spacing: 8) {
-            Text(r.titleKA).font(.subheadline.weight(.medium)).foregroundStyle(.secondary).lineLimit(2, reservesSpace: true).multilineTextAlignment(.leading)
+            TileTitle(text: r.titleKA, lines: 3).font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
             Text(r.text).font(.system(.title2, design: .rounded).weight(.bold)).monospacedDigit().foregroundStyle(.primary).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.leading).frame(minHeight: 32, alignment: .leading)
             Sparkline(v: samples.suffix(60).map(\.v)).stroke(Color.accentColor, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round)).frame(height: 26).accessibilityHidden(true)
         }.card(14).opacity(old ? 0.45 : 1)
@@ -121,7 +121,7 @@ struct SensorGrid: View {
     let feed: LiveFeed
     var only: Set<String>?
     var body: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12, alignment: .top)], spacing: 12) {
+        CardGrid {
             ForEach(feed.readings.filter { only?.contains($0.id) ?? true }) { r in
                 NavigationLink { SensorDetail(feed: feed, id: r.id) } label: { SensorTile(r: r, samples: feed.samples[r.id] ?? []) }.buttonStyle(PressStyle()).accessibilityIdentifier("sensor")
             }
