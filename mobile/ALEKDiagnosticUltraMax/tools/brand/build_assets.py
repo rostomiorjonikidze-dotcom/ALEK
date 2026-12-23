@@ -47,7 +47,7 @@ def image(name, light, dark=None, pt=None):
         i = Image.open(p).convert('RGBA'); os.makedirs(f'{XC}/{name}.imageset', exist_ok=True)
         for s in (2, 3):
             f = f'{name}{a}@{s}x.png'; j = i.resize((round(i.width * s / 3), round(i.height * s / 3)), Image.LANCZOS) if s != 3 else i
-            j.quantize(255, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.FLOYDSTEINBERG).save(f'{XC}/{name}.imageset/{f}', optimize=True) if name.startswith('Car') else j.save(f'{XC}/{name}.imageset/{f}', optimize=True)
+            j.save(f'{XC}/{name}.imageset/{f}', optimize=True)
             im.append({'filename': f, 'idiom': 'universal', 'scale': f'{s}x', **({'appearances': AP('dark')} if a else {})})
     contents(name + '.imageset', images=im)
 image('Mark', f'{T}/mark-light.png', f'{T}/mark-dark.png'); image('LaunchLogo', f'{T}/mark-light.png', f'{T}/mark-dark.png')

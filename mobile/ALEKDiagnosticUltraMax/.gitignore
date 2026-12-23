@@ -4,3 +4,4 @@ __pycache__/
 *.xcuserstate
 xcuserdata/
 DerivedData/
+elm.log

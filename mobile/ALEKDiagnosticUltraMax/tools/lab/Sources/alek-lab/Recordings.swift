@@ -56,7 +56,8 @@ struct Recordings {
             if f.count == 3, cands.count > 1 { let r = UInt32(f[1], radix: 16) ?? 0; let c2 = cands.filter { ($0.address.resp ?? 0) & (f[1].count >= 6 ? 0xFFFFFF : f[1].count == 2 ? 0xFF : 0xFFFFFFFF) == r }; if !c2.isEmpty { cands = c2 } }
             guard !cands.isEmpty else { t.noCommand = 1; fail("noCommand", "\(repo) \(year) \(cmd)"); add(&total, t); add(&perVehicle[repo, default: Tally()], t); continue }
             let c = cands.last!
-            let is29 = c.address.is29
+            // პროტოკოლს ჩანაწერის მოთხოვნის მისამართი განსაზღვრავს (DB33, 18DA…, DA40 — 29 ბიტი), არა პასუხი
+            let is29 = c.address.is29 || f[0].count > 3
             let p = ResponseParser.parse(rx, proto: is29 ? .can29_500 : .can11_500, ext: c.address.ext != nil)
             let want = c.payload
             // ჩანაწერში შეიძლება რამდენიმე ბლოკის ან რამდენიმე პასუხი იყოს: ვიღებთ მოთხოვნილი მისამართის ბოლო პასუხს (როგორც OBDb)
