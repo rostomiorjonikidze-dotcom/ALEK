@@ -19,7 +19,7 @@ struct ScanTab: View {
                     Button("დაწყება") { app.scan() }.buttonStyle(BigButton()).disabled(app.catalog == nil).accessibilityIdentifier("startScan")
                 }
                 if let r = app.latest {
-                    NavigationLink { ReportView(report: r, current: false) } label: { RowLabel(icon: r.health.icon, tint: r.health.color, title: "ბოლო შედეგი", subtitle: "\(ReportBuilder.date(r.date)) · შეცდომა: \(r.dtcCount)").card() }.buttonStyle(PressStyle()).accessibilityIdentifier("lastResult")
+                    NavigationLink { ReportView(report: r, current: false) } label: { RowLabel(icon: r.overall.icon, tint: r.overall.color, title: "ბოლო შედეგი", subtitle: "\(ReportBuilder.date(r.date)) · შეცდომა: \(r.dtcCount)").card() }.buttonStyle(PressStyle()).accessibilityIdentifier("lastResult")
                 }
             }.padding(20)
         }
@@ -72,6 +72,9 @@ struct ReportView: View {
                 summary
                 if report.dtcCount > 0 {
                     NavigationLink { PlanView(report: report) } label: { RowLabel(icon: "lightbulb.fill", tint: Health.warning.color, title: "რა ვქნა?", subtitle: "შესამოწმებელი ნაბიჯები რიგის მიხედვით").card() }.buttonStyle(PressStyle()).accessibilityIdentifier("plan")
+                }
+                if let u = report.uncheckedKA {
+                    NavigationLink { UncheckedView(report: report) } label: { RowLabel(icon: Health.unknown.icon, tint: Health.unknown.color, title: u, subtitle: "რატომ და რა არის საჭირო").card() }.buttonStyle(PressStyle()).accessibilityIdentifier("unchecked")
                 }
                 zones
                 NavigationLink { DetailsView(report: report) } label: { RowLabel(icon: "info.circle", title: "დეტალები", subtitle: report.notes.isEmpty ? nil : "შენიშვნა: \(report.notes.count)").card() }.buttonStyle(PressStyle()).accessibilityIdentifier("details")
@@ -180,6 +183,34 @@ struct ZoneView: View {
                 }.padding(20)
             }.screen(Zone.title(zone))
         }
+    }
+}
+
+// MARK: რა არ შემოწმდა
+
+struct UncheckedView: View {
+    @Environment(AppModel.self) private var app
+    let report: ScanReport
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 14) {
+                if report.simulation { SimulationBadge() }
+                Label("თუ მუხრუჭის, ABS-ის ან ბალიშის ნათურა ანთია, ხარვეზი არსებობს, თუმცა აპმა ის ვერ წაიკითხა.", systemImage: "exclamationmark.triangle.fill").font(.body.weight(.medium)).card()
+                ForEach(report.unchecked) { m in
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label(m.titleKA, systemImage: Zone.all.first { $0.id == m.zone }?.icon ?? "questionmark.circle").font(.headline)
+                        Text(m.noteKA.isEmpty ? "ბლოკმა არ უპასუხა. შესაძლოა ამ კომპლექტაციაში არ იყოს ან ადაპტერი მის ქსელს ვერ სწვდება." : m.noteKA).font(.body)
+                    }.card()
+                }
+                if report.canScanLine {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("გადამყვანი გაქვს?").font(.headline)
+                        Text("ჩასვი გადამყვანი მანქანასა და ადაპტერს შორის, ჩართე ანთება და შეამოწმე მხოლოდ ეს ბლოკები. ძრავა ამ დროს შეიძლება არ გამოჩნდეს.").font(.body)
+                        Button("გადამყვანით შემოწმება") { app.scan(.line) }.buttonStyle(BigButton()).disabled(app.catalog == nil || app.scanning).accessibilityIdentifier("lineScan")
+                    }.card()
+                }
+            }.padding(20)
+        }.screen("არ შემოწმებულა")
     }
 }
 

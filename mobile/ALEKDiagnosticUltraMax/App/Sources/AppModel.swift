@@ -38,6 +38,7 @@ final class AppModel {
     private var scanTask: Task<Void, Never>?
     private var scanID = 0
     private var scanAfterConnect = false
+    private var pendingScope = ScanScope.all
     private var guardTask: Task<Void, Never>?
     private var store: Store?
 
@@ -118,10 +119,13 @@ final class AppModel {
         guard let c = catalog else { return }
         do {
             let (v, p) = try await Task.detached { try SimBuilder.demo(catalog: c) }.value
-            var a = AdapterProfile.genuine22
+            var a = AdapterProfile.genuine22, car = v, prof = p
+            // ტესტისთვის: ძველი მანქანა K-Line-ით, გადამყვანის გარეშე ან ABS-ის გადამყვანით
+            let args = ProcessInfo.processInfo.arguments
+            if Self.testing, args.contains("-kline") || args.contains("-klineABS") { (car, prof) = SimBuilder.line(); if args.contains("-klineABS") { a.pins = [1] } }
             a.latency = 0.012
-            demoCar = p
-            await connect(SimELM(vehicle: v, profile: a))
+            demoCar = prof
+            await connect(SimELM(vehicle: car, profile: a))
         } catch { show("დემო რეჟიმი ვერ ჩაირთო", error) }
     }
 
@@ -138,7 +142,7 @@ final class AppModel {
             linkName = l.isSimulation ? "დემო ადაპტერი" : l.name
             showConnect = false
             watch(e)
-            if scanAfterConnect { scanAfterConnect = false; scan() }
+            if scanAfterConnect { scanAfterConnect = false; scan(pendingScope) }
         } catch {
             await e.disconnect()
             guard link == .connecting else { return }
@@ -185,22 +189,23 @@ final class AppModel {
     }
 
     /// ინსტრუმენტის გაშვება ადაპტერთან; კავშირის დარაჯი ამ დროს ჩერდება
-    func use<T: Sendable>(_ f: @Sendable (DiagnosticEngine) async throws -> T) async throws -> T {
+    /// bus: false — ძრავის პასუხი საჭირო არ არის (K-Line-ის ცალკეული ბლოკი გადამყვანით)
+    func use<T: Sendable>(bus: Bool = true, _ f: @Sendable (DiagnosticEngine) async throws -> T) async throws -> T {
         guard let e = engine else { throw LinkError.notOpen }
         busy += 1
         defer { busy -= 1 }
-        if await e.proto == .auto { try await e.detect(preferred: preferred) }
+        if bus, await e.proto == .auto { try await e.detect(preferred: preferred) }
         return try await f(e)
     }
 
     private var protoKey: String { "alek_proto_" + car.id.uuidString }
-    private var preferred: OBDProtocol? { simulation ? nil : OBDProtocol(rawValue: UserDefaults.standard.integer(forKey: protoKey)).flatMap { $0 == .auto ? nil : $0 } }
+    var preferred: OBDProtocol? { simulation ? nil : OBDProtocol(rawValue: UserDefaults.standard.integer(forKey: protoKey)).flatMap { $0 == .auto ? nil : $0 } }
 
     // MARK: სრული დიაგნოსტიკა
 
-    func scan() {
+    func scan(_ scope: ScanScope = .all) {
         guard !scanning else { tab = .scan; return }
-        guard let e = engine else { scanAfterConnect = true; showConnect = true; return }
+        guard let e = engine else { scanAfterConnect = true; pendingScope = scope; showConnect = true; return }
         tab = .scan
         report = nil
         scanID += 1
@@ -208,7 +213,7 @@ final class AppModel {
         progress = ScanProgress(phase: .adapter, fraction: 0, detail: "", found: 0, dtcs: 0)
         scanTask = Task {
             do {
-                var r = try await e.fullScan(vehicle: v, preferred: pref, extra: pkg?.candidates(v) ?? []) { p in
+                var r = try await e.fullScan(vehicle: v, scope: scope, preferred: pref, extra: pkg?.candidates(v) ?? []) { p in
                     Task { @MainActor [weak self] in if let self, self.scanID == id, self.progress != nil, p.fraction >= (self.progress?.fraction ?? 0) { self.progress = p } }
                 }
                 if let pkg { r = pkg.apply(to: r) }
@@ -227,7 +232,8 @@ final class AppModel {
         progress = nil
         report = r
         if !r.simulation {
-            UserDefaults.standard.set(r.proto.rawValue, forKey: protoKey)
+            // მხოლოდ ცალკეული K-Line ბლოკი ვნახეთ: მანქანის ძირითადი პროტოკოლი უცნობია
+            if r.reachable.contains(where: { $0.address.line == nil }) { UserDefaults.standard.set(r.proto.rawValue, forKey: protoKey) }
             // VIN-იდან გაგებული მარკა და წელი პროფილში ჯდება; მომხმარებლის არჩეული არ იცვლება
             if vehicle.make.isEmpty, !r.vehicle.make.isEmpty { save(r.vehicle) } else if vehicle.vin != r.vehicle.vin, !vehicle.make.isEmpty { var v = vehicle; v.vin = r.vehicle.vin; save(v) }
         }
@@ -247,7 +253,7 @@ final class AppModel {
         var bad: [String] = []
         for m in modules {
             do {
-                let x = try await use { try await $0.clear(m, make: make, confirmed: confirmed) }
+                let x = try await use(bus: m.address.line == nil) { try await $0.clear(m, make: make, confirmed: confirmed) }
                 if let i = r.modules.firstIndex(where: { $0.id == m.id }) { r.modules[i] = x }
             } catch let e as DiagnosticEngine.ClearError { return e.localizedDescription } catch { bad.append(m.titleKA + ": " + error.localizedDescription) }
         }

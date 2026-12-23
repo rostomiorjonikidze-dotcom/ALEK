@@ -104,11 +104,11 @@ struct HomeView: View {
         Button { app.tab = .scan } label: {
             HStack(spacing: 14) {
                 let r = app.latest
-                Text(r.map { "\($0.dtcCount)" } ?? "—").font(.system(.largeTitle, design: .rounded).weight(.bold)).foregroundStyle(r?.health.color ?? Health.unknown.color)
+                Text(r.map { "\($0.dtcCount)" } ?? "—").font(.system(.largeTitle, design: .rounded).weight(.bold)).foregroundStyle(r?.overall.color ?? Health.unknown.color)
                     .contentTransition(.numericText()).frame(minWidth: 44)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(r == nil ? "ჯერ არ შემოწმებულა" : "აღმოჩენილი შეცდომა").font(.headline).foregroundStyle(.primary)
-                    if let r { Text(ReportBuilder.date(r.date)).font(.subheadline).foregroundStyle(.secondary) }
+                    if let r { Text(r.uncheckedKA ?? ReportBuilder.date(r.date)).font(.subheadline).foregroundStyle(.secondary) }
                 }.multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(.secondary).accessibilityHidden(true)

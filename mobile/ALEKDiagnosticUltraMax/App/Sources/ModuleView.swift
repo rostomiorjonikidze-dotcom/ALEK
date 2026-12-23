@@ -19,14 +19,16 @@ struct ModuleView: View {
                         Image(systemName: m.health.icon).font(.system(size: 34)).foregroundStyle(m.health.color).accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(m.titleKA).font(.title3.weight(.semibold))
-                            Text(m.reachable ? m.health.titleKA : "ბლოკი არ პასუხობს").font(.body).foregroundStyle(.secondary)
+                            Text(m.reachable || m.isMissing ? m.health.titleKA : "ბლოკი არ პასუხობს").font(.body).foregroundStyle(.secondary)
                         }
                     }.card()
+                    if m.isMissing { dtcs(m) } else {
                     Picker("", selection: $part) { Text("შეცდომები").tag(0); Text("მონაცემები").tag(1); Text("ბლოკი").tag(2) }.pickerStyle(.segmented).controlSize(.large).accessibilityIdentifier("modulePart")
                     switch part {
                     case 0: dtcs(m)
-                    case 1: if live, m.reachable { ModuleLive(module: m, vehicle: shown.vehicle) } else { EmptyState(icon: "gauge.with.dots.needle.67percent", title: "ცოცხალი მონაცემი არ არის", text: m.reachable ? "მონაცემების სანახავად ჩაატარე ახალი დიაგნოსტიკა." : "ბლოკმა შემოწმებისას არ უპასუხა.") }
+                    case 1: if m.reachable, m.address.line != nil { EmptyState(icon: "gauge.with.dots.needle.67percent", title: "ცოცხალი მონაცემი არ არის", text: "ამ ბლოკის სენსორების აღწერა ღია წყაროებში არ მოიძებნა. შეცდომების წაკითხვა და წაშლა შესაძლებელია.") } else if live, m.reachable { ModuleLive(module: m, vehicle: shown.vehicle) } else { EmptyState(icon: "gauge.with.dots.needle.67percent", title: "ცოცხალი მონაცემი არ არის", text: m.reachable ? "მონაცემების სანახავად ჩაატარე ახალი დიაგნოსტიკა." : "ბლოკმა შემოწმებისას არ უპასუხა.") }
                     default: info(m)
+                    }
                     }
                 }.padding(20).animation(.easeInOut(duration: 0.25), value: part)
             }.screen(Zone.title(m.zone))

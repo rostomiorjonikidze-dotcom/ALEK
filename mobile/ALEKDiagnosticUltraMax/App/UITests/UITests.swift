@@ -157,6 +157,23 @@ final class UITests: XCTestCase {
         app.buttons["vehicle"].tap(); see(app.staticTexts["Alfa Romeo Giulietta"].firstMatch); shot("light-29a-გარაჟი"); see(any("car-row")).swipeLeft(); see(app.buttons["წაშლა"]).tap(); see(text("ავტომობილი არ არის")); app.buttons["close"].tap()
     }
 
+    /// ძველი მანქანა K-Line-ით: ABS და ბალიშები ნაცრისფრად და მიზეზით ჩანს, გადამყვანით კი ABS იკითხება
+    func testUncheckedABS() {
+        launch("light", ["-kline"]); demoScan()
+        XCTAssertTrue(app.buttons["zone-brakes"].label.contains("არ შემოწმებულა") || app.buttons["zone-brakes"].label.contains("მიუწვდომელია"), app.buttons["zone-brakes"].label)
+        shot("light-18-ABS-არ-შემოწმებულა"); reach(app.buttons["unchecked"]).tap(); title("არ შემოწმებულა"); see(text("Adapter 1")); see(text("Adapter 2")); shot("light-19-რატომ")
+        reach(app.buttons["lineScan"]); shot("light-20-გადამყვანი"); back()
+        reach(app.buttons["zone-brakes"]).tap(); see(text("Adapter 1")); XCTAssertFalse(any("modulePart").exists); shot("light-21-ABS-მიზეზი"); back()
+        tab("მთავარი"); XCTAssertTrue(any("errorCount").label.contains("ABS და ბალიშები არ შემოწმებულა"), any("errorCount").label); shot("light-22-მთავარი")
+        app.terminate(); launch("light", ["-klineABS"]); demoScan2()
+        reach(app.buttons["zone-brakes"]).tap(); see(app.buttons["dtc-U2105"]); shot("light-23-ABS-შეცდომა")
+    }
+    /// ABS-ის გადამყვანით ძრავა არ პასუხობს, მაგრამ შემოწმება მაინც სრულდება
+    private func demoScan2() {
+        app.buttons["fullScan"].tap(); see(app.buttons["demo"]); reach(app.buttons["demo"]).tap()
+        see(app.buttons["zone-brakes"], 90, "დიაგნოსტიკა არ დასრულდა")
+    }
+
     func testHistory() {
         launch(); tab("ისტორია"); see(text("ისტორია ცარიელია")); tab("მთავარი"); demoScan(); tab("ისტორია")
         let r = see(any("scanRow")); shot("light-29-ისტორია"); r.tap(); see(app.buttons["zone-engine"]); back()

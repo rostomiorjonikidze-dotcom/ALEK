@@ -80,6 +80,18 @@ public enum SimBuilder {
         return (v, prof)
     }
 
+    /// ძველი მანქანა K-Line-ით: ძრავა კონექტორის მე-7 კონტაქტზე, ABS 1-ლზე, ბალიშები მე-3-ზე.
+    /// ABS-ის პასუხები ნამდვილია: Bosch ABS 8.0, ჩაწერილი ELM327-ით Opel Combo 2007-ზე (18 00 FF 00 → 58 01 E1 05 E4).
+    public static func line(home: OBDProtocol = .kwpFast, abs: ECUAddress.Line = .fast) -> (SimVehicle, VehicleProfile) {
+        var r = SeededRNG(937)
+        let e = SimECU(name: "ძრავა", address: ECUAddress(req: 0x10, resp: 0x10), style: .kwp, obd: true)
+        e.pids = enginePIDs(diesel: true, &r); e.pids[0x0C] = [0, 0]; e.stored = [SimDTC("P0340", status: 0x68)]
+        let b = SimECU(name: "ABS", address: .line(0x28, abs), style: .kwp); b.pin = 1; b.stored = [SimDTC("U2105", status: 0xE4)]; b.pendingFirst = true
+        b.data[[0x1A, 0x80]] = Array("13182319 HG".utf8) + [0x01, 0x71] + Array("ABS8.0".utf8) + [0x02, 0x65, 0x80, 0x04] + Array("C382440802 0".utf8)
+        let s = SimECU(name: "ბალიშები", address: .line(0x58, .fast), style: .kwp); s.pin = 3
+        return (SimVehicle(proto: home, ecus: [e, b, s]), VehicleProfile(make: "Alfa Romeo", model: "GT", year: 2006))
+    }
+
     public static func part(_ c: Catalog, _ ecu: Int) throws -> String? { try c.core.query("select part from psa_part where ecu=? order by part desc limit 1", [.int(ecu)]) { $0.text(0) }.first }
 
     public static func fill(_ s: SimECU, ident id: Catalog.PSAIdent, part: String) {

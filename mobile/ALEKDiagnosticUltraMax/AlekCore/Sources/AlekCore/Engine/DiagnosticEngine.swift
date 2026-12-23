@@ -292,13 +292,15 @@ public actor DiagnosticEngine {
                         return q[0] == 0x19 ? DTCCodec.uds(r) : DTCCodec.kwp(r)
                     } catch ELMFault.negative(_, let c) {
                         if [0x22, 0x7E, 0x7F, 0x80, 0x33].contains(c) { denied = true; break }
-                        if c == 0x11 { break }
+                        if c == 0x11, a.line == nil { break }
                     } catch ELMFault.linkClosed { throw ELMFault.linkClosed } catch is CancellationError { throw CancellationError() } catch { continue }
                 }
-                guard round == 0, denied || session == 0xC0, await startSession(a, session) else { return nil }
+                guard round == 0, denied || session != 0x03, await startSession(a, session) else { return nil }
             }
             return nil
         }
+        // K-Line-ზე სტანდარტული სია 18-ია; სესია — მხოლოდ ჩვეულებრივი დიაგნოსტიკური (81)
+        if a.line != nil { return try await run([kwp[1], kwp[2], kwp[0]], session: 0x81).map { ($0, .kwp) } }
         let order: [ECUCandidate.Proto] = p == .kwp ? [.kwp, .uds] : p == .gmlan ? [.gmlan, .uds] : [.uds, .kwp]
         for o in order {
             switch o {
@@ -320,6 +322,12 @@ public actor DiagnosticEngine {
             return s.isEmpty ? nil : s
         }
         return b.count <= 12 ? ELMSession.hex(b) : nil
+    }
+
+    /// K-Line-ის იდენტიფიკატორში ტექსტი და ორობითი ბაიტები ერთმანეთშია არეული: რჩება ტექსტის ნაჭრები
+    static func runs(_ b: [UInt8]) -> String? {
+        let t = b.split { $0 < 0x20 || $0 > 0x7E }.map { String(decoding: $0, as: UTF8.self).trimmingCharacters(in: .whitespaces) }.filter { $0.count >= 4 }
+        return t.isEmpty ? nil : t.joined(separator: " · ")
     }
 
     func identify(_ a: ECUAddress, _ p: ECUCandidate.Proto, psa: [Int]) async throws -> (items: [IdentItem], ecu: Catalog.PSAIdent?) {
@@ -348,27 +356,45 @@ public actor DiagnosticEngine {
             : [("იდენტიფიკატორი", [0x1A, 0x80]), ("ნაწილის ნომერი", [0x1A, 0x87])]
         var miss = 0
         for (t, r) in q where miss < 2 {
-            if let x = try await attempt({ try await self.session.request(r, to: a, retries: 0) }), let s = Self.text(Array(x.dropFirst(r.count))) { items.append(IdentItem(title: t, value: String(s.prefix(48)))) } else { miss += 1 }
+            if let x = try await attempt({ try await self.session.request(r, to: a, retries: 0) }), let s = Self.text(Array(x.dropFirst(r.count))) ?? (a.line == nil ? nil : Self.runs(Array(x.dropFirst(r.count)))) { items.append(IdentItem(title: t, value: String(s.prefix(48)))) } else { miss += 1 }
         }
         return (items, hit)
     }
 
     // MARK: სრული დიაგნოსტიკა
 
-    public func fullScan(vehicle: VehicleProfile, preferred: OBDProtocol? = nil, extra: [ECUCandidate] = [], progress: @escaping @Sendable (ScanProgress) -> Void) async throws -> ScanReport {
+    public func fullScan(vehicle: VehicleProfile, scope: ScanScope = .all, preferred: OBDProtocol? = nil, extra: [ECUCandidate] = [], progress: @escaping @Sendable (ScanProgress) -> Void) async throws -> ScanReport {
         let start = Date(), startReconnects = reconnects
         var p = ScanProgress(phase: .adapter, fraction: 0.02, detail: "", found: 0, dtcs: 0)
         func tell(_ ph: ScanProgress.Phase, _ f: Double, _ d: String = "") { p.phase = ph; p.fraction = f; p.detail = d; progress(p) }
         tell(.adapter, 0.02)
         if !(await channel.isOpen) { try await connect() }
         tell(.network, 0.05)
-        let det = try await detect(preferred: preferred)
         var car = vehicle
+        // ძველი მანქანა: ძრავის გარდა ბლოკები K-Line-ზეა. Fiat-ის ჯგუფში ასეა მაშინაც, როცა ძრავა უკვე CAN-ზეა.
+        let old = (car.year ?? 2005) <= 2011
+        var det = ELMSession.Detection(proto: .auto, obdResponds: false), units: (modules: [ModuleReport], ok: Bool)?
+        func scanUnits(_ from: Double, _ to: Double, skip: Set<String>, _ known: [ModuleReport]) async throws -> (modules: [ModuleReport], ok: Bool) {
+            try await lineScan(car: car, skip: skip) { f, t, l in
+                p.found = (known + l).filter(\.reachable).count; p.dtcs = (known + l).reduce(0) { $0 + $1.dtcs.count }
+                tell(.modules, from + (to - from) * f, t)
+            }
+        }
+        if scope == .all {
+            do { det = try await detect(preferred: preferred) } catch ELMFault.unableToConnect where old {
+                // ძრავა არ პასუხობს (მაგ. ABS-ის გადამყვანი დგას): ცალკეულ ბლოკებს მაინც ვცდით
+                let l = try await scanUnits(0.22, 0.94, skip: [], [])
+                guard !l.modules.isEmpty else { throw ELMFault.unableToConnect }
+                units = l
+            }
+        } else { units = try await scanUnits(0.10, 0.94, skip: [], []) }
+        if units != nil { det = ELMSession.Detection(proto: .kwpFast, obdResponds: false) }
+        if !det.obdResponds { supported = [:] }
         var rep = ScanReport(simulation: simulation, vehicle: car, adapter: await session.info, proto: det.proto, obdResponds: det.obdResponds)
         rep.voltage = try await attempt { try await self.session.readVoltage() } ?? nil
 
-        tell(.vin, 0.10)
-        rep.vin = try await readVIN()
+        tell(.vin, max(p.fraction, 0.10))
+        rep.vin = units == nil ? try await readVIN() : nil
         if let v = rep.vin {
             if car.make.isEmpty, let m = v.make { car.make = m }
             if car.year == nil { car.year = v.year }
@@ -376,7 +402,7 @@ public actor DiagnosticEngine {
         }
         rep.vehicle = car
 
-        tell(.engine, 0.14)
+        tell(.engine, max(p.fraction, 0.14))
         var obd: [UInt32: [RawDTC]] = [:]
         if det.obdResponds {
             try await discoverPIDs()
@@ -414,7 +440,7 @@ public actor DiagnosticEngine {
         for (n, c) in cand.enumerated() {
             try Task.checkCancellation()
             p.found = mods.filter(\.reachable).count; p.dtcs = mods.reduce(0) { $0 + $1.dtcs.count }
-            tell(.modules, 0.22 + 0.72 * Double(n) / Double(max(cand.count, 1)), c.titleKA)
+            tell(.modules, 0.22 + (old && LineUnits.family(car.make) ? 0.58 : 0.72) * Double(n) / Double(max(cand.count, 1)), c.titleKA)
             // იმავე მოთხოვნაზე ბლოკმა უკვე უპასუხა — სხვა პასუხის მისამართი აღარ მოწმდება
             if !c.address.isFunctional, mods.contains(where: { $0.reachable && $0.address.req == c.address.req && $0.address.ext == c.address.ext }) { continue }
             let own = c.address.resp.flatMap { obd[$0] }
@@ -448,9 +474,21 @@ public actor DiagnosticEngine {
             mods.append(m)
         }
 
+        let isLine = [.iso9141, .kwpSlow, .kwpFast].contains(det.proto)
+        if let u = units { mods += u.modules } else if isLine || old && LineUnits.family(car.make) {
+            let u = try await scanUnits(isCAN ? 0.80 : 0.22, 0.90, skip: Set(mods.filter(\.reachable).map(\.zone)), mods)
+            units = u
+            // ნაპოვნი ბლოკი იმავე ზონის „არ პასუხობს“ ჩანაწერს ცვლის
+            mods.removeAll { m in !m.reachable && u.modules.contains { $0.zone == m.zone } }
+            mods += u.modules
+            if isLine, u.ok { for i in mods.indices where mods[i].proto == .obd { tell(.modules, 0.92, mods[i].titleKA); try await lineEngine(&mods[i], car: car) } }
+        }
+        if units != nil { _ = try await attempt { try await self.session.leaveUnits() } }       // ვერ მოხერხდა — შემდეგი მოთხოვნა თავიდან სცდის
+
         tell(.analysis, 0.96)
         var shown = Set(mods.filter(\.reachable).map(\.address.label))
         rep.modules = mods.filter { $0.reachable || shown.insert($0.address.label).inserted }
+        Self.explainUnchecked(&rep, line: units != nil, lineOK: units?.ok ?? true, scope: scope)
         rep.notes = Self.notes(rep, car: car, psaExpected: cand.contains { !$0.psaIDs.isEmpty })
         rep.adapter = await session.info
         rep.reconnects = reconnects - startReconnects
@@ -470,7 +508,7 @@ public actor DiagnosticEngine {
             if !psa.isEmpty, psa.filter(\.reachable).count <= psa.count / 5 { n.append(pinNote) }
         }
         if r.adapter.score < 65 { n.append("ადაპტერი შეზღუდულია: ზოგ ბლოკთან დაკავშირება ვერ მოხერხდება. სრული დიაგნოსტიკისთვის უმჯობესია ELM327 v1.5 ან STN ჩიპი.") }
-        if !r.obdResponds { n.append("ძრავის ბლოკი სტანდარტულ OBD მოთხოვნას არ პასუხობს. შეამოწმე, ჩართულია თუ არა ანთება.") }
+        if !r.obdResponds, !r.modules.contains(where: { $0.reachable && $0.address.line != nil }) { n.append("ძრავის ბლოკი სტანდარტულ OBD მოთხოვნას არ პასუხობს. შეამოწმე, ჩართულია თუ არა ანთება.") }
         if let v = r.voltage, v < 11.8 { n.append(String(format: "ბატარეის ძაბვა დაბალია (%.1f ვ). დაბალი ძაბვა ყალბ შეცდომებს იწვევს.", v)) }
         if r.modules.contains(where: { $0.dtcs.contains { $0.raw.states.contains(.permanent) } }) { n.append("მუდმივი შეცდომა წაშლით არ ქრება: ის თავად გაქრება, როცა ბლოკი დარწმუნდება, რომ ხარვეზი გამოსწორდა.") }
         return n
@@ -492,7 +530,7 @@ public actor DiagnosticEngine {
             let q: [[UInt8]] = m.proto == .kwp ? [[0x14, 0xFF, 0x00]] : m.proto == .gmlan ? [[0x04]] : [[0x14, 0xFF, 0xFF, 0xFF]]
             for x in q {
                 do { _ = try await ask(x, m.address, ms: 1000); err = nil; break } catch ELMFault.negative(_, let c) where [0x22, 0x7E, 0x7F, 0x80].contains(c) {
-                    if await startSession(m.address, m.proto == .kwp ? 0xC0 : 0x03) { do { _ = try await ask(x, m.address, ms: 1000); err = nil; break } catch { err = error } } else { err = ELMFault.negative(service: x[0], code: c) }
+                    if await startSession(m.address, m.proto == .kwp ? (m.address.line == nil ? 0xC0 : 0x81) : 0x03) { do { _ = try await ask(x, m.address, ms: 1000); err = nil; break } catch { err = error } } else { err = ELMFault.negative(service: x[0], code: c) }
                 } catch { err = error }
             }
         }
@@ -508,6 +546,8 @@ public actor DiagnosticEngine {
         if m.proto != .obd, let r = try await readDTC(m.address, m.proto) { for d in r.dtcs where !raw.contains(where: { $0.code == d.code }) { raw.append(d) } }
         await endSession(m.address, kwp: m.proto == .kwp)
         out.dtcs = try raw.map { d in FoundDTC(raw: d, info: try m.dtcs.first { $0.raw.raw == d.raw && $0.raw.code == d.code }?.info ?? catalog.dtc(d, make: make, psaECU: m.psaECU.map { [$0] } ?? [])) }
+        // K-Line ძრავის ქარხნული სია ცალკე იკითხება: დარჩენილი კოდი ანგარიშიდან არ უნდა გაქრეს
+        if m.proto == .obd, [.iso9141, .kwpSlow, .kwpFast].contains(proto) { try await lineEngine(&out, car: VehicleProfile(make: make)) }
         return out
     }
 

@@ -13,6 +13,7 @@ public struct AdapterProfile: Sendable, Equatable {
     public var latency = 0.0                        // წამი ერთ ბრძანებაზე
     public var stn = false
     public var openFilter = false                   // ნაგულისხმევი ფილტრი 7E8–7EF არ აქვს: ყველა პასუხს აჩვენებს
+    public var pins: Set<Int> = [7]                 // K-Line-ის კონტაქტები: გადამყვანი კაბელით ემატება 1 (ABS) ან 3 (ბალიშები)
     public var bufferFrames = 512                   // ამაზე მეტ კადრზე „BUFFER FULL“
     public init(name: String, banner: String) { self.name = name; self.banner = banner }
 
@@ -20,8 +21,8 @@ public struct AdapterProfile: Sendable, Equatable {
     public static let genuine22 = AdapterProfile(name: "ELM327 v2.2", banner: "ELM327 v2.2")
     public static let stn = { var a = AdapterProfile(name: "OBDLink (STN)", banner: "ELM327 v1.4b"); a.stn = true; return a }()
     public static let clone21 = { var a = AdapterProfile(name: "კლონი v2.1", banner: "ELM327 v2.1"); a.unsupported = ["ATCRA", "ATCEA", "ATAL", "ATCP", "ATFCS", "STI"]; a.linefeeds = true; return a }()
-    public static let cloneWeak = { var a = AdapterProfile(name: "სუსტი კლონი", banner: "OBDII  v1.5"); a.unsupported = ["ATCRA", "ATCEA", "ATAL", "ATAT", "ATDPN", "ATFCS", "ATCP", "ATCAF", "STI", "ATCF", "ATCM"]; a.echoStuck = true; a.spacesStuck = true; a.nulls = true; return a }()
-    public static let noHeaders = { var a = AdapterProfile(name: "კლონი სათაურების გარეშე", banner: "ELM327 v1.0"); a.unsupported = ["ATH", "ATCRA", "ATCEA", "ATAL", "ATAT", "ATFCS", "ATCP", "ATSH", "ATCF", "ATCM", "STI"]; return a }()
+    public static let cloneWeak = { var a = AdapterProfile(name: "სუსტი კლონი", banner: "OBDII  v1.5"); a.unsupported = ["ATCRA", "ATCEA", "ATAL", "ATAT", "ATDPN", "ATFCS", "ATCP", "ATCAF", "STI", "ATCF", "ATCM", "ATFI", "ATSI", "ATIIA", "ATWM"]; a.echoStuck = true; a.spacesStuck = true; a.nulls = true; return a }()
+    public static let noHeaders = { var a = AdapterProfile(name: "კლონი სათაურების გარეშე", banner: "ELM327 v1.0"); a.unsupported = ["ATH", "ATCRA", "ATCEA", "ATAL", "ATAT", "ATFCS", "ATCP", "ATSH", "ATCF", "ATCM", "STI", "ATFI", "ATSI", "ATIIA", "ATWM"]; return a }()
     public static let slow = { var a = AdapterProfile(name: "ნელი კლონი", banner: "ELM327 v1.5"); a.latency = 0.4; a.chunk = 8; return a }()
     public static let all: [AdapterProfile] = [.genuine15, .genuine22, .stn, .clone21, .cloneWeak, .noHeaders, .slow]
 }
@@ -61,6 +62,7 @@ public final class SimELM: ByteLink, @unchecked Sendable {
     private var priority: UInt32 = 0x18
     private var cra: UInt32?, cf: UInt32?, cm: UInt32?
     private var cea: UInt8?
+    private var iia: UInt32 = 0x33, unit: SimECU?       // K-Line: 5-ბოდიანი მისამართი და გახსნილი ბლოკი
     private var fcMode = 0, fcHeader: UInt32?, fcData: [UInt8] = []
 
     public init(vehicle: SimVehicle, profile: AdapterProfile = .genuine15, plan: FaultPlan = FaultPlan(), seed: UInt64 = 1) {
@@ -69,7 +71,20 @@ public final class SimELM: ByteLink, @unchecked Sendable {
 
     private func reset() {
         echo = true; lf = profile.linefeeds; spaces = true; headers = false; caf = true
-        sp = .auto; active = .auto; header = 0x7DF; headerSet = false; priority = 0x18; cra = nil; cf = nil; cm = nil; cea = nil; fcMode = 0; fcHeader = nil; fcData = []
+        sp = .auto; active = .auto; header = 0x7DF; headerSet = false; priority = 0x18; cra = nil; cf = nil; cm = nil; cea = nil; fcMode = 0; fcHeader = nil; fcData = []; iia = 0x33; unit = nil
+    }
+
+    /// ATFI / ATSI: მისამართი სათაურიდან ან ATIIA-დან; 33 — საერთო OBD მისამართი
+    private func start(_ l: ECUAddress.Line) -> [String] {
+        unit = nil
+        guard l == .fast ? active == .kwpFast : [.kwpSlow, .iso9141].contains(active) else { return ["?"] }
+        let target = l == .slow ? iia : headerSet ? header >> 8 & 0xFF : 0x33
+        guard vehicle.ignition else { return ["BUS INIT: ERROR"] }
+        if target == 0x33 { return [vehicle.proto == active && profile.pins.contains(7) ? "BUS INIT: OK" : "BUS INIT: ERROR"] }
+        unit = vehicle.unit(target, l, pins: profile.pins)
+        // OBD-ს ძრავის ბლოკი საკუთარ ფიზიკურ მისამართსაც პასუხობს
+        if unit == nil, l == .fast, vehicle.proto == .kwpFast, profile.pins.contains(7) { unit = vehicle.ecus.first { $0.address.line == nil && $0.address.req == target && $0.style == .kwp } }
+        return [unit == nil ? "BUS INIT: ...ERROR" : "BUS INIT: OK"]
     }
 
     public func open() async throws -> AsyncStream<LinkEvent> {
@@ -133,7 +148,7 @@ public final class SimELM: ByteLink, @unchecked Sendable {
         case a == "DP": return [(sp == .auto ? "AUTO, " : "") + Self.dp(active)]
         case a.hasPrefix("SP"), a.hasPrefix("TP"):
             guard let n = Int(a.dropFirst(2).filter { $0 != "A" || a.count == 3 }, radix: 16), let p = OBDProtocol(rawValue: n) else { return ["?"] }
-            sp = p; active = p; headerSet = false; header = 0x7DF; cra = nil; cf = nil; cm = nil; return ["OK"]
+            sp = p; active = p; unit = nil; headerSet = false; header = 0x7DF; cra = nil; cf = nil; cm = nil; return ["OK"]
         case a.hasPrefix("SH"): guard let h = hex(2) else { return ["?"] }; header = h; headerSet = true; return ["OK"]
         case a == "CRA": cra = nil; cf = nil; cm = nil; return ["OK"]
         case a.hasPrefix("CRA"): guard let h = hex(3) else { return ["?"] }; cra = h; return ["OK"]
@@ -147,7 +162,12 @@ public final class SimELM: ByteLink, @unchecked Sendable {
         case a.hasPrefix("FCSH"): fcHeader = hex(4); return ["OK"]
         case a.hasPrefix("FCSD"): fcData = ResponseParser.bytes(a.dropFirst(4)) ?? []; return fcData.isEmpty ? ["?"] : ["OK"]
         case a.hasPrefix("FCSM"): guard let m = hex(4), m <= 2 else { return ["?"] }; if m > 0 && (fcHeader == nil || fcData.isEmpty) { return ["?"] }; fcMode = Int(m); return ["OK"]
-        case a.hasPrefix("ST"), a.hasPrefix("AT"), a == "AL", a == "NL", a.hasPrefix("M"), a == "PC": return ["OK"]
+        case a == "FI": return start(.fast)
+        case a == "SI": return start(.slow)
+        case a.hasPrefix("IIA"): guard let h = hex(3), h <= 0xFF else { return ["?"] }; iia = h; return ["OK"]
+        case a == "PC": unit = nil; return ["OK"]
+        case a.hasPrefix("WM"): return a.count >= 4 ? ["OK"] : ["?"]
+        case a.hasPrefix("ST"), a.hasPrefix("AT"), a == "AL", a == "NL", a.hasPrefix("M"): return ["OK"]
         default: return ["?"]
         }
     }
@@ -164,7 +184,7 @@ public final class SimELM: ByteLink, @unchecked Sendable {
 
     private func sameBus(_ p: OBDProtocol) -> Bool {
         let v = vehicle.proto
-        if p == v { return true }
+        if p == v { return ![.iso9141, .kwpSlow, .kwpFast].contains(v) || profile.pins.contains(7) }
         // იმავე სიჩქარის სალტეზე 11 და 29-ბიტიანი კადრები თანაარსებობს
         let f: (OBDProtocol) -> Int = { [.can11_500, .can29_500].contains($0) ? 500 : [.can11_250, .can29_250].contains($0) ? 250 : 0 }
         return f(p) != 0 && f(p) == f(v)
@@ -179,9 +199,12 @@ public final class SimELM: ByteLink, @unchecked Sendable {
         if sp == .auto && active == .auto {
             guard vehicle.ignition else { return ["SEARCHING...", "UNABLE TO CONNECT"] }
             // ავტოძებნა პულობს მხოლოდ იმ პროტოკოლს, რომელზეც OBD პასუხობს
-            guard vehicle.ecus.contains(where: \.obd) else { return ["SEARCHING...", "UNABLE TO CONNECT"] }
+            guard vehicle.ecus.contains(where: \.obd), sameBus(vehicle.proto) else { return ["SEARCHING...", "UNABLE TO CONNECT"] }
             active = vehicle.proto; pre = ["SEARCHING..."]
         }
+        if !active.isCAN, headerSet, header > 0xFFFF { return pre + unitReply(payload) }
+        // საერთო OBD ბლოკი 5-ბოდიან ინიციალიზაციას მხოლოდ 33 მისამართზე პასუხობს
+        if [.kwpSlow, .iso9141].contains(active), iia != 0x33 { return pre + ["BUS INIT: ERROR"] }
         guard vehicle.ignition, sameBus(active) else { return pre + [active.isCAN ? "CAN ERROR" : [.iso9141, .kwpSlow, .kwpFast].contains(active) ? "BUS INIT: ERROR" : "NO DATA"] }
         if Double.random(in: 0..<1, using: &rng) < plan.busErrorRate { injected += 1; return pre + [["CAN ERROR", "BUS ERROR", "<RX ERROR", "STOPPED", "BUFFER FULL"].randomElement(using: &rng)!] }
         let lines = active.isCAN ? can(payload) : legacy(payload)
@@ -270,6 +293,20 @@ public final class SimELM: ByteLink, @unchecked Sendable {
         // რამდენიმე ბლოკის კადრები ერთმანეთშია არეული — როგორც რეალურ სალტეზე
         if headers { var i = 0; while streams.contains(where: { $0.count > i }) { for s in streams where s.count > i { out.append(s[i]) }; i += 1 } } else { out = streams.flatMap { $0 } }
         return out
+    }
+
+    /// ფიზიკური მოთხოვნა გახსნილ K-Line ბლოკზე
+    private func unitReply(_ p: [UInt8]) -> [String] {
+        guard let e = unit else { return ["BUS INIT: ...ERROR"] }
+        if p == [0x82] { unit = nil; return damage([kwpLine(e, [0xC2])]) }
+        let l = e.handle(p, functional: false, can: false).map { kwpLine(e, $0) }
+        return l.isEmpty ? ["NO DATA"] : damage(l)
+    }
+    private func kwpLine(_ e: SimECU, _ r: [UInt8]) -> String {
+        let src = UInt8(truncatingIfNeeded: e.address.req)
+        var f: [UInt8] = r.count < 64 ? [0x80 | UInt8(r.count), 0xF1, src] + r : [0x80, 0xF1, src, UInt8(r.count)] + r
+        f.append(f.reduce(0, &+))
+        return (headers ? f : r).map { String(format: "%02X", Int($0)) }.joined(separator: spaces ? " " : "")
     }
 
     private func legacy(_ p: [UInt8]) -> [String] {

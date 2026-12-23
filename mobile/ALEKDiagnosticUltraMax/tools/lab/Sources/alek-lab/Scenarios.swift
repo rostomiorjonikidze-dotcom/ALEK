@@ -229,6 +229,7 @@ enum Scenarios {
         }
         j += try clearing(cat, codes)
         j += try Extra.jobs(cat, codes)
+        j += try LineScenarios.jobs(cat, codes)
         if let recordings { j += try Replay.jobs(cat, recordings) }
         j += controls(codes)
         return j

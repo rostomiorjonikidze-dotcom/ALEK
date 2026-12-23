@@ -34,7 +34,8 @@ public enum ReportBuilder {
             }
             b += "</div>"
         }
-        let un = r.modules.filter { !$0.reachable }
+        if let u = r.uncheckedKA { b += "<div class='d'><h2>\(esc(u))</h2>"; for m in r.unchecked { b += "<p>\(esc(m.titleKA)). \(esc(m.noteKA.isEmpty ? "ბლოკმა არ უპასუხა." : m.noteKA))</p>" }; b += "<p class='m'>ეს არ ნიშნავს, რომ ბლოკი წესრიგშია.</p></div>" }
+        let un = r.modules.filter { !$0.reachable && !$0.isMissing }
         if !un.isEmpty { b += "<h2>მიუწვდომელი ბლოკები</h2><p class='m'>\(un.map { esc($0.titleKA) }.reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }.joined(separator: ", "))</p>" }
         if let f = r.freeze { b += "<div class='d'><h2>მონაცემები შეცდომის მომენტში (\(esc(f.code)))</h2><table>"; for i in f.items { row(i.title, i.value) }; b += "</table></div>" }
         if let e = r.readiness { b += "<div class='d'><h2>მზადყოფნის მონიტორები</h2><table>"; for m in e.monitors where m.available { row(m.titleKA, m.complete ? "დასრულებულია" : "არ დასრულებულა") }; b += "</table></div>" }
@@ -53,7 +54,7 @@ public enum ReportBuilder {
     public static func csv(_ r: ScanReport) -> String {
         var o = "\u{FEFF}" + ["ბლოკი", "მისამართი", "მდგომარეობა", "კოდი", "აღწერა", "ტიპი", "სტატუსი", "სიმულაცია"].map(csvField).joined(separator: ",") + "\r\n"
         for m in r.modules {
-            let head = [m.titleKA, m.address.label, m.health.titleKA]
+            let head = [m.titleKA, m.isMissing ? "" : m.address.label, m.health.titleKA]
             if m.dtcs.isEmpty { o += (head + ["", "", "", "", r.simulation ? "კი" : "არა"]).map(csvField).joined(separator: ",") + "\r\n" }
             for d in m.dtcs { o += (head + [d.raw.full, d.info.titleKA, d.info.typeKA ?? "", d.raw.states.map(\.titleKA).sorted().joined(separator: "; "), r.simulation ? "კი" : "არა"]).map(csvField).joined(separator: ",") + "\r\n" }
         }
@@ -68,6 +69,7 @@ public enum ReportBuilder {
         if r.simulation { l.append("სიმულაცია: ეს მონაცემები რეალური ავტომობილიდან არ არის") }
         l.append([r.vehicle.title, r.vehicle.year.map(String.init) ?? "", r.vin?.text ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
         l.append("ბლოკი: \(r.reachable.count), შეცდომა: \(r.dtcCount)")
+        if let u = r.uncheckedKA { l.append(u) }
         for m in r.modules where !m.dtcs.isEmpty { l.append(""); l.append(m.titleKA); for d in m.dtcs { l.append("• \(d.raw.full) — \(d.info.titleKA)") } }
         return l.joined(separator: "\n")
     }

@@ -59,6 +59,9 @@ public struct ModuleReport: Codable, Identifiable, Sendable, Equatable {
     public init(id: String, address: ECUAddress, titleKA: String, zone: String, proto: ECUCandidate.Proto, reachable: Bool, dtcRead: Bool) {
         self.id = id; self.address = address; self.titleKA = titleKA; self.zone = zone; self.proto = proto; self.reachable = reachable; self.dtcRead = dtcRead
     }
+    static let missing = "none-"
+    /// ბლოკის მისამართი უცნობია: ის ანგარიშში მხოლოდ იმიტომაა, რომ „არ შემოწმებულა“ გამოჩნდეს
+    public var isMissing: Bool { id.hasPrefix(Self.missing) }
     public var health: Health {
         guard reachable, dtcRead else { return .unknown }
         return dtcs.map(\.health).max() ?? .ok
@@ -92,6 +95,19 @@ public struct ScanReport: Codable, Identifiable, Sendable, Equatable {
     public var dtcCount: Int { modules.reduce(0) { $0 + $1.dtcs.count } }
     public var reachable: [ModuleReport] { modules.filter(\.reachable) }
     public var health: Health { modules.filter(\.reachable).map(\.health).max() ?? .unknown }
+    /// უსაფრთხოების ბლოკები, რომელთა მდგომარეობა უცნობია
+    public var unchecked: [ModuleReport] {
+        ["brakes", "airbag"].compactMap { z in
+            let l = modules.filter { $0.zone == z }
+            return l.isEmpty || l.contains { $0.health != .unknown } ? nil : l[0]
+        }
+    }
+    public var uncheckedKA: String? {
+        let n = unchecked.map { $0.zone == "brakes" ? "ABS" : "ბალიშები" }
+        return n.isEmpty ? nil : n.joined(separator: " და ") + " არ შემოწმებულა"
+    }
+    /// მწვანე მხოლოდ მაშინ, როცა უსაფრთხოების ბლოკებიც შემოწმებულია
+    public var overall: Health { health == .ok && !unchecked.isEmpty ? .unknown : health }
     public func health(zone: String) -> Health { modules.filter { $0.zone == zone }.map(\.health).max() ?? .unknown }
 }
 

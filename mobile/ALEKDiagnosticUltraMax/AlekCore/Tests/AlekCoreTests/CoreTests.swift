@@ -156,6 +156,80 @@ final class CoreTests: XCTestCase {
             let mt = try await e.monitorTests(); XCTAssertEqual(mt.isEmpty, odd, "\(odd)")   // მრავალკადრიან პასუხს ადაპტერი უცნობი მისამართიდან ვერ აგრძელებინებს
         }
     }
+    // MARK: K-Line-ის ცალკეული ბლოკები
+
+    /// Alfa Romeo GT: ძრავა მე-7 კონტაქტზე, ABS 1-ლზე, ბალიშები მე-3-ზე.
+    /// ABS-ის პასუხები ნამდვილია: Bosch ABS 8.0, ჩაწერილი ELM327-ით Opel Combo 2007-ზე (18 00 FF 00 → 58 01 E1 05 E4).
+    func alfa(_ a: AdapterProfile = .genuine15, pins: Set<Int> = [7], home: OBDProtocol = .kwpFast, abs: ECUAddress.Line = .fast, plan: FaultPlan = FaultPlan()) -> (SimVehicle, VehicleProfile, SimELM, DiagnosticEngine) {
+        let (v, p) = SimBuilder.line(home: home, abs: abs)
+        var x = a; x.latency = 0; x.pins = pins
+        let sim = SimELM(vehicle: v, profile: x, plan: plan, seed: 9)
+        return (v, p, sim, DiagnosticEngine(link: sim, catalog: cat, timeScale: 0.02))
+    }
+    func testUnreachedABSIsGreyNotHidden() async throws {
+        let (v, p, _, e) = alfa(); v.ecus[0].stored = []
+        let r = try await e.fullScan(vehicle: p) { _ in }
+        XCTAssertEqual(r.reachable.map(\.zone), ["engine"]); XCTAssertEqual(r.health, .ok); XCTAssertEqual(r.overall, .unknown)
+        let b = try XCTUnwrap(r.modules.first { $0.zone == "brakes" }); XCTAssertEqual(b.health, .unknown); XCTAssertTrue(b.noteKA.contains("Adapter 1"))
+        XCTAssertTrue(try XCTUnwrap(r.modules.first { $0.zone == "airbag" }).noteKA.contains("Adapter 2"))
+        XCTAssertEqual(r.uncheckedKA, "ABS და ბალიშები არ შემოწმებულა")
+        // ძრავა უკვე CAN-ზეა, ABS კი ისევ K-Line-ზე: მიზეზი აქაც უნდა ჩანდეს
+        let (w, _, _, x) = alfa(home: .can11_500); w.ecus[0].address = ECUAddress(req: 0x7E0, resp: 0x7E8)
+        let c = try await x.fullScan(vehicle: p) { _ in }
+        XCTAssertEqual(c.modules.filter { $0.zone == "brakes" }.map(\.id), ["none-brakes"]); XCTAssertTrue(c.unchecked.allSatisfy { $0.noteKA.contains("Adapter") }); XCTAssertEqual(c.unchecked.count, 2)
+        XCTAssertTrue(ReportBuilder.html(r).contains("ABS და ბალიშები არ შემოწმებულა")); XCTAssertTrue(ReportBuilder.text(r).contains("არ შემოწმებულა"))
+    }
+    func testABSOverAdapterCable() async throws {
+        for (home, kind) in [(OBDProtocol.kwpFast, ECUAddress.Line.fast), (.kwpSlow, .slow), (.iso9141, .fast), (.iso9141, .slow), (.can11_500, .fast)] {
+            let (v, p, _, e) = alfa(pins: [7, 1], home: home, abs: kind); let n = "\(home) \(kind)"
+            if home.isCAN { v.ecus[0].address = ECUAddress(req: 0x7E0, resp: 0x7E8) }
+            let r = try await e.fullScan(vehicle: p) { _ in }
+            let b = try XCTUnwrap(r.modules.first { $0.zone == "brakes" && $0.reachable }, n)
+            XCTAssertEqual(b.dtcs.map(\.raw.code), ["U2105"], n); XCTAssertEqual(b.dtcs[0].raw.states, [.active, .confirmed]); XCTAssertEqual(b.address, .line(0x28, kind))
+            XCTAssertTrue(b.ident.contains { $0.value.contains("ABS8.0") }, "\(b.ident)")
+            XCTAssertEqual(r.modules.first { $0.zone == "engine" }?.dtcs.map(\.raw.code), ["P0340"], n)
+            XCTAssertEqual(r.unchecked.map(\.zone), ["airbag"], n)
+            // ცალკეული ბლოკის შემდეგ ძრავის სენსორები ისევ უნდა იკითხებოდეს
+            let c = try await e.saeCommands(), live = try await e.poll(c); XCTAssertGreaterThan(live.count, 8, n)
+            XCTAssertTrue(v.ecus.allSatisfy { $0.cleared == 0 })
+            let left = try await e.clear(b, make: "Alfa Romeo", confirmed: true); XCTAssertTrue(left.dtcs.isEmpty, n)
+            XCTAssertEqual(v.ecus.map(\.cleared), [0, 1, 0], n)
+            let again = try await e.poll(c); XCTAssertGreaterThan(again.count, 8, n)
+        }
+    }
+    /// გადამყვანი მხოლოდ 1-ლ კონტაქტს აერთებს: ძრავა არ ჩანს, ABS კი უნდა წაიკითხოს
+    func testLineOnlyScan() async throws {
+        for scope in [ScanScope.line, .all] {
+            let (v, p, _, e) = alfa(pins: [1])
+            let r = try await e.fullScan(vehicle: p, scope: scope) { _ in }
+            if scope == .line { XCTAssertEqual(r.reachable.map(\.zone), ["brakes"]); XCTAssertTrue(try XCTUnwrap(r.modules.first { $0.zone == "engine" }).noteKA.contains("გადამყვანი")); XCTAssertEqual(r.dtcCount, 1); XCTAssertTrue(r.notes.isEmpty, "\(r.notes)"); XCTAssertTrue(r.canScanLine) }
+            else { XCTAssertEqual(r.reachable.map(\.zone), ["brakes"]); XCTAssertTrue(r.modules.contains { $0.zone == "brakes" && $0.dtcs.map(\.raw.code) == ["U2105"] }) }
+            let b = try XCTUnwrap(r.modules.first { $0.zone == "brakes" }), left = try await e.clear(b, make: "Alfa Romeo", confirmed: true)
+            XCTAssertTrue(left.dtcs.isEmpty); XCTAssertEqual(v.ecus.map(\.cleared), [0, 1, 0])
+            let f = try await e.sweepAll(); XCTAssertEqual(f, [.line(0x28, .fast)])
+        }
+    }
+    func testCloneWithoutLineCommands() async throws {
+        let (_, p, _, e) = alfa(.cloneWeak, pins: [7, 1])
+        let r = try await e.fullScan(vehicle: p) { _ in }
+        XCTAssertEqual(r.reachable.map(\.zone), ["engine"]); XCTAssertEqual(r.dtcCount, 1)
+        XCTAssertTrue(try XCTUnwrap(r.modules.first { $0.zone == "brakes" }).noteKA.contains("STN"))
+    }
+    func testLineSweepAndLostLink() async throws {
+        let (_, _, _, e) = alfa(pins: [7, 1, 3]); _ = try await e.connect(); _ = try await e.detect()
+        let f = try await e.sweepLine(); XCTAssertEqual(f, [.line(0x10, .fast), .line(0x28, .fast), .line(0x58, .fast)])
+        let (_, p, s0, e0) = alfa(pins: [7, 1]); _ = try await e0.fullScan(vehicle: p) { _ in }
+        for at in stride(from: 12, to: s0.commands, by: 5) {        // კავშირი წყდება ნებისმიერ ადგილას, მათ შორის ABS-თან მუშაობისას
+            var plan = FaultPlan(); plan.dropLinkAtCommands = [at]
+            let (_, _, _, x) = alfa(pins: [7, 1], plan: plan); let r = try await x.fullScan(vehicle: p) { _ in }
+            XCTAssertEqual(Set(r.modules.flatMap { $0.dtcs.map(\.raw.code) }), ["U2105", "P0340"], "\(at)"); XCTAssertEqual(r.reconnects, 1, "\(at)")
+        }
+    }
+    func testOldReportsStillOpen() throws {      // 9.1-ის შენახულ ანგარიშებში K-Line-ის ველი არ არის
+        let a = try JSONDecoder().decode(ECUAddress.self, from: Data(#"{"req":2016,"resp":2024,"is29":false}"#.utf8)); XCTAssertEqual(a, ECUAddress(req: 0x7E0, resp: 0x7E8))
+        let l = try JSONDecoder().decode(ECUAddress.self, from: JSONEncoder().encode(ECUAddress.line(0x28, .slow))); XCTAssertEqual(l, .line(0x28, .slow))
+    }
+
     func testReconnectKeepsResult() async throws {
         let (_, p, _, e0) = try demo(); let a = try await e0.fullScan(vehicle: p) { _ in }
         var plan = FaultPlan(); plan.dropLinkAtCommands = [40, 90]; plan.failOpens = 1

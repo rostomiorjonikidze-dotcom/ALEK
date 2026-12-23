@@ -12,7 +12,7 @@ struct HistoryTab: View {
                     List(app.history) { r in
                         NavigationLink { ReportView(report: r, current: false) } label: {
                             HStack(spacing: 14) {
-                                Image(systemName: r.health.icon).font(.title).foregroundStyle(r.health.color).accessibilityLabel(r.health.titleKA)
+                                Image(systemName: r.overall.icon).font(.title).foregroundStyle(r.overall.color).accessibilityLabel(r.uncheckedKA ?? r.overall.titleKA)
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(r.vehicle.title.isEmpty ? "ავტომობილი" : r.vehicle.title).font(.headline)
                                     Text(ReportBuilder.date(r.date)).font(.subheadline).foregroundStyle(.secondary)
