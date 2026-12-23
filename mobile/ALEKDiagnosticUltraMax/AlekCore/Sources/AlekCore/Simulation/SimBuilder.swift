@@ -87,6 +87,6 @@ public enum SimBuilder {
     /// ბლოკის საკუთარი სიიდან შემთხვევითი შეცდომები
     public static func codes(_ c: Catalog, _ ecu: Int, _ n: Int, _ r: inout SeededRNG) throws -> [SimDTC] {
         let l = try c.core.query("select code,raw from psa_dtc where ecu=? order by raw", [.int(ecu)]) { ($0.str(0), $0.str(1)) }
-        return l.shuffled(using: &r).prefix(n).map { x in SimDTC(String(x.0.prefix(5)), ftb: x.1.count == 6 ? UInt8(x.1.suffix(2), radix: 16)! : 0, status: x.1.count == 6 ? 0x09 : 0x61) }
+        return l.filter { $0.0 != "P0000" }.shuffled(using: &r).prefix(n).map { x in SimDTC(String(x.0.prefix(5)), ftb: x.1.count == 6 ? UInt8(x.1.suffix(2), radix: 16)! : 0, status: x.1.count == 6 ? 0x09 : 0x61) }
     }
 }

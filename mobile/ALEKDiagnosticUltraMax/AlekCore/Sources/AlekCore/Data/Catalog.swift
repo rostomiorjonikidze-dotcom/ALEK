@@ -200,6 +200,10 @@ public final class Catalog: @unchecked Sendable {
 
     public struct PSACar: Sendable, Equatable { public let id: Int; public let code: String; public let name: String; public let y0: Int?; public let y1: Int?; public let arch: String }
 
+    public func allPSACars() throws -> [(car: PSACar, brand: String)] {
+        try core.query("select id,code,brand,name,y0,y1,arch from psa_car order by id") { r in (PSACar(id: r.int(0)!, code: r.str(1), name: r.str(3), y0: r.int(4), y1: r.int(5), arch: r.str(6)), r.str(2)) }
+    }
+
     public func psaCars(make: String, model: String, year: Int?) throws -> [PSACar] {
         let k = Self.norm(model)
         let all = try core.query("select id,code,name,y0,y1,arch from psa_car where brand=?", [.text(make)]) { r in PSACar(id: r.int(0)!, code: r.str(1), name: r.str(2), y0: r.int(3), y1: r.int(4), arch: r.str(5)) }
@@ -268,7 +272,7 @@ public final class Catalog: @unchecked Sendable {
             d.decimals = d.mul == 1 && d.add == floor(d.add) ? 0 : d.mul >= 0.05 ? 1 : 2
             return (r.int(0)!, d, r.int(15))
         }
-        for (c, d0, m) in rows { var d = d0; d.labels = json(core, "psa_map", m); sg[c, default: []].append(d) }
+        for (c, d0, m) in rows { var d = d0; d.labels = json(core, "psa_map", m)?.reduce(into: [:]) { o, e in o[e.key] = Self.readable(e.value, e.key) }; sg[c, default: []].append(d) }
         return cs.compactMap { c in
             guard kinds.contains(c.kind), let s = sg[c.id] else { return nil }
             let p: [UInt8] = c.svc == 0x22 ? [0x22, UInt8(c.did >> 8 & 255), UInt8(c.did & 255)] : [UInt8(c.svc), UInt8(c.did & 255)]
@@ -286,8 +290,9 @@ public final class Catalog: @unchecked Sendable {
             let k = "\(c.address.req)/\(c.address.ext ?? 0)"
             if seen.insert(k).inserted { out.append(c) }
         }
+        // PSA-ში ერთ მოთხოვნას სხვადასხვა მოდელზე სხვადასხვა პასუხის მისამართი აქვს — ვინახავთ ყველას
         let types = Dictionary(uniqueKeysWithValues: try core.query("select id,ka,zone from ecu_type") { r in (r.str(0), (r.str(1), r.str(2))) })
-        if !make.isEmpty { try psaCandidates(cars: psaCars(make: make, model: model, year: year)).forEach(add) }
+        if !make.isEmpty { for c in try psaCandidates(cars: psaCars(make: make, model: model, year: year)) { seen.insert("\(c.address.req)/0"); out.append(c) } }
         if !make.isEmpty {
             let src = try signalSources(make: make, model: model)
             for v in [src.exact].compactMap({ $0 }) + src.related {
@@ -399,7 +404,10 @@ public final class Catalog: @unchecked Sendable {
         if let o = own, info == nil || o.2 == "PSA-RE" || specific {
             var i = info ?? DTCInfo(titleKA: "", titleEN: "", severity: Self.severity(o.1), source: o.2)
             if info != nil && specific && info!.titleEN != o.1 { i.causes = []; i.components = []; i.symptoms = []; i.related = []; i.severity = Self.severity(o.1) }
-            i.titleKA = o.0.isEmpty ? i.titleKA : o.0; i.titleEN = o.1; i.source = o.2
+            // „CAN“ ან „ECU“ მარტო არაფერს ამბობს: ვუმატებთ ქართულ განმარტებას
+            let words = o.0.unicodeScalars.contains { (0x10D0...0x10FF).contains($0.value) }
+            if !o.0.isEmpty { i.titleKA = words ? o.0 : "\(i.titleKA.isEmpty ? Self.genericTitle(d.code) : i.titleKA): \(o.0.replacingOccurrences(of: "_", with: " "))" }
+            i.titleEN = o.1; i.source = o.2
             info = i
         }
         var i = info ?? DTCInfo(titleKA: Self.genericTitle(d.code), titleEN: "", severity: 2, source: "")
@@ -416,6 +424,13 @@ public final class Catalog: @unchecked Sendable {
         let l = en.lowercased()
         return ["misfire", "throttle", "pedal", "injector", "fuel pressure", "rail", "turbo", "boost", "crank", "camshaft", "airbag", "squib", "steering", "brake", "abs", "torque", "overheat", "oil pressure", "transmission", "gear", "clutch"].contains { l.contains($0) } ? 3 : 2
     }
+    /// უთარგმნელი ინგლისური ფრაზის ნაცვლად ნეიტრალური ქართული წარწერა; ბრენდი და აბრევიატურა უცვლელია
+    static func readable(_ s: String, _ raw: String) -> String {
+        let ka = s.unicodeScalars.contains { (0x10D0...0x10FF).contains($0.value) }
+        let phrase = s.range(of: "[a-z]{3,}", options: .regularExpression) != nil && s.contains(" ")
+        return ka || !phrase ? s : "მდგომარეობა \(raw)"
+    }
+
     static func genericTitle(_ c: String) -> String {
         switch c.first {
         case "P": return "ძრავის ან კოლოფის სისტემის შეცდომა"

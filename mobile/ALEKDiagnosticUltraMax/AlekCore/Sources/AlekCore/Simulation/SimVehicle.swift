@@ -143,8 +143,8 @@ public final class SimECU: @unchecked Sendable {
             wipe(); return ok(style == .uds ? [0x54] : [0x54, 0xFF, 0x00])
         case 0x04: wipe(); return ok([0x44])
         case 0x21, 0x22, 0x1A:
-            if style == .uds && s != 0x22 || style == .kwp && s == 0x22 { return neg(0x11) }
-            guard let v = data[q] else { return neg(0x31) }
+            // ზოგი PSA ბლოკი UDS-ზე ლაპარაკობს, იდენტიფიკაციას კი 21/1A სერვისით იძლევა (PSA-RE)
+            guard let v = data[q] else { return neg(style == .uds && s != 0x22 || style == .kwp && s == 0x22 ? 0x11 : 0x31) }
             return ok([s + 0x40] + q.dropFirst() + v)
         default: return neg(0x11)
         }
@@ -173,7 +173,7 @@ public final class SimVehicle: @unchecked Sendable {
     func reply(req: UInt32, ext: UInt8?, payload: [UInt8]) -> [(SimECU, [[UInt8]])] {
         let functional = req == 0x7DF || req == 0x18DB33F1 || !proto.isCAN
         return ecus.compactMap { e in
-            if functional { guard e.obd else { return nil } } else { guard e.address.req == req, e.address.ext == ext else { return nil } }
+            if functional { guard e.obd || e.address.req == req else { return nil } } else { guard e.address.req == req, e.address.ext == ext else { return nil } }
             let r = e.handle(payload, functional: functional, can: proto.isCAN)
             return r.isEmpty ? nil : (e, r)
         }

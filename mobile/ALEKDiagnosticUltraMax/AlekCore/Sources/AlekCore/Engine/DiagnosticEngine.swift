@@ -31,7 +31,7 @@ public actor DiagnosticEngine {
     @discardableResult
     public func connect() async throws -> AdapterInfo {
         try await channel.open()
-        adapter = try await session.initialize()
+        adapter = try await guarded { try await self.session.initialize() }
         return adapter
     }
 
@@ -56,11 +56,10 @@ public actor DiagnosticEngine {
                 try Task.checkCancellation()
                 try await pause(wait)
                 wait *= 2
-                do {
-                    try await session.reconnect()
-                    reconnects += 1; openSession = [:]
-                    return try await f()
-                } catch is CancellationError { throw CancellationError() } catch { continue }
+                do { try await session.reconnect() } catch is CancellationError { throw CancellationError() } catch { continue }
+                reconnects += 1; openSession = [:]
+                // მხოლოდ კავშირის ახალი დაკარგვა იწვევს კიდევ ერთ ცდას; „NO DATA“ ჩვეულებრივი პასუხია
+                do { return try await f() } catch ELMFault.linkClosed { continue }
             }
             throw ELMFault.linkClosed
         }
@@ -124,20 +123,38 @@ public actor DiagnosticEngine {
         return r.max { $0.monitors.filter(\.available).count < $1.monitors.filter(\.available).count }
     }
 
+    /// ერთსა და იმავე სიას ვკითხულობთ, სანამ ორი წაკითხვა ერთმანეთს არ დაემთხვევა.
+    /// ELM327-ის სერიულ ხაზს საკონტროლო ჯამი არ აქვს, ამიტომ ერთი დაზიანებული სიმბოლო სხვა კოდს „ქმნის“.
+    /// ცარიელი სია („სუფთაა“) მიიღება მხოლოდ მაშინ, თუ არცერთ წაკითხვაში კოდი არ გამოჩნდა.
+    func agreed<T: Sendable, K: Collection & Equatable>(_ limit: Int = 5, empties: (T) -> Int = { _ in 2 }, key: (T) -> K, _ read: () async throws -> T?) async throws -> T? {
+        var seen: [K] = []
+        for _ in 0..<limit {
+            guard let v = try await read() else { if seen.isEmpty { return nil } else { continue } }
+            let k = key(v)
+            seen.append(k)
+            let n = seen.filter { $0 == k }.count
+            if k.isEmpty ? n >= empties(v) && n == seen.count : n >= 2 { return v }
+        }
+        return nil
+    }
+
     /// 03 + 07 + 0A, დაჯგუფებული ბლოკების მიხედვით
     public func obdDTCs() async throws -> [UInt32: [RawDTC]] {
         var out: [UInt32: [String: RawDTC]] = [:]
         let can = await session.proto.isCAN
         var answered = Set<UInt32>()
         for (svc, st) in [(UInt8(0x03), DTCState.confirmed), (0x07, .pending), (0x0A, .permanent)] {
-            var m = try await attempt({ try await self.session.obd([svc]) }) ?? []
-            // თუ ცნობილი ბლოკის პასუხი დაიკარგა, მას ცალკე ვეკითხებით — დაკარგული პასუხი „სისუფთავედ“ არ ითვლება
-            if can, svc != 0x0A {
-                for id in supported.keys.sorted() where !m.contains(where: { $0.source == id }) {
-                    guard let a = ECUAddress.physical(forResponse: id) else { continue }
-                    if let r = try await attempt({ try await self.session.request([svc], to: a, retries: 1) }) { m.append(ECUMessage(source: id, payload: r)) }
+            let m = try await agreed(key: { (l: [ECUMessage]) in l.map { "\($0.source):\(ELMSession.hex($0.payload))" }.sorted() }) {
+                var m = try await self.attempt({ try await self.session.obd([svc]) }) ?? []
+                // თუ ცნობილი ბლოკის პასუხი დაიკარგა, მას ცალკე ვეკითხებით — დაკარგული პასუხი „სისუფთავედ“ არ ითვლება
+                if can, svc != 0x0A {
+                    for id in self.supported.keys.sorted() where !m.contains(where: { $0.source == id }) {
+                        guard let a = ECUAddress.physical(forResponse: id) else { continue }
+                        if let r = try await self.attempt({ try await self.session.request([svc], to: a, retries: 1) }) { m.append(ECUMessage(source: id, payload: r)) }
+                    }
                 }
-            }
+                return m.isEmpty ? nil : m
+            } ?? []
             for x in m {
                 if svc == 0x03 { answered.insert(x.source) }
                 for d in DTCCodec.j1979(x.payload, can: can, state: st) {
@@ -231,6 +248,16 @@ public actor DiagnosticEngine {
 
     /// შეცდომების წაკითხვა ბლოკის პროტოკოლით; nil — ბლოკმა სია არ მოგვცა
     func readDTC(_ a: ECUAddress, _ p: ECUCandidate.Proto) async throws -> (dtcs: [RawDTC], proto: ECUCandidate.Proto)? {
+        var known = p
+        // GMLAN-ის კადრებს რიგითი ნომერი არ აქვს და დაკარგული კადრი არ ჩანს, ამიტომ „სუფთა“ პასუხს სამჯერ ვამოწმებთ
+        return try await agreed(empties: { $0.proto == .gmlan ? 3 : 2 }, key: { (r: (dtcs: [RawDTC], proto: ECUCandidate.Proto)) in r.dtcs.map(\.full).sorted() }) {
+            let r = try await self.readOnce(a, known)
+            if let r { known = r.proto }
+            return r
+        }
+    }
+
+    private func readOnce(_ a: ECUAddress, _ p: ECUCandidate.Proto) async throws -> (dtcs: [RawDTC], proto: ECUCandidate.Proto)? {
         let uds: [[UInt8]] = [[0x19, 0x02, 0xFF], [0x19, 0x02, 0x09], [0x19, 0x02, 0x08]]
         let kwp: [[UInt8]] = [[0x17, 0xFF, 0x00], [0x18, 0x00, 0xFF, 0x00], [0x18, 0x02, 0xFF, 0x00]]
         func run(_ list: [[UInt8]], session: UInt8) async throws -> [RawDTC]? {
@@ -363,6 +390,8 @@ public actor DiagnosticEngine {
             try Task.checkCancellation()
             p.found = mods.filter(\.reachable).count; p.dtcs = mods.reduce(0) { $0 + $1.dtcs.count }
             tell(.modules, 0.22 + 0.72 * Double(n) / Double(max(cand.count, 1)), c.titleKA)
+            // იმავე მოთხოვნაზე ბლოკმა უკვე უპასუხა — სხვა პასუხის მისამართი აღარ მოწმდება
+            if mods.contains(where: { $0.reachable && $0.address.req == c.address.req && $0.address.ext == c.address.ext }) { continue }
             let own = c.address.resp.flatMap { obd[$0] }
             let inOBD = c.address.resp.map { supported[$0] != nil } ?? false || own != nil
             let pr = try await present(c)
@@ -391,7 +420,8 @@ public actor DiagnosticEngine {
         }
 
         tell(.analysis, 0.96)
-        rep.modules = mods
+        var shown = Set(mods.filter(\.reachable).map(\.address.label))
+        rep.modules = mods.filter { $0.reachable || shown.insert($0.address.label).inserted }
         rep.notes = Self.notes(rep, car: car, psaExpected: cand.contains { !$0.psaIDs.isEmpty })
         rep.adapter = await session.info
         rep.reconnects = reconnects - startReconnects
@@ -432,7 +462,7 @@ public actor DiagnosticEngine {
         if m.proto != .obd {
             let q: [[UInt8]] = m.proto == .kwp ? [[0x14, 0xFF, 0x00]] : m.proto == .gmlan ? [[0x04]] : [[0x14, 0xFF, 0xFF, 0xFF]]
             for x in q {
-                do { _ = try await ask(x, m.address, ms: 1000); err = nil; break } catch ELMFault.negative(_, let c) where [0x22, 0x7E, 0x7F].contains(c) {
+                do { _ = try await ask(x, m.address, ms: 1000); err = nil; break } catch ELMFault.negative(_, let c) where [0x22, 0x7E, 0x7F, 0x80].contains(c) {
                     if await startSession(m.address, m.proto == .kwp ? 0xC0 : 0x03) { do { _ = try await ask(x, m.address, ms: 1000); err = nil; break } catch { err = error } } else { err = ELMFault.negative(service: x[0], code: c) }
                 } catch { err = error }
             }

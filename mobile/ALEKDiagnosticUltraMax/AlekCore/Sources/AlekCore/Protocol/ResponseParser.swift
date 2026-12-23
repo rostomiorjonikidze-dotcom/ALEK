@@ -67,7 +67,7 @@ public enum ResponseParser {
         if !headers { r.messages = parseNoHeaders(lines, can: proto.isCAN || proto == .auto); }
         else if isCAN { parseCAN(lines, proto: proto, ext: ext, into: &r) }
         else { r.messages = lines.compactMap { parseLegacy($0, proto: proto) } }
-        if r.messages.isEmpty, r.fault == nil { r.fault = lines.isEmpty ? .noData : .malformed(lines.first ?? "") }
+        if r.messages.isEmpty, r.frames.isEmpty, r.fault == nil { r.fault = lines.isEmpty ? .noData : .malformed(lines.first ?? "") }
         if !r.messages.isEmpty, r.fault == .noData { r.fault = nil }
         return r
     }
@@ -95,17 +95,21 @@ public enum ResponseParser {
         for l in lines {
             let c = compact(l)
             guard c.allSatisfy({ hexSet.contains($0) }) else { r.fault = r.fault ?? .malformed(l); continue }
-            // სიგრძე განსაზღვრავს იდენტიფიკატორს: 3 ნიშანი (11 ბიტი) ან 8 (29 ბიტი)
+            // 11-ბიტიანი იდენტიფიკატორი 3 ნიშანია, 29-ბიტიანი — 8. არასწორი სიგრძე ნიშნავს დაკარგულ სიმბოლოს
             let idLen: Int
-            if proto == .can29_500 || proto == .can29_250 { idLen = c.count % 2 == 0 ? 8 : 3 }
-            else if proto.isCAN { idLen = c.count % 2 == 1 ? 3 : 8 }
-            else { idLen = c.count % 2 == 1 ? 3 : 8 }
+            switch proto {
+            case .can29_500, .can29_250: idLen = 8
+            case .can11_500, .can11_250: idLen = 3
+            default: idLen = c.count % 2 == 1 ? 3 : 8
+            }
+            guard c.count % 2 == idLen % 2 else { r.fault = r.fault ?? .malformed(l); continue }
             guard c.count > idLen, let id = UInt32(c.prefix(idLen), radix: 16), let data0 = bytes(c.dropFirst(idLen)), !data0.isEmpty,
                   data0.count <= 8 || (data0[0] >> 4 == 0 && Int(data0[0]) == data0.count - 1) else {
                 r.fault = r.fault ?? .malformed(l); continue
             }
             r.frames.append((id, data0))
             let data = ext ? Array(data0.dropFirst()) : data0
+            let full = ext ? 7 : 8
             guard let pci = data.first else { continue }
             switch pci >> 4 {
             case 0:
@@ -116,7 +120,8 @@ public enum ResponseParser {
             case 1:
                 guard data.count >= 2 else { r.fault = r.fault ?? .malformed(l); continue }
                 if let old = open[id] { var o = old; o.bad = true; finish(id, o) }
-                open[id] = Assembly(total: Int(pci & 0x0F) << 8 | Int(data[1]), data: Array(data.dropFirst(2)))
+                // პირველი და შუალედური კადრები ყოველთვის სავსეა; მოკლე კადრი = დაკარგული ბაიტი
+                open[id] = Assembly(total: Int(pci & 0x0F) << 8 | Int(data[1]), data: Array(data.dropFirst(2)), bad: data.count != full)
             case 2:
                 guard var a = open[id] else { r.fault = r.fault ?? .malformed(l); continue }
                 let seq = pci & 0x0F
@@ -125,6 +130,7 @@ public enum ResponseParser {
                     a.bad = true
                 }
                 a.next = seq &+ 1
+                if data.count != full, a.total - a.data.count > data.count - 1 { a.bad = true }
                 a.data += data.dropFirst()
                 if a.data.count >= a.total { a.data = Array(a.data.prefix(a.total)); open[id] = nil; finish(id, a) } else { open[id] = a }
             default: continue                                          // FC და უცნობი კადრი

@@ -30,6 +30,7 @@ public enum Health: String, Codable, Sendable, CaseIterable, Comparable {
 public struct FoundDTC: Codable, Identifiable, Sendable, Equatable {
     public var raw: RawDTC
     public var info: DTCInfo
+    public init(raw: RawDTC, info: DTCInfo) { self.raw = raw; self.info = info }
     public var id: String { raw.raw + raw.code }
     public var health: Health {
         // მხოლოდ ძველი ან მოსალოდნელი შეცდომა — ყვითელი; დადასტურებული/აქტიური და მნიშვნელოვანი — წითელი
@@ -53,6 +54,9 @@ public struct ModuleReport: Codable, Identifiable, Sendable, Equatable {
     public var ident: [IdentItem] = []
     public var psaECU: Int?
     public var noteKA: String = ""
+    public init(id: String, address: ECUAddress, titleKA: String, zone: String, proto: ECUCandidate.Proto, reachable: Bool, dtcRead: Bool) {
+        self.id = id; self.address = address; self.titleKA = titleKA; self.zone = zone; self.proto = proto; self.reachable = reachable; self.dtcRead = dtcRead
+    }
     public var health: Health {
         guard reachable, dtcRead else { return .unknown }
         return dtcs.map(\.health).max() ?? .ok

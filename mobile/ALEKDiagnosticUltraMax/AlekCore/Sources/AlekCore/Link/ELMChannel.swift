@@ -11,6 +11,8 @@ public actor ELMChannel {
     private var ticket = 0
     private var pump: Task<Void, Never>?
     private var closed = true
+    /// კავშირის ნომერი: ძველი კავშირის დაგვიანებული „დახურვა“ ახალს არ უნდა შეეხოს
+    private var generation = 0
     private var busy = false
     private var queue: [CheckedContinuation<Void, Never>] = []
     private var onClose: (@Sendable () -> Void)?
@@ -33,33 +35,36 @@ public actor ELMChannel {
         buffer.removeAll(); waiter = nil
         let stream = try await link.open()
         closed = false
+        generation += 1
+        let g = generation
         pump = Task { [weak self] in
             for await e in stream {
                 guard let self else { return }
                 switch e {
-                case .data(let d): await self.receive(d)
-                case .closed: await self.linkClosed(); return
+                case .data(let d): await self.receive(d, g)
+                case .closed: await self.linkClosed(g); return
                 }
             }
-            await self?.linkClosed()
+            await self?.linkClosed(g)
         }
     }
 
     public func close() async {
         pump?.cancel(); pump = nil
         await link.close()
-        linkClosed(notify: false)
+        linkClosed(generation, notify: false)
     }
 
-    private func linkClosed(notify: Bool = true) {
-        guard !closed else { return }
+    private func linkClosed(_ g: Int, notify: Bool = true) {
+        guard !closed, g == generation else { return }
         closed = true
         note(false, "— კავშირი გაწყდა —")
         if let w = waiter { waiter = nil; w.resume(throwing: ELMFault.linkClosed) }
         if notify { onClose?() }
     }
 
-    private func receive(_ d: [UInt8]) {
+    private func receive(_ d: [UInt8], _ g: Int) {
+        guard g == generation else { return }
         bytesIn += d.count
         for b in d where b != 0 {            // ELM327-ის ცნობილი NUL ბაიტები იგნორირდება
             if b == 0x3E {                    // „>“

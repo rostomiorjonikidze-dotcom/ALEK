@@ -373,6 +373,9 @@ public actor ELMSession {
             try await at("ATCAF1", key: "ATCAF")
             let r = ResponseParser.parse(t, proto: proto, headers: true)
             if r.frames.isEmpty { throw r.fault ?? .noData }
+            // სია მთავრდება ცარიელი ჩანაწერით; მის გარეშე ან დაზიანებული სტრიქონით სია სრული არ არის
+            let own = r.frames.filter { $0.id == uudt && $0.data.first == 0x81 }
+            if r.fault != nil || !own.contains(where: { $0.data.count >= 4 && $0.data[1...3].allSatisfy { $0 == 0 } }) { throw r.fault ?? .malformed("GMLAN") }
             return r.frames.filter { $0.id == uudt && $0.data.first == 0x81 && $0.data.count >= 5 }.map(\.data)
         } catch {
             if (error as? ELMFault) != .linkClosed { _ = try? await at("ATCAF1", key: "ATCAF") }

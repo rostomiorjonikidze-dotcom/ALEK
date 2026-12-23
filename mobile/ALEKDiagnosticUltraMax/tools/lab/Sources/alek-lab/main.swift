@@ -7,6 +7,10 @@ func opt(_ n: String) -> String? { args.firstIndex(of: "--" + n).flatMap { args.
 let catalog = try Catalog(directory: URL(fileURLWithPath: opt("db") ?? "../../App/Resources/Database"))
 switch args.first {
 case "recordings": try Recordings.run(catalog: catalog, file: args[1], report: opt("report"), shard: opt("shard").map { let p = $0.split(separator: "/").compactMap { Int($0) }; return (p[0], p[1]) })
+case "scenarios": try await Scenarios.run(catalog, shard: opt("shard").map { let p = $0.split(separator: "/").compactMap { Int($0) }; return (p[0], p[1]) }, group: opt("group"), recordings: opt("recordings"), report: opt("report"), only: opt("only"))
+case "debug": try await DebugRun.run(catalog)
+case "decode": try DecodeServer.run(catalog)
+case "tcp": try await TCPRun.run(catalog)
 case "smoke": try await Smoke.run(catalog)
 default: print("alek-lab recordings <jsonl> [--db dir] [--report file]")
 }
