@@ -92,6 +92,14 @@ final class DiagnosisTests: XCTestCase {
         }
     }
 
+    /// მუხრუჭების ბლოკი არ შემოწმებულა: „შეგიძლია იარო“ არსად წერია
+    func testNoSafePromiseWithoutBrakes() throws {
+        var r = try report(["P0420"])
+        XCTAssertEqual(Diagnosis(r).main?.drive, .ok)
+        r.modules.append(ModuleReport(id: "abs", address: .line(0x28, .fast), titleKA: "ABS", zone: "brakes", proto: .kwp, reachable: false, dtcRead: false))
+        XCTAssertFalse(r.unchecked.isEmpty); XCTAssertEqual(Diagnosis(r).main?.drive, .careful)
+    }
+
     func testSpeed() throws {
         let codes = ["P0171", "P0174", "P0300", "P0301", "P0420", "P0299", "P0340", "P0335", "P0016", "P0113", "P0118", "P0128", "P0562", "U0100", "U0121", "U0140", "C0035", "C0040", "B0001", "B1000", "P1345", "P2463", "P0401", "P0087", "P0191", "P0505", "P2135", "P0700", "P0741", "P0606"]
         let r = try report(codes, live: at([:]) + at(["RPM": 2500])), t = Date()

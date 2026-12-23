@@ -65,6 +65,10 @@ public struct Diagnosis: Sendable, Equatable {
             let x = k(a.element), y = k(b.element)
             return x == y ? a.offset < b.offset : x.lexicographicallyPrecedes(y) == false
         }.map(\.element)
+        // მუხრუჭების ბლოკი არ შემოწმებულა ან მას შეცდომა აქვს: „შეგიძლია იარო“ დაუსაბუთებელი დაპირება იქნებოდა
+        if r.unchecked.contains(where: { $0.zone == "brakes" }) || f.codes.contains(where: { ["brakes", "steering", "airbag"].contains($0.zone) && $0.live }) {
+            for i in conclusions.indices where conclusions[i].drive == .ok { conclusions[i].drive = .careful }
+        }
         missing = f.missing
         suggestTest = f.wantsTest && r.obdResponds
     }

@@ -8,7 +8,7 @@ let catalog = try Catalog(directory: URL(fileURLWithPath: opt("db") ?? "../../Ap
 switch args.first {
 case "recordings": try Recordings.run(catalog: catalog, file: args[1], report: opt("report"), shard: opt("shard").map { let p = $0.split(separator: "/").compactMap { Int($0) }; return (p[0], p[1]) })
 case "scenarios": try await Scenarios.run(catalog, shard: opt("shard").map { let p = $0.split(separator: "/").compactMap { Int($0) }; return (p[0], p[1]) }, group: opt("group"), recordings: opt("recordings"), report: opt("report"), only: opt("only"))
-case "debug": try await DebugRun.run(catalog)
+case "debug": try await DebugRun.run(catalog, line: args.contains("kline"))
 case "diagnose": try await DiagnosisScenarios.debug(catalog, Int(args[1])!, Int(args[2])!)
 case "drives": try Drives.run(catalog, args[1], out: opt("report"))
 case "decode": try DecodeServer.run(catalog)

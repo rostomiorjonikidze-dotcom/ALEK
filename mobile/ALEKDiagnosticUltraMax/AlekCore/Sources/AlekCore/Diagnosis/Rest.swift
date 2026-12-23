@@ -31,7 +31,7 @@ extension Faults {
     }
 
     private static func drive(_ c: Facts.Code, _ p: Component) -> Conclusion.Drive {
-        if ["brakes", "steering", "airbag"].contains(c.zone) { return c.severity >= 3 ? .careful : .ok }
+        if ["brakes", "steering", "airbag"].contains(c.zone) { return .careful }
         return c.severity >= 3 ? .careful : .ok
     }
 
