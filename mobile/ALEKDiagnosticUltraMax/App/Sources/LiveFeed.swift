@@ -106,9 +106,13 @@ struct SensorDetail: View {
                     Text(r.titleKA).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
                     Text(r.text).font(.system(size: 56, weight: .bold, design: .rounded)).monospacedDigit().minimumScaleFactor(0.4).lineLimit(2).multilineTextAlignment(.center).accessibilityIdentifier("sensorValue")
                     if s.count > 1, let lo = s.map(\.v).min(), let hi = s.map(\.v).max() {
-                        Chart(s) { LineMark(x: .value("დრო", $0.t), y: .value(r.titleKA, $0.v)).interpolationMethod(.monotone).foregroundStyle(Color.accentColor) }
-                            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { _ in AxisGridLine(); AxisValueLabel(format: .dateTime.hour(.twoDigits(amPM: .omitted)).minute().second()) } }
-                            .chartYScale(domain: lo == hi ? (lo - 1)...(hi + 1) : lo...hi).frame(height: 240).card()
+                        VStack(spacing: 6) {
+                            Chart(s) { LineMark(x: .value("დრო", $0.t), y: .value(r.titleKA, $0.v)).interpolationMethod(.monotone).foregroundStyle(Color.accentColor) }
+                                .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { _ in AxisGridLine() } }
+                                .chartYScale(domain: lo == hi ? (lo - 1)...(hi + 1) : lo...hi).frame(height: 220)
+                            // მხოლოდ დასაწყისი და ბოლო: ღერძის ავტომატური წარწერები ერთმანეთს ედებოდა
+                            HStack { Text(Self.clock.string(from: s[0].t)); Spacer(); Text(Self.clock.string(from: s[s.count - 1].t)) }.font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                        }.card()
                         HStack(spacing: 12) { stat("მინიმუმი", lo, r.unit); stat("მაქსიმუმი", hi, r.unit) }
                     }
                     if r.titleKA == "დამატებითი პარამეტრი", !r.titleEN.isEmpty { InfoRow(title: "ქარხნული სახელი", value: r.titleEN).card() }
@@ -118,6 +122,7 @@ struct SensorDetail: View {
             }.padding(20)
         }.screen("სენსორი").task { await feed.resume(app) }
     }
+    private static let clock: DateFormatter = { let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm:ss"; return f }()
     private func stat(_ t: String, _ v: Double, _ u: String) -> some View {
         VStack(spacing: 4) {
             Text(t).font(.body).foregroundStyle(.secondary)
