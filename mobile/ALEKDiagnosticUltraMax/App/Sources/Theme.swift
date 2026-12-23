@@ -183,7 +183,8 @@ struct ToolTask<T: Sendable, Content: View>: View {
     @State private var error: String?
     @State private var round = 0
     var body: some View {
-        Group {
+        VStack(spacing: 14) {
+            if app.simulation { SimulationBadge() }
             if let value { content(value) } else if !app.connected {
                 NeedAdapter()
             } else if let error {

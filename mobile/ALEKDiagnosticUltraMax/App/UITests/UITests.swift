@@ -160,11 +160,11 @@ final class UITests: XCTestCase {
         launch(); demoConnect(); tab("მექანიკოსი"); shot("light-30-მექანიკოსი")
         func open(_ id: String, _ t: String) { reach(app.buttons["tool-" + id]).tap(); title(t) }
         open("search", "კოდის ძებნა"); let q = see(app.textFields["search"]); q.tap(); q.typeText("P0420"); see(app.buttons["hit-P0420"]); shot("light-31-ძებნა"); app.buttons["hit-P0420"].tap(); see(text("სავარაუდო მიზეზები"), 10); back(); back()
-        open("freeze", "შეცდომის მომენტი"); see(text("P0299"), 30); shot("light-32-მომენტი"); back()
-        open("readiness", "მზადყოფნა"); see(text("ძრავის ნათურა ანთია"), 30); shot("light-33-მზადყოფნა"); back()
-        open("monitors", "შიდა ტესტები"); see(text("დასაშვები"), 30); shot("light-34-შიდა-ტესტები"); back()
-        open("battery", "ბატარეა"); see(any("voltage"), 30); shot("light-35-ბატარეა"); back()
-        open("ident", "VIN და პროგრამა"); see(text("VF3MCYHZRJS123456"), 30); shot("light-36-VIN"); back()
+        open("freeze", "შეცდომის მომენტი"); see(text("P0299"), 30); see(any("simulation")); shot("light-32-მომენტი"); back()
+        open("readiness", "მზადყოფნა"); see(text("ძრავის ნათურა ანთია"), 30); see(any("simulation")); shot("light-33-მზადყოფნა"); back()
+        open("monitors", "შიდა ტესტები"); see(text("დასაშვები"), 30); see(any("simulation")); shot("light-34-შიდა-ტესტები"); back()
+        open("battery", "ბატარეა"); see(any("voltage"), 30); see(any("simulation")); shot("light-35-ბატარეა"); back()
+        open("ident", "VIN და პროგრამა"); see(text("VF3MCYHZRJS123456"), 30); see(any("simulation")); shot("light-36-VIN"); back()
     }
 
     func testMechanicSpecialist() {
@@ -172,7 +172,7 @@ final class UITests: XCTestCase {
         func open(_ id: String, _ t: String) { reach(app.buttons["tool-" + id]).tap(); title(t) }
         open("sweep", "ბლოკების ძებნა"); reach(app.buttons["sweepStart"]).tap(); see(app.buttons["sweepStop"]); shot("light-37-ძებნა"); app.buttons["sweepStop"].tap(); see(app.buttons["sweepStart"], 20); back()
         open("terminal", "ტერმინალი"); app.buttons["ATRV"].tap(); see(app.staticTexts.containing(NSPredicate(format: "label MATCHES %@", ".*[0-9]+[.][0-9]V.*")).firstMatch, 15)
-        let i = app.textFields["terminalInput"]; i.tap(); i.typeText("14FFFFFF"); app.buttons["terminalSend"].tap(); see(text("ეს ბრძანება დაბლოკილია")); shot("light-38-ტერმინალი"); back()
+        let i = app.textFields["terminalInput"]; i.tap(); i.typeText("14FFFFFF"); app.buttons["terminalSend"].tap(); see(text("ეს ბრძანება დაბლოკილია")); see(any("simulation")); shot("light-38-ტერმინალი"); back()
         open("adapter", "ადაპტერი"); see(text("შესაძლებლობა 100-დან")); shot("light-39-ადაპტერი"); back()
         open("log", "ჟურნალი"); see(app.buttons["shareLog"], 15); shot("light-40-ჟურნალი"); back()
         open("coverage", "მარკა: 158"); let q = app.textFields["search"]; q.tap(); q.typeText("Smart"); see(app.buttons["cover-smart"]).tap(); see(app.buttons.matching(identifier: "coverModel").firstMatch).tap(); see(text("ცნობილი ბლოკი"), 15); shot("light-41-მხარდაჭერა")

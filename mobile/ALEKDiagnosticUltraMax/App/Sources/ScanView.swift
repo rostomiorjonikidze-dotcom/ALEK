@@ -171,6 +171,7 @@ struct ZoneView: View {
         if l.count == 1 { ModuleView(report: report, moduleID: l[0].id, current: current) } else {
             ScrollView {
                 LazyVStack(spacing: 12) {
+                    if report.simulation { SimulationBadge() }
                     ForEach(l) { m in
                         NavigationLink { ModuleView(report: report, moduleID: m.id, current: current) } label: {
                             RowLabel(icon: m.health.icon, tint: m.health.color, title: m.titleKA, subtitle: m.dtcs.isEmpty ? m.health.titleKA : "შეცდომა: \(m.dtcs.count)").card()
@@ -189,6 +190,7 @@ struct PlanView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                if report.simulation { SimulationBadge() }
                 ForEach(Advisor.insights(report)) { i in
                     VStack(alignment: .leading, spacing: 6) {
                         Label(i.title, systemImage: i.health.icon).font(.headline).foregroundStyle(i.health.color)
@@ -216,6 +218,7 @@ struct DetailsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 14) {
+                if report.simulation { SimulationBadge() }
                 VStack(spacing: 14) {
                     InfoRow(title: "თარიღი", value: ReportBuilder.date(report.date))
                     if let y = report.vehicle.year { InfoRow(title: "წელი", value: String(y)) }
@@ -242,6 +245,7 @@ struct CompareView: View {
         let c = Comparison(old: old, new: new)
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                if new.simulation { SimulationBadge() }
                 Text(ReportBuilder.date(old.date) + " → " + ReportBuilder.date(new.date)).font(.body).foregroundStyle(.secondary)
                 part("ახალი", "plus.circle.fill", Health.fault.color, c.added)
                 part("გამქრალი", "checkmark.circle.fill", Health.ok.color, c.gone)

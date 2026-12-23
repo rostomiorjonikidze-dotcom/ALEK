@@ -250,6 +250,7 @@ struct SweepView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
+                if app.simulation { SimulationBadge() }
                 if !app.connected { NeedAdapter() } else if let p {
                     VStack(spacing: 14) { ProgressView(value: p); Text("მისამართების შემოწმება: \(Int(p * 100))%").font(.body) }.card()
                     Button("შეჩერება") { task?.cancel() }.buttonStyle(SoftButton()).accessibilityIdentifier("sweepStop")
@@ -283,6 +284,7 @@ struct TerminalView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
+                if app.simulation { SimulationBadge() }
                 if !app.connected { NeedAdapter() } else {
                     HStack(spacing: 10) {
                         TextField("მაგ. 010C", text: $cmd).font(.title3.monospaced()).textInputAutocapitalization(.characters).autocorrectionDisabled().submitLabel(.send).onSubmit { send(cmd) }.accessibilityIdentifier("terminalInput")

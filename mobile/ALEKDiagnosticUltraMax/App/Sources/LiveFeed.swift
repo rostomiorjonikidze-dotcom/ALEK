@@ -80,6 +80,7 @@ struct Sparkline: Shape {
 }
 
 struct SensorDetail: View {
+    @Environment(AppModel.self) private var app
     let feed: LiveFeed
     let id: String
     @AppStorage("alek_favorites") private var favorites = ""
@@ -87,6 +88,7 @@ struct SensorDetail: View {
         let r = feed.readings.first { $0.id == id }, s = feed.samples[id] ?? []
         ScrollView {
             VStack(spacing: 18) {
+                if app.simulation { SimulationBadge() }
                 if let r {
                     Text(r.titleKA).font(.title3.weight(.semibold)).multilineTextAlignment(.center)
                     Text(r.text).font(.system(size: 56, weight: .bold, design: .rounded)).monospacedDigit().minimumScaleFactor(0.4).lineLimit(2).multilineTextAlignment(.center).accessibilityIdentifier("sensorValue")
