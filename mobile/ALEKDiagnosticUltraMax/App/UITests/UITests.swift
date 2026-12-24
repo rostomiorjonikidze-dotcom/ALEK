@@ -248,7 +248,7 @@ final class UITests: XCTestCase {
                 for attempt in 1...4 {
                     var found: [String] = []
                     do {
-                        try app.performAccessibilityAudit(for: t) { i in found.append("\(n): \(i.compactDescription) — \(i.element?.label ?? "?") [\(i.element?.identifier ?? "")]"); return true }
+                        try app.performAccessibilityAudit(for: t) { i in found.append("\(n): \(i.compactDescription) — \(i.element?.label ?? "?") [\(i.element?.identifier ?? "")] \(i.detailedDescription.replacingOccurrences(of: "\n", with: " ")) \(i.element.map { "\($0.frame)" } ?? "")"); return true }
                         issues += found; print("AUDIT დასრულდა", n, t.rawValue, "ცდა", attempt); break
                     } catch let e as NSError where e.code == -56 && attempt < 4 { issues += found; print("AUDIT ვადა გავიდა", n, t.rawValue, "ცდა", attempt); sleep(3) }
                 }

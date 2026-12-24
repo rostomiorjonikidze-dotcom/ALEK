@@ -8,7 +8,7 @@ idle = ('mach_msg2_trap', 'mach_msg_trap', '__CFRunLoopServiceMachPort')
 start, last = time.time(), None
 f = tempfile.mktemp()
 def pid():
-    r = subprocess.run(['pgrep', '-f', r'ALEKDiagnostic\.app/ALEKDiagnostic$'], capture_output=True, text=True).stdout.split()
+    r = subprocess.run(['pgrep', '-f', r'CoreSimulator/Devices/.*ALEKDiagnostic\.app/ALEKDiagnostic'], capture_output=True, text=True).stdout.split()
     return r[0] if r else None
 while time.time() - start < limit * 6:
     p = pid()
