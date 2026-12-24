@@ -117,6 +117,11 @@ final class DiagnosisTests: XCTestCase {
             XCTAssertEqual(try one("C0040", make, model, year, ftb: 0x24).0.titleEN, "Brake Pedal Switch A", make)
             XCTAssertTrue(try one("C0035", make, model, year, ftb: 0x11).1.title.hasPrefix("წინა მარჯვენა"), make)
         }
+        // Peugeot, Citroën და DS სტანდარტს ორბაიტიან კოდზეც მიჰყვება: მათივე ბლოკების ცხრილში C0034 „Front right wheel speed sensor“ და C0040 „Brake pedal sensor“ წერია
+        for (make, model, year) in [("Citroën", "C4", 2015), ("Peugeot", "307", 2005), ("Opel", "Grandland X", 2019)] {
+            let r = try one("C0034", make, model, year); XCTAssertTrue(r.1.title.hasPrefix("წინა მარჯვენა"), make); XCTAssertEqual(r.1.level, .likely, make)
+            XCTAssertEqual(try one("C0040", make, model, year).0.titleEN, "Brake Pedal Switch A", make)
+        }
         // უცნობი ან ძველი სხვა მანქანა: აპი მხარეს არ იგონებს და ორივე მნიშვნელობას წერს
         for (make, model, year) in [("Subaru", "Outback", 2003), (nil, "", nil), ("Honda", "", nil)] as [(String?, String, Int?)] {
             let (i, c) = try one("C0040", make, model, year)
@@ -136,6 +141,8 @@ final class DiagnosisTests: XCTestCase {
         }
         XCTAssertEqual(try one("B0001", "Ford", "Focus", 2016, ftb: 0x1B).0.titleEN, "Driver Frontal Stage 1 Deployment Control")
         XCTAssertNil(try one("B0010", "Opel", "Grandland X", 2019, ftb: 0x13).0.unsure)
+        // PSA-ს ბალიშების ცხრილიც სტანდარტულია („Level 1 passenger's airbag line“)
+        XCTAssertEqual(try one("B0010", "Peugeot", "407", 2006).0.titleEN, "Passenger Frontal Stage 1 Deployment Control")
         // GM-ის 2014 წლიდან C0500-ის რიგი სტანდარტულია, მანამდე C0503 საჭის გამაძლიერებელი იყო
         XCTAssertTrue(try one("C0503", "Chevrolet", "Malibu", 2016).0.titleEN.contains("Left Front Wheel Speed Sensor"))
         XCTAssertTrue(try one("C0503", "Chevrolet", "Tahoe", 2005).0.titleEN.contains("Steering Assist"))

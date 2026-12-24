@@ -654,9 +654,12 @@ public final class Catalog: @unchecked Sendable {
             info = i
         }
         let general = own.map { $0.2 == make } ?? true     // ბლოკის საკუთარი აღწერა არ გვაქვს
-        if general, psaECU.isEmpty, Self.squibUnknown(d, make: make, vehicle: vehicle) {
+        if general, psaECU.isEmpty, Self.squibUnknown(d, make: make, vehicle: vehicle), try !isPSA(make, vehicle) {
             info = DTCInfo(titleKA: "უსაფრთხოების ბალიშის ან ღვედის დამჭიმის წრედი", titleEN: "Airbag or Seat Belt Pretensioner Circuit", severity: 3, source: "SAE J2012")
             info!.unsure = true
+        } else if d.code.hasPrefix("C0"), info?.source == "SAE J2012", try isPSA(make, vehicle) {
+            // PSA-ს საკუთარი ცხრილები სტანდარტს ემთხვევა: მნიშვნელობა ორბაიტიან კოდზეც სანდოა
+            info!.source = "SAE J2012, PSA"
         } else if general, let c = try chassisDTC(d, make: make, vehicle: vehicle, psa: !psaECU.isEmpty) {
             func wheel(_ s: String) -> Bool { s.range(of: "wheel speed (sensor|signal|circuit)", options: [.regularExpression, .caseInsensitive]) != nil }
             func fill(_ ka: String, _ en: String, _ source: String) throws -> DTCInfo {
@@ -691,7 +694,6 @@ public final class Catalog: @unchecked Sendable {
         if let m = make, !m.isEmpty {
             if let r = try row(m) { return (r.0, r.1, m, true) }
             if Self.isGM(m, model, y, d) {
-                if let y, y >= 2016, try !psaCars(make: m, model: model, year: y).isEmpty { return nil }
                 guard let r = try row("GM") else { return nil }
                 // საჭის, საკიდრისა და მუხრუჭის ახალი კოდები GM-მა დაახლოებით 2014 წლიდან სტანდარტს გაუტოლა
                 guard d.code >= "C0498", Self.chassisConflict(d.code) else { return (r.0, r.1, "GM", true) }
@@ -702,6 +704,12 @@ public final class Catalog: @unchecked Sendable {
         // სამბაიტიანი (UDS) კოდი თანამედროვე სტანდარტს მიჰყვება; ძველ ორბაიტიანზე გარანტია არ არის
         guard d.ftb == nil, (y ?? 0) < 2008, Self.chassisConflict(d.code), let r = try row("GM") else { return nil }
         return (r.0, r.1, "GM", false)
+    }
+    private func isPSA(_ make: String?, _ v: VehicleProfile?) throws -> Bool {
+        guard let m = make, Self.psa.contains(m) else { return false }
+        if !Self.gm.contains(m) { return true }
+        guard let v, let y = v.year, y >= 2017 else { return false }
+        return try !psaCars(make: m, model: v.model, year: y).isEmpty
     }
     /// Opel-ის ნაწილი GM-ის მანქანა არ არის: PSA-ს, Renault-ის ან Fiat-ის პლატფორმაა
     private static func isGM(_ m: String, _ model: String, _ y: Int?, _ d: RawDTC) -> Bool {
