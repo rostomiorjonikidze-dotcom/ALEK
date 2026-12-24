@@ -1,0 +1,20 @@
+Test Case '-[ALEKUnitTests.AppTests testAssets]' passed (0.027 seconds).
+MEASURE db_open_ms 5
+MEASURE dtc_search_ms 12
+Test Case '-[ALEKUnitTests.AppTests testBundledDatabase]' passed (0.889 seconds).
+Test Case '-[ALEKUnitTests.AppTests testContrast]' passed (0.014 seconds).
+Test Case '-[ALEKUnitTests.AppTests testEverySymbolExists]' passed (0.883 seconds).
+Test Case '-[ALEKUnitTests.AppTests testFavorites]' passed (0.007 seconds).
+Test Case '-[ALEKUnitTests.AppTests testIndependentEmulatorOverTCP]' passed (3.257 seconds).
+Test Case '-[ALEKUnitTests.AppTests testInterfaceIsGeorgian]' passed (0.054 seconds).
+Test Case '-[ALEKUnitTests.AppTests testLiveFeedLimits]' passed (1.274 seconds).
+MEASURE memory_mb_after_1_scan 35 after_7_scans 35
+Test Case '-[ALEKUnitTests.AppTests testMemoryStaysBounded]' passed (122.589 seconds).
+MEASURE main_thread_max_gap_ms 30
+Test Case '-[ALEKUnitTests.AppTests testScanClearHistoryAndMainThread]' passed (20.904 seconds).
+Test Case '-[ALEKUnitTests.AppTests testSensorWindowTakesOverReading]' passed (3.693 seconds).
+Test Case '-[ALEKUnitTests.AppTests testUARTRanking]' passed (0.005 seconds).
+	 Executed 12 tests, with 0 failures (0 unexpected) in 153.595 (153.610) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 153.595 (153.612) seconds
+	 Executed 12 tests, with 0 failures (0 unexpected) in 153.595 (153.616) seconds
+** TEST SUCCEEDED **

@@ -1,0 +1,97 @@
+ 61M	build/Build/Products/Release-iphoneos/ALEKDiagnostic.app
+build/Build/Products/Release-iphoneos/ALEKDiagnostic.app/ALEKDiagnostic: Mach-O 64-bit executable arm64
+AlekCore.sqlite
+ALEKDiagnostic
+AlekGPL.sqlite
+AlekOpen.sqlite
+AlekSignals.sqlite
+AlekVehicles.sqlite
+AppIcon60x60@2x.png
+AppIcon76x76@2x~ipad.png
+Assets.car
+Info.plist
+PkgInfo
+PrivacyInfo.xcprivacy
+{
+  "BuildMachineOSBuild" => "24H241"
+  "CFBundleDevelopmentRegion" => "ka"
+  "CFBundleDisplayName" => "ALEK"
+  "CFBundleExecutable" => "ALEKDiagnostic"
+  "CFBundleIcons" => {
+    "CFBundleAlternateIcons" => {
+      "AppIconLight" => {
+        "CFBundleIconName" => "AppIconLight"
+      }
+    }
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIcons~ipad" => {
+    "CFBundleAlternateIcons" => {
+      "AppIconLight" => {
+        "CFBundleIconName" => "AppIconLight"
+      }
+    }
+    "CFBundlePrimaryIcon" => {
+      "CFBundleIconFiles" => [
+        0 => "AppIcon60x60"
+        1 => "AppIcon76x76"
+      ]
+      "CFBundleIconName" => "AppIcon"
+    }
+  }
+  "CFBundleIdentifier" => "best.alek.diagnosticmobile"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+  "CFBundleLocalizations" => [
+    0 => "ka"
+  ]
+  "CFBundleName" => "ALEK DIAGNOSTIC"
+  "CFBundlePackageType" => "APPL"
+  "CFBundleShortVersionString" => "9.3"
+  "CFBundleSupportedPlatforms" => [
+    0 => "iPhoneOS"
+  ]
+  "CFBundleVersion" => "930"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+  "DTPlatformBuild" => "22F76"
+  "DTPlatformName" => "iphoneos"
+  "DTPlatformVersion" => "18.5"
+  "DTSDKBuild" => "22F76"
+  "DTSDKName" => "iphoneos18.5"
+  "DTXcode" => "1640"
+  "DTXcodeBuild" => "16F6"
+  "ITSAppUsesNonExemptEncryption" => 0
+  "LSRequiresIPhoneOS" => 1
+  "MinimumOSVersion" => "17.0"
+  "NSAccentColorName" => "AccentColor"
+  "NSBluetoothAlwaysUsageDescription" => "Bluetooth საჭიროა ELM327 დიაგნოსტიკურ ადაპტერთან დასაკავშირებლად."
+  "NSLocalNetworkUsageDescription" => "ლოკალური ქსელი საჭიროა Wi‑Fi ELM327 ადაპტერთან დასაკავშირებლად."
+  "UIApplicationSceneManifest" => {
+    "UIApplicationSupportsMultipleScenes" => 0
+  }
+  "UIDeviceFamily" => [
+    0 => 1
+    1 => 2
+  ]
+  "UILaunchScreen" => {
+    "UIColorName" => "LaunchBackground"
+    "UIImageName" => "LaunchLogo"
+    "UIImageRespectsSafeAreaInsets" => 1
+  }
+  "UIRequiredDeviceCapabilities" => [
+    0 => "arm64"
+  ]
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationPortrait"
+  ]
+  "UISupportedInterfaceOrientations~ipad" => [
+    0 => "UIInterfaceOrientationPortrait"
+    1 => "UIInterfaceOrientationPortraitUpsideDown"
+    2 => "UIInterfaceOrientationLandscapeLeft"
+    3 => "UIInterfaceOrientationLandscapeRight"
+  ]
+}

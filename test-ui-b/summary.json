@@ -1,0 +1,42 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "x86_64",
+        "deviceId" : "7D08348F-A0F4-4DB4-B77B-34A69E5594E3",
+        "deviceName" : "ALEK iPhone 15",
+        "modelName" : "iPhone 15",
+        "osBuildNumber" : "22G86",
+        "osVersion" : "18.6",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 0,
+      "passedTests" : 6,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "ALEKDiagnostic · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 0,
+  "finishTime" : 1798085897.105,
+  "passedTests" : 6,
+  "result" : "Passed",
+  "skippedTests" : 0,
+  "startTime" : 1798084899.983,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+
+  ],
+  "title" : "Test - ALEKDiagnostic",
+  "topInsights" : [
+
+  ],
+  "totalTestCount" : 6
+}

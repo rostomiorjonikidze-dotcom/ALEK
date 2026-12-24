@@ -1,0 +1,33 @@
+AUDIT ვადა გავიდა შედეგი 131072 ცდა 1 []
+AUDIT დასრულდა შედეგი 131072 ცდა 2
+AUDIT დასრულდა შედეგი 4 ცდა 1
+AUDIT დასრულდა შედეგი 8 ცდა 1
+AUDIT დასრულდა მთავარი 131072 ცდა 1
+AUDIT დასრულდა მთავარი 4 ცდა 1
+AUDIT დასრულდა მთავარი 8 ცდა 1
+AUDIT დასრულდა ისტორია 131072 ცდა 1
+AUDIT დასრულდა ისტორია 4 ცდა 1
+AUDIT დასრულდა ისტორია 8 ცდა 1
+AUDIT დასრულდა მექანიკოსი 131072 ცდა 1
+AUDIT დასრულდა მექანიკოსი 4 ცდა 1
+AUDIT დასრულდა მექანიკოსი 8 ცდა 1
+AUDIT დასრულდა დასკვნები 131072 ცდა 1
+AUDIT დასრულდა დასკვნები 4 ცდა 1
+AUDIT დასრულდა დასკვნები 8 ცდა 1
+AUDIT დასრულდა დასკვნა 131072 ცდა 1
+AUDIT დასრულდა დასკვნა 4 ცდა 1
+AUDIT დასრულდა დასკვნა 8 ცდა 1
+AUDIT დასრულდა სენსორები 131072 ცდა 1
+AUDIT დასრულდა სენსორები 4 ცდა 1
+AUDIT დასრულდა სენსორები 8 ცდა 1
+AUDIT დასრულდა პარამეტრები 131072 ცდა 1
+AUDIT დასრულდა პარამეტრები 4 ცდა 1
+AUDIT დასრულდა პარამეტრები 8 ცდა 1
+AUDIT დასრულდა მთავარი, K-Line 131072 ცდა 1
+AUDIT დასრულდა მთავარი, K-Line 4 ცდა 1
+AUDIT დასრულდა მთავარი, K-Line 8 ცდა 1
+Test Case '-[ALEKUITests.UITests testAccessibilityAudit]' passed (334.806 seconds).
+	 Executed 1 test, with 0 failures (0 unexpected) in 334.806 (334.808) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 334.806 (334.811) seconds
+	 Executed 1 test, with 0 failures (0 unexpected) in 334.806 (334.814) seconds
+** TEST EXECUTE SUCCEEDED **

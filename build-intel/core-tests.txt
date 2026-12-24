@@ -1,0 +1,190 @@
+Building for debugging...
+[0/7] Write sources
+[2/7] /Users/runner/work/ALEK/ALEK/mobile/ALEKDiagnosticUltraMax/AlekCore/.build/x86_64-apple-macosx/debug/AlekCorePackageTests.derived/runner.swift
+[3/7] Write sources
+[4/7] Write swift-version--79AA4F9932D1E87A.txt
+[6/30] Emitting module AlekCore
+[7/30] Compiling AlekCore DiagnosticEngine.swift
+[8/30] Compiling AlekCore LineScan.swift
+[9/30] Compiling AlekCore LiveSelection.swift
+[10/30] Compiling AlekCore Models.swift
+[11/30] Compiling AlekCore ReportBuilder.swift
+[12/30] Compiling AlekCore ByteLink.swift
+[13/30] Compiling AlekCore ELMChannel.swift
+[14/30] Compiling AlekCore Diagnosis.swift
+[15/30] Compiling AlekCore Faults.swift
+[16/30] Compiling AlekCore Rest.swift
+[17/30] Compiling AlekCore Snapshot.swift
+[18/30] Compiling AlekCore Advisor.swift
+[19/30] Compiling AlekCore Coverage.swift
+[20/30] Compiling AlekCore DTCDetails.swift
+[21/30] Compiling AlekCore BodyType.swift
+[22/30] Compiling AlekCore CarSpots.swift
+[23/30] Compiling AlekCore Catalog.swift
+[24/30] Compiling AlekCore SQLite.swift
+[25/30] Compiling AlekCore SignalDecoder.swift
+[26/30] Compiling AlekCore Store.swift
+[27/30] Compiling AlekCore VIN.swift
+[28/30] Compiling AlekCore Components.swift
+[29/37] Compiling AlekCore ELMSession.swift
+[30/37] Compiling AlekCore ResponseParser.swift
+[31/37] Compiling AlekCore Services.swift
+[32/37] Compiling AlekCore TP20.swift
+[33/37] Compiling AlekCore SimBuilder.swift
+[34/37] Compiling AlekCore SimELM.swift
+[35/37] Compiling AlekCore SimVehicle.swift
+[36/40] Emitting module AlekCoreTests
+[37/40] Compiling AlekCoreTests DiagnosisTests.swift
+[38/40] Compiling AlekCoreTests CoreTests.swift
+[39/42] Compiling AlekCorePackageTests runner.swift
+[40/42] Emitting module AlekCorePackageTests
+[40/42] Write Objects.LinkFileList
+[41/42] Linking AlekCorePackageTests
+Build complete! (139.43s)
+Test Suite 'All tests' started at 2026-12-24 04:20:49.539.
+Test Suite 'AlekCorePackageTests.xctest' started at 2026-12-24 04:20:49.542.
+Test Suite 'CoreTests' started at 2026-12-24 04:20:49.542.
+Test Case '-[AlekCoreTests.CoreTests testABSOverAdapterCable]' started.
+Test Case '-[AlekCoreTests.CoreTests testABSOverAdapterCable]' passed (1.502 seconds).
+Test Case '-[AlekCoreTests.CoreTests testBlocksThatAnswerOnlySharedRequests]' started.
+Test Case '-[AlekCoreTests.CoreTests testBlocksThatAnswerOnlySharedRequests]' passed (1.157 seconds).
+Test Case '-[AlekCoreTests.CoreTests testBodyTypes]' started.
+Test Case '-[AlekCoreTests.CoreTests testBodyTypes]' passed (0.004 seconds).
+Test Case '-[AlekCoreTests.CoreTests testBodyTypesOfPriorityMakes]' started.
+Test Case '-[AlekCoreTests.CoreTests testBodyTypesOfPriorityMakes]' passed (0.033 seconds).
+Test Case '-[AlekCoreTests.CoreTests testCarSpots]' started.
+Test Case '-[AlekCoreTests.CoreTests testCarSpots]' passed (0.001 seconds).
+Test Case '-[AlekCoreTests.CoreTests testCatalog]' started.
+Test Case '-[AlekCoreTests.CoreTests testCatalog]' passed (0.099 seconds).
+Test Case '-[AlekCoreTests.CoreTests testChryslerReplyAddresses]' started.
+Test Case '-[AlekCoreTests.CoreTests testChryslerReplyAddresses]' passed (0.002 seconds).
+Test Case '-[AlekCoreTests.CoreTests testClassifyNeedsRealWords]' started.
+Test Case '-[AlekCoreTests.CoreTests testClassifyNeedsRealWords]' passed (0.008 seconds).
+Test Case '-[AlekCoreTests.CoreTests testClearNeedsConfirmation]' started.
+Test Case '-[AlekCoreTests.CoreTests testClearNeedsConfirmation]' passed (0.601 seconds).
+Test Case '-[AlekCoreTests.CoreTests testCloneWithoutLineCommands]' started.
+Test Case '-[AlekCoreTests.CoreTests testCloneWithoutLineCommands]' passed (0.122 seconds).
+Test Case '-[AlekCoreTests.CoreTests testCoreBlocksAlwaysListed]' started.
+Test Case '-[AlekCoreTests.CoreTests testCoreBlocksAlwaysListed]' passed (1.146 seconds).
+Test Case '-[AlekCoreTests.CoreTests testCoverageCountsOnce]' started.
+Test Case '-[AlekCoreTests.CoreTests testCoverageCountsOnce]' passed (0.245 seconds).
+Test Case '-[AlekCoreTests.CoreTests testCSVInjection]' started.
+Test Case '-[AlekCoreTests.CoreTests testCSVInjection]' passed (0.000 seconds).
+Test Case '-[AlekCoreTests.CoreTests testDemoScan]' started.
+Test Case '-[AlekCoreTests.CoreTests testDemoScan]' passed (0.748 seconds).
+Test Case '-[AlekCoreTests.CoreTests testDieselReadiness]' started.
+Test Case '-[AlekCoreTests.CoreTests testDieselReadiness]' passed (0.000 seconds).
+Test Case '-[AlekCoreTests.CoreTests testDTCCodes]' started.
+Test Case '-[AlekCoreTests.CoreTests testDTCCodes]' passed (0.001 seconds).
+Test Case '-[AlekCoreTests.CoreTests testEveryDTCIsGeorgian]' started.
+Test Case '-[AlekCoreTests.CoreTests testEveryDTCIsGeorgian]' passed (1.205 seconds).
+Test Case '-[AlekCoreTests.CoreTests testEveryPSACarKnowsItsABS]' started.
+Test Case '-[AlekCoreTests.CoreTests testEveryPSACarKnowsItsABS]' passed (1.269 seconds).
+Test Case '-[AlekCoreTests.CoreTests testExtraSources]' started.
+Test Case '-[AlekCoreTests.CoreTests testExtraSources]' passed (0.060 seconds).
+Test Case '-[AlekCoreTests.CoreTests testFaultTokens]' started.
+Test Case '-[AlekCoreTests.CoreTests testFaultTokens]' passed (0.000 seconds).
+Test Case '-[AlekCoreTests.CoreTests testISOTPInterleaved]' started.
+Test Case '-[AlekCoreTests.CoreTests testISOTPInterleaved]' passed (0.001 seconds).
+Test Case '-[AlekCoreTests.CoreTests testLegacyChecksum]' started.
+Test Case '-[AlekCoreTests.CoreTests testLegacyChecksum]' passed (0.000 seconds).
+Test Case '-[AlekCoreTests.CoreTests testLineOnlyScan]' started.
+Test Case '-[AlekCoreTests.CoreTests testLineOnlyScan]' passed (0.595 seconds).
+Test Case '-[AlekCoreTests.CoreTests testLineSweepAndLostLink]' started.
+Test Case '-[AlekCoreTests.CoreTests testLineSweepAndLostLink]' passed (4.352 seconds).
+Test Case '-[AlekCoreTests.CoreTests testLostFrameIsIncomplete]' started.
+Test Case '-[AlekCoreTests.CoreTests testLostFrameIsIncomplete]' passed (0.000 seconds).
+Test Case '-[AlekCoreTests.CoreTests testLostProbeReply]' started.
+Test Case '-[AlekCoreTests.CoreTests testLostProbeReply]' passed (13.488 seconds).
+Test Case '-[AlekCoreTests.CoreTests testMakeSpecificCodes]' started.
+Test Case '-[AlekCoreTests.CoreTests testMakeSpecificCodes]' passed (0.024 seconds).
+Test Case '-[AlekCoreTests.CoreTests testMemoryOfLongLog]' started.
+Test Case '-[AlekCoreTests.CoreTests testMemoryOfLongLog]' passed (1.095 seconds).
+Test Case '-[AlekCoreTests.CoreTests testMode06]' started.
+Test Case '-[AlekCoreTests.CoreTests testMode06]' passed (0.000 seconds).
+Test Case '-[AlekCoreTests.CoreTests testNewSmartHasNoOldSignals]' started.
+Test Case '-[AlekCoreTests.CoreTests testNewSmartHasNoOldSignals]' passed (0.001 seconds).
+Test Case '-[AlekCoreTests.CoreTests testOEMPackage]' started.
+Test Case '-[AlekCoreTests.CoreTests testOEMPackage]' passed (0.023 seconds).
+Test Case '-[AlekCoreTests.CoreTests testOldReportsStillOpen]' started.
+Test Case '-[AlekCoreTests.CoreTests testOldReportsStillOpen]' passed (0.001 seconds).
+Test Case '-[AlekCoreTests.CoreTests testOldReportStillOpens]' started.
+Test Case '-[AlekCoreTests.CoreTests testOldReportStillOpens]' passed (0.002 seconds).
+Test Case '-[AlekCoreTests.CoreTests testParallelTasksDoNotMixAddresses]' started.
+Test Case '-[AlekCoreTests.CoreTests testParallelTasksDoNotMixAddresses]' passed (1.141 seconds).
+Test Case '-[AlekCoreTests.CoreTests testParkingBrakeDoesNotHideABS]' started.
+Test Case '-[AlekCoreTests.CoreTests testParkingBrakeDoesNotHideABS]' passed (0.256 seconds).
+Test Case '-[AlekCoreTests.CoreTests testPermanentLossThrows]' started.
+Test Case '-[AlekCoreTests.CoreTests testPermanentLossThrows]' passed (0.347 seconds).
+Test Case '-[AlekCoreTests.CoreTests testProbePages]' started.
+Test Case '-[AlekCoreTests.CoreTests testProbePages]' passed (0.136 seconds).
+Test Case '-[AlekCoreTests.CoreTests testPSAGenerationFollowsYear]' started.
+Test Case '-[AlekCoreTests.CoreTests testPSAGenerationFollowsYear]' passed (0.101 seconds).
+Test Case '-[AlekCoreTests.CoreTests testRealFreezeFrames]' started.
+Test Case '-[AlekCoreTests.CoreTests testRealFreezeFrames]' passed (0.006 seconds).
+Test Case '-[AlekCoreTests.CoreTests testReconnectKeepsResult]' started.
+Test Case '-[AlekCoreTests.CoreTests testReconnectKeepsResult]' passed (1.216 seconds).
+Test Case '-[AlekCoreTests.CoreTests testRenaultClimateIsNotABS]' started.
+Test Case '-[AlekCoreTests.CoreTests testRenaultClimateIsNotABS]' passed (0.001 seconds).
+Test Case '-[AlekCoreTests.CoreTests testRenaultExtendedData]' started.
+Test Case '-[AlekCoreTests.CoreTests testRenaultExtendedData]' passed (0.001 seconds).
+Test Case '-[AlekCoreTests.CoreTests testSAEFormulas]' started.
+Test Case '-[AlekCoreTests.CoreTests testSAEFormulas]' passed (0.001 seconds).
+Test Case '-[AlekCoreTests.CoreTests testSearchFindsUnknownBlockAndAvoidsAlarm]' started.
+Test Case '-[AlekCoreTests.CoreTests testSearchFindsUnknownBlockAndAvoidsAlarm]' passed (0.837 seconds).
+Test Case '-[AlekCoreTests.CoreTests testSourcesUnited]' started.
+Test Case '-[AlekCoreTests.CoreTests testSourcesUnited]' passed (1.075 seconds).
+Test Case '-[AlekCoreTests.CoreTests testStoreRoundTripAndCorruption]' started.
+Test Case '-[AlekCoreTests.CoreTests testStoreRoundTripAndCorruption]' passed (0.652 seconds).
+Test Case '-[AlekCoreTests.CoreTests testTerminalBlocksWrites]' started.
+Test Case '-[AlekCoreTests.CoreTests testTerminalBlocksWrites]' passed (0.001 seconds).
+Test Case '-[AlekCoreTests.CoreTests testTP20RealTrace]' started.
+Test Case '-[AlekCoreTests.CoreTests testTP20RealTrace]' passed (0.008 seconds).
+Test Case '-[AlekCoreTests.CoreTests testUnreachedABSIsGreyNotHidden]' started.
+Test Case '-[AlekCoreTests.CoreTests testUnreachedABSIsGreyNotHidden]' passed (0.741 seconds).
+Test Case '-[AlekCoreTests.CoreTests testV8Migration]' started.
+Test Case '-[AlekCoreTests.CoreTests testV8Migration]' passed (0.002 seconds).
+Test Case '-[AlekCoreTests.CoreTests testVAGAndClass2Codes]' started.
+Test Case '-[AlekCoreTests.CoreTests testVAGAndClass2Codes]' passed (0.001 seconds).
+Test Case '-[AlekCoreTests.CoreTests testVIN]' started.
+Test Case '-[AlekCoreTests.CoreTests testVIN]' passed (0.001 seconds).
+Test Case '-[AlekCoreTests.CoreTests testWorksWithoutExtraFiles]' started.
+Test Case '-[AlekCoreTests.CoreTests testWorksWithoutExtraFiles]' passed (0.010 seconds).
+Test Case '-[AlekCoreTests.CoreTests testYears]' started.
+Test Case '-[AlekCoreTests.CoreTests testYears]' passed (0.002 seconds).
+Test Suite 'CoreTests' passed at 2026-12-24 04:21:23.870.
+	 Executed 54 tests, with 0 failures (0 unexpected) in 34.322 (34.328) seconds
+Test Suite 'DiagnosisTests' started at 2026-12-24 04:21:23.870.
+Test Case '-[AlekCoreTests.DiagnosisTests testChargingAndRoots]' started.
+Test Case '-[AlekCoreTests.DiagnosisTests testChargingAndRoots]' passed (0.026 seconds).
+Test Case '-[AlekCoreTests.DiagnosisTests testChassisCodesNameTheRightWheel]' started.
+Test Case '-[AlekCoreTests.DiagnosisTests testChassisCodesNameTheRightWheel]' passed (0.532 seconds).
+Test Case '-[AlekCoreTests.DiagnosisTests testEveryCodeIsExplained]' started.
+Test Case '-[AlekCoreTests.DiagnosisTests testEveryCodeIsExplained]' passed (0.483 seconds).
+Test Case '-[AlekCoreTests.DiagnosisTests testGuidedEngineTest]' started.
+Test Case '-[AlekCoreTests.DiagnosisTests testGuidedEngineTest]' passed (5.952 seconds).
+Test Case '-[AlekCoreTests.DiagnosisTests testNoSafePromiseWithoutBrakes]' started.
+Test Case '-[AlekCoreTests.DiagnosisTests testNoSafePromiseWithoutBrakes]' passed (0.017 seconds).
+Test Case '-[AlekCoreTests.DiagnosisTests testOldHistoryAndGarbage]' started.
+Test Case '-[AlekCoreTests.DiagnosisTests testOldHistoryAndGarbage]' passed (1.624 seconds).
+Test Case '-[AlekCoreTests.DiagnosisTests testRealWorldFalseAlarms]' started.
+Test Case '-[AlekCoreTests.DiagnosisTests testRealWorldFalseAlarms]' passed (0.004 seconds).
+Test Case '-[AlekCoreTests.DiagnosisTests testSameCodeDifferentCause]' started.
+Test Case '-[AlekCoreTests.DiagnosisTests testSameCodeDifferentCause]' passed (0.018 seconds).
+Test Case '-[AlekCoreTests.DiagnosisTests testSensorCodeAgainstLiveValue]' started.
+Test Case '-[AlekCoreTests.DiagnosisTests testSensorCodeAgainstLiveValue]' passed (0.017 seconds).
+Test Case '-[AlekCoreTests.DiagnosisTests testSpeed]' started.
+Test Case '-[AlekCoreTests.DiagnosisTests testSpeed]' passed (0.839 seconds).
+Test Case '-[AlekCoreTests.DiagnosisTests testStandardTextWins]' started.
+Test Case '-[AlekCoreTests.DiagnosisTests testStandardTextWins]' passed (0.006 seconds).
+Test Suite 'DiagnosisTests' passed at 2026-12-24 04:21:33.389.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 9.517 (9.519) seconds
+Test Suite 'AlekCorePackageTests.xctest' passed at 2026-12-24 04:21:33.389.
+	 Executed 65 tests, with 0 failures (0 unexpected) in 43.840 (43.847) seconds
+Test Suite 'All tests' passed at 2026-12-24 04:21:33.389.
+	 Executed 65 tests, with 0 failures (0 unexpected) in 43.840 (43.850) seconds
+SPEED 30 კოდი: 166.16899967193604 მწმ
+◇ Test run started.
+↳ Testing Library Version: 124.4
+↳ Target Platform: x86_64-apple-macos14.0
+✔ Test run with 0 tests passed after 0.001 seconds.

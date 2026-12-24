@@ -1,0 +1,46 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "x86_64",
+        "deviceId" : "617CC57E-57C5-4BAD-BDE6-0F8494B0DF0C",
+        "deviceName" : "ALEK iPhone 15",
+        "modelName" : "iPhone 15",
+        "osBuildNumber" : "22G86",
+        "osVersion" : "18.6",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 0,
+      "passedTests" : 12,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "ALEKDiagnostic · Built with macOS 15.8.3",
+  "expectedFailures" : 0,
+  "failedTests" : 0,
+  "finishTime" : 1798085230.181,
+  "passedTests" : 12,
+  "result" : "Passed",
+  "skippedTests" : 0,
+  "startTime" : 1798084571.285,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+
+  ],
+  "title" : "Test - ALEKDiagnostic",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "80% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 113.52s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 12
+}

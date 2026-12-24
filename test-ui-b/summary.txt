@@ -1,0 +1,10 @@
+Test Case '-[ALEKUITests.UITests testDiagnosis]' passed (284.107 seconds).
+Test Case '-[ALEKUITests.UITests testExtendedSensors]' passed (56.184 seconds).
+Test Case '-[ALEKUITests.UITests testHistory]' passed (67.447 seconds).
+Test Case '-[ALEKUITests.UITests testSensors]' passed (300.079 seconds).
+Test Case '-[ALEKUITests.UITests testUncheckedABS]' passed (211.497 seconds).
+Test Case '-[ALEKUITests.UITests testVehiclePicker]' passed (61.364 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 980.678 (980.708) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 980.678 (980.721) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 980.678 (980.736) seconds
+** TEST EXECUTE SUCCEEDED **

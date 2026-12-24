@@ -1,0 +1,11 @@
+Test Case '-[ALEKUITests.UITests testAdapterSheet]' passed (168.874 seconds).
+Test Case '-[ALEKUITests.UITests testLargestText]' passed (153.934 seconds).
+/Users/runner/work/ALEK/ALEK/mobile/ALEKDiagnosticUltraMax/App/UITests/UITests.swift:278: Test Case '-[ALEKUITests.UITests testLaunchTime]' measured [Duration (AppLaunch), s] average: 5.425, relative standard deviation: 6.798%, values: [5.607876, 4.754994, 5.440330, 5.452080, 5.868475], performanceMetricID:com.apple.dt.XCTMetric_ApplicationLaunch-AppLaunch.duration, baselineName: "", baselineAverage: , polarity: prefers smaller, maxPercentRegression: 10.000%, maxPercentRelativeStandardDeviation: 10.000%, maxRegression: 0.000, maxStandardDeviation: 0.000
+Test Case '-[ALEKUITests.UITests testLaunchTime]' passed (57.665 seconds).
+Test Case '-[ALEKUITests.UITests testMechanicSpecialist]' passed (223.572 seconds).
+Test Case '-[ALEKUITests.UITests testMechanicTools]' passed (200.068 seconds).
+Test Case '-[ALEKUITests.UITests testSettings]' passed (73.921 seconds).
+	 Executed 6 tests, with 0 failures (0 unexpected) in 878.034 (878.050) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 878.034 (878.066) seconds
+	 Executed 6 tests, with 0 failures (0 unexpected) in 878.034 (878.086) seconds
+** TEST EXECUTE SUCCEEDED **
