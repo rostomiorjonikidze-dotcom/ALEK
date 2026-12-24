@@ -176,6 +176,7 @@ final class UITests: XCTestCase {
     /// ძველი მანქანა K-Line-ით: ABS და ბალიშები ნაცრისფრად და მიზეზით ჩანს, გადამყვანით კი ABS იკითხება
     func testUncheckedABS() {
         launch("light", ["-kline"]); demoScan()
+        reach(app.buttons["zone-brakes"])     // დასკვნა თავშია, ბლოკები კი ქვემოთ
         XCTAssertTrue(app.buttons["zone-brakes"].label.contains("არ შემოწმებულა") || app.buttons["zone-brakes"].label.contains("მიუწვდომელია"), app.buttons["zone-brakes"].label)
         shot("light-18-ABS-არ-შემოწმებულა"); reach(app.buttons["unchecked"]).tap(); title("არ შემოწმებულა"); see(text("Adapter 1")); see(text("Adapter 2")); shot("light-19-რატომ")
         reach(app.buttons["lineScan"]); shot("light-20-გადამყვანი"); back()

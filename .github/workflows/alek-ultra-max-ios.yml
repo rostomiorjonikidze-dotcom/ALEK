@@ -114,6 +114,7 @@ jobs:
       - name: ტესტი
         run: |
           set -o pipefail
+          python3 tools/xcode/hang.py 150 &
           xcodebuild -project ALEKDiagnostic.xcodeproj -scheme ALEKDiagnostic -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath build -only-testing:ALEKUITests/UITests/testAccessibilityAudit CODE_SIGNING_ALLOWED=NO test > out/log.txt 2>&1 || F=1
           grep -E "error:|Test Case.*(passed|failed|skipped)|AUDIT|Executed|\*\* " out/log.txt | cut -c1-600 | tee out/summary.txt
           tail -c 1000000 out/log.txt > out/log-tail.txt; rm -f out/log.txt

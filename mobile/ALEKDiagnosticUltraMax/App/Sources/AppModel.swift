@@ -119,9 +119,12 @@ final class AppModel {
     }
 
     func connectDemo() async {
-        guard let c = catalog else { return }
+        guard let c = catalog, link != .connecting else { return }
+        await disconnect()
+        link = .connecting; linkName = "დემო ადაპტერი"     // შეხებას პასუხი მაშინვე აქვს
         do {
-            let (v, p) = try await Task.detached { try SimBuilder.demo(catalog: c) }.value
+            let (v, p) = try await Task.detached(priority: .userInitiated) { try SimBuilder.demo(catalog: c) }.value
+            guard link == .connecting else { return }     // მომხმარებელმა გააუქმა
             var a = AdapterProfile.genuine22, car = v, prof = p
             // ტესტისთვის: ძველი მანქანა K-Line-ით, გადამყვანის გარეშე ან ABS-ის გადამყვანით
             let args = ProcessInfo.processInfo.arguments
@@ -129,7 +132,7 @@ final class AppModel {
             a.latency = 0.012
             demoCar = prof; demoSim = car
             await connect(SimELM(vehicle: car, profile: a))
-        } catch { show("დემო რეჟიმი ვერ ჩაირთო", error) }
+        } catch { link = .off; show("დემო რეჟიმი ვერ ჩაირთო", error) }
     }
 
     private func connect(_ l: any ByteLink, quiet: Bool = false) async {
