@@ -14,6 +14,8 @@ public struct DTCInfo: Sendable, Equatable, Codable {
     public var source: String
     /// სტანდარტული (SAE) აღწერა, თუ სათაური მწარმოებლისაა
     public var standardEN: String?, standardKA: String?
+    /// კოდს ორი მნიშვნელობა აქვს და მარკა ან წელი არჩევანს არ გვაძლევს
+    public var unsure: Bool?
     /// მთავარი ტექსტი: P0, P2, U0… კოდის მნიშვნელობას სტანდარტი განსაზღვრავს; ქარხნული სათაური („ნარევის მართვა“) დამატებითია
     public var mainKA: String { standardKA ?? titleKA }
     public var factoryKA: String? { standardKA == nil || standardKA == titleKA ? nil : titleKA }
@@ -651,6 +653,25 @@ public final class Catalog: @unchecked Sendable {
             i.titleEN = o.1; i.source = o.2
             info = i
         }
+        let general = own.map { $0.2 == make } ?? true     // ბლოკის საკუთარი აღწერა არ გვაქვს
+        if general, psaECU.isEmpty, Self.squibUnknown(d, make: make, vehicle: vehicle) {
+            info = DTCInfo(titleKA: "უსაფრთხოების ბალიშის ან ღვედის დამჭიმის წრედი", titleEN: "Airbag or Seat Belt Pretensioner Circuit", severity: 3, source: "SAE J2012")
+            info!.unsure = true
+        } else if general, let c = try chassisDTC(d, make: make, vehicle: vehicle, psa: !psaECU.isEmpty) {
+            func wheel(_ s: String) -> Bool { s.range(of: "wheel speed (sensor|signal|circuit)", options: [.regularExpression, .caseInsensitive]) != nil }
+            func fill(_ ka: String, _ en: String, _ source: String) throws -> DTCInfo {
+                // მიზეზები და ნიშნები იგივეა, რაც სტანდარტულ სენსორის კოდზე
+                var i = try wheel(en) && d.code != "C0031" ? dtc(RawDTC(code: "C0031", raw: "", states: []), make: nil) : DTCInfo(titleKA: ka, titleEN: en, severity: Self.severity(en), source: source)
+                i.titleKA = ka; i.titleEN = en; i.source = source; i.components = []; i.related = []; i.standardEN = nil; i.standardKA = nil
+                return i
+            }
+            if c.sure { info = try fill(c.ka, c.en, c.source) } else if let s = info {
+                if wheel(c.en), wheel(s.titleEN) { info = try fill("ბორბლის სიჩქარის სენსორის წრედი", "Wheel Speed Sensor Circuit", s.source) } else {
+                    info = DTCInfo(titleKA: "\(s.titleKA) ან \(c.ka)", titleEN: "", severity: max(s.severity, Self.severity(c.en)), source: s.source)
+                    info!.unsure = true
+                }
+            }
+        }
         var i = info ?? DTCInfo(titleKA: Self.genericTitle(d.code), titleEN: "", severity: 2, source: "")
         if i.titleKA.isEmpty { i.titleKA = Self.genericTitle(d.code) }
         if let f = ft, let m = json(core, "psa_ft", f) {
@@ -659,6 +680,45 @@ public final class Catalog: @unchecked Sendable {
         }
         if i.typeKA == nil, let b = d.ftb, b != 0 { i.typeKA = try core.query("select ka from ftb where id=?", [.int(Int(b))]) { $0.text(0) }.first }
         return i
+    }
+
+    /// C0 კოდები (მუხრუჭები, სავალი ნაწილი): GM-სა და Toyota-ს საკუთარი ცხრილი აქვს. C0035 სტანდარტში მარჯვენა წინა ბორბალია, GM-ზე კი მარცხენა წინა.
+    /// sure = false: მანქანა უცნობია ან ძველია, ამიტომ ორივე მნიშვნელობა შესაძლებელია
+    private func chassisDTC(_ d: RawDTC, make: String?, vehicle: VehicleProfile?, psa: Bool) throws -> (ka: String, en: String, source: String, sure: Bool)? {
+        guard d.code.hasPrefix("C0"), !psa else { return nil }
+        func row(_ m: String) throws -> (String, String)? { try vehicles.query("select t.ka,t.en from mfr f join txt t on t.id=f.name where f.make=? and f.code=?", [.text(m), .text(d.code)]) { r in (r.str(0), r.str(1)) }.first }
+        let y = vehicle?.year, model = vehicle?.model ?? ""
+        if let m = make, !m.isEmpty {
+            if let r = try row(m) { return (r.0, r.1, m, true) }
+            if Self.isGM(m, model, y, d) {
+                if let y, y >= 2016, try !psaCars(make: m, model: model, year: y).isEmpty { return nil }
+                guard let r = try row("GM") else { return nil }
+                // საჭის, საკიდრისა და მუხრუჭის ახალი კოდები GM-მა დაახლოებით 2014 წლიდან სტანდარტს გაუტოლა
+                guard d.code >= "C0498", Self.chassisConflict(d.code) else { return (r.0, r.1, "GM", true) }
+                guard let y else { return (r.0, r.1, "GM", false) }
+                return y < 2014 ? (r.0, r.1, "GM", true) : nil
+            }
+        }
+        // სამბაიტიანი (UDS) კოდი თანამედროვე სტანდარტს მიჰყვება; ძველ ორბაიტიანზე გარანტია არ არის
+        guard d.ftb == nil, (y ?? 0) < 2008, Self.chassisConflict(d.code), let r = try row("GM") else { return nil }
+        return (r.0, r.1, "GM", false)
+    }
+    /// Opel-ის ნაწილი GM-ის მანქანა არ არის: PSA-ს, Renault-ის ან Fiat-ის პლატფორმაა
+    private static func isGM(_ m: String, _ model: String, _ y: Int?, _ d: RawDTC) -> Bool {
+        gm.contains(m) && !(psa.contains(m) && (d.ftb != nil && y == nil || model.hasPrefix("Vivaro") || model.hasPrefix("Movano") || model.hasPrefix("Combo") && (y ?? 0) > 2011))
+    }
+    /// ბალიშების B0 კოდი, რომლის ზუსტ ნაწილს ვერ ვასახელებთ. სტანდარტული აღწერა მხოლოდ სამბაიტიან კოდებს ეხება; GM-ს 2020 წლამდე ორი საკუთარი სქემა ჰქონდა (B0012: მგზავრის ან მძღოლის ბალიში)
+    private static func squibUnknown(_ d: RawDTC, make: String?, vehicle: VehicleProfile?) -> Bool {
+        let toyota = ["Toyota", "Lexus", "Scion", "Daihatsu"].contains(make ?? "")
+        guard d.code.hasPrefix("B00") || toyota && d.code.hasPrefix("B01") else { return false }
+        guard d.ftb != nil else { return true }
+        let y = vehicle?.year
+        return isGM(make ?? "", vehicle?.model ?? "", y, d) && (y ?? 0) < (psa.contains(make ?? "") ? 2018 : 2020)
+    }
+    /// კოდები, რომლებსაც GM და SAE J2012 სხვადასხვა მნიშვნელობას აძლევს
+    static func chassisConflict(_ c: String) -> Bool {
+        ["C0035", "C0040", "C0041", "C0045", "C0046", "C0051", "C0060", "C0065", "C0070", "C0075", "C0080", "C0085", "C0090", "C0095", "C0225", "C0235", "C0237", "C0241", "C0266", "C0268", "C0269", "C0273", "C0279", "C0287", "C0288", "C0290", "C0291",
+         "C0300", "C0305", "C0309", "C0374", "C0376"].contains(c) || c >= "C0498" && c <= "C0665"
     }
 
     static func severity(_ en: String) -> Int {

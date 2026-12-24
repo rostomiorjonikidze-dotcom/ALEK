@@ -101,6 +101,7 @@ struct DTCView: View {
                 VStack(spacing: 12) {
                     if info.difficulty > 0 { InfoRow(title: "შეკეთება", value: Advisor.difficulty(info.difficulty)) }
                     if !info.titleEN.isEmpty { InfoRow(title: "ინგლისურად", value: info.titleEN) }
+                    if info.unsure == true { Text("ამ კოდს სხვადასხვა მწარმოებელი სხვადასხვა მნიშვნელობას აძლევს, ამიტომ აპი ზუსტ ნაწილს არ ასახელებს.").font(.body).foregroundStyle(.secondary) }
                     if info.source.isEmpty { Text("ამ კოდის ზუსტი ქარხნული აღწერა ღია წყაროებში ვერ მოიძებნა. განმარტება კოდის ნომრიდან არის გამოყვანილი.").font(.body).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading) }
                     else { InfoRow(title: "წყარო", value: info.source) }
                 }.card()

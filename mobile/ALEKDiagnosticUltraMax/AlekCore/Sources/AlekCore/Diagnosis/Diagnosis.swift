@@ -108,6 +108,8 @@ struct Draft {
 struct Facts {
     struct Code {
         let code: String, full: String, title: String, en: String, ftb: UInt8?, live: Bool, permanent: Bool, severity: Int, module: String, zone: String, address: ECUAddress, info: DTCInfo, health: Health
+        /// ძველი ორბაიტიანი C0 კოდი სტანდარტული აღწერით: მწარმოებელი მას შეიძლება სხვანაირად იყენებდეს
+        var loose: Bool { code.hasPrefix("C0") && ftb == nil && info.source == "SAE J2012" }
         /// ბლოკის ხარვეზის ტიპი, სტანდარტული ტექსტი, ბოლოს მწარმოებლის ტექსტი
         var type: FaultType {
             if let t = FaultType.of(ftb: ftb) { return t }

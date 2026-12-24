@@ -93,6 +93,55 @@ final class DiagnosisTests: XCTestCase {
     }
 
     /// მუხრუჭების ბლოკი არ შემოწმებულა: „შეგიძლია იარო“ არსად წერია
+    /// C0 კოდების მხარე: GM-ის და Toyota-ს ქარხნული სახელმძღვანელოების მიხედვით (Saab WIS: DTC C0035/C0040/C0045/C0050; Toyota RM: C0200/31, C0205/32, C0210/33, C0215/34)
+    func testChassisCodesNameTheRightWheel() throws {
+        func one(_ code: String, _ make: String?, _ model: String = "", _ year: Int? = nil, ftb: UInt8? = nil) throws -> (DTCInfo, Conclusion) {
+            let raw = RawDTC(code: code, raw: code, ftb: ftb, states: [.confirmed, .active]), car = VehicleProfile(make: make ?? "", model: model, year: year)
+            let i = try Self.catalog.dtc(raw, make: make, vehicle: car)
+            var r = ScanReport(simulation: true, vehicle: car, adapter: AdapterInfo(), proto: .auto, obdResponds: true)
+            var m = ModuleReport(id: "abs", address: ECUAddress(req: 0x243, resp: 0x643), titleKA: "ABS", zone: "brakes", proto: .uds, reachable: true, dtcRead: true)
+            m.dtcs = [FoundDTC(raw: raw, info: i)]; r.modules = [m]
+            return (i, try XCTUnwrap(Diagnosis(r).conclusions.first { $0.codes.contains(raw.full) }, "\(code) \(make ?? "—")"))
+        }
+        for (make, model, year) in [("Opel", "Astra H", 2006), ("Opel", "Corsa D", 2008), ("Opel", "Insignia", 2015), ("Chevrolet", "Cruze", 2011), ("Saab", "9-3", 2005), ("Cadillac", "CTS", nil), ("Chevrolet", "Silverado", 2017)] as [(String, String, Int?)] {
+            for (code, side) in [("C0035", "წინა მარცხენა"), ("C0040", "წინა მარჯვენა"), ("C0045", "უკანა მარცხენა"), ("C0050", "უკანა მარჯვენა")] {
+                let (i, c) = try one(code, make, model, year)
+                XCTAssertTrue(c.title.hasPrefix(side + " ბორბლის სიჩქარის სენსორი"), "\(make) \(model) \(code): \(c.title)"); XCTAssertEqual(i.source, "GM"); XCTAssertFalse(i.causes.isEmpty)
+            }
+        }
+        for make in ["Toyota", "Lexus"] { for (code, side) in [("C0200", "წინა მარჯვენა"), ("C0205", "წინა მარცხენა"), ("C0210", "უკანა მარჯვენა"), ("C0215", "უკანა მარცხენა")] {
+            XCTAssertTrue(try one(code, make, "Corolla", 2008).1.title.hasPrefix(side), "\(make) \(code)")
+        } }
+        // თანამედროვე სტანდარტი (UDS): Mazda-ს და PSA-ს პლატფორმის Opel-ის C0040 მუხრუჭის ჩამრთველია, C0035 — მარჯვენა წინა
+        for (make, model, year) in [("Mazda", "CX-90", 2024), ("Opel", "Grandland X", 2019), ("Ford", "F-250", 2021)] {
+            XCTAssertEqual(try one("C0040", make, model, year, ftb: 0x24).0.titleEN, "Brake Pedal Switch A", make)
+            XCTAssertTrue(try one("C0035", make, model, year, ftb: 0x11).1.title.hasPrefix("წინა მარჯვენა"), make)
+        }
+        // უცნობი ან ძველი სხვა მანქანა: აპი მხარეს არ იგონებს და ორივე მნიშვნელობას წერს
+        for (make, model, year) in [("Subaru", "Outback", 2003), (nil, "", nil), ("Honda", "", nil)] as [(String?, String, Int?)] {
+            let (i, c) = try one("C0040", make, model, year)
+            XCTAssertEqual(i.unsure, true); XCTAssertTrue(i.titleKA.contains(" ან "), i.titleKA); XCTAssertEqual(c.level, .check); XCTAssertEqual(i.titleEN, "")
+            let w = try one("C0035", make, model, year)
+            XCTAssertTrue(w.1.title.hasPrefix("ბორბლის სიჩქარის სენსორი"), w.1.title); XCTAssertNil(w.0.unsure)
+        }
+        // მნიშვნელობა ყველგან ერთია: არაფერი იცვლება
+        let old = try one("C0034", "Subaru", "Outback", 2003); XCTAssertNil(old.0.unsure); XCTAssertEqual(old.1.level, .check)
+        XCTAssertEqual(try one("C0034", "Ford", "Focus", 2016, ftb: 0x11).1.level, .likely); XCTAssertEqual(try one("C0035", "Opel", "Astra H", 2006).1.level, .likely)
+        XCTAssertNil(try one("C0110", "Kia", "Rio", 2004).0.unsure)
+        // ბალიშები: GM-ის B0012 ერთ თაობაზე მგზავრისაა, მეორეზე მძღოლის; Toyota-ს B0100 მძღოლის ბალიშია და არა დარტყმის სენსორი. აპი ნაწილს არ იგონებს
+        for (code, make, model, year, ftb) in [("B0012", "Opel", "Astra H", 2006, nil), ("B0012", "Chevrolet", "Cruze", 2012, 0x0D), ("B0100", "Toyota", "Corolla", 2005, nil), ("B0001", nil, "", nil, nil)] as [(String, String?, String, Int?, UInt8?)] {
+            let (i, c) = try one(code, make, model, year, ftb: ftb)
+            XCTAssertEqual(i.unsure, true); XCTAssertEqual(c.level, .check, code); XCTAssertEqual(i.severity, 3)
+            for s in ["მძღოლ", "მგზავრ", "მარცხ", "მარჯვ", "დარტყმის"] { XCTAssertFalse(c.title.contains(s) || i.titleKA.contains(s), c.title) }
+        }
+        XCTAssertEqual(try one("B0001", "Ford", "Focus", 2016, ftb: 0x1B).0.titleEN, "Driver Frontal Stage 1 Deployment Control")
+        XCTAssertNil(try one("B0010", "Opel", "Grandland X", 2019, ftb: 0x13).0.unsure)
+        // GM-ის 2014 წლიდან C0500-ის რიგი სტანდარტულია, მანამდე C0503 საჭის გამაძლიერებელი იყო
+        XCTAssertTrue(try one("C0503", "Chevrolet", "Malibu", 2016).0.titleEN.contains("Left Front Wheel Speed Sensor"))
+        XCTAssertTrue(try one("C0503", "Chevrolet", "Tahoe", 2005).0.titleEN.contains("Steering Assist"))
+        XCTAssertEqual(try one("C0503", "Chevrolet").0.unsure, true)
+    }
+
     func testNoSafePromiseWithoutBrakes() throws {
         var r = try report(["P0420"])
         XCTAssertEqual(Diagnosis(r).main?.drive, .ok)

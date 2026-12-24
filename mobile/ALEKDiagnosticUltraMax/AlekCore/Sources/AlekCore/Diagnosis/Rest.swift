@@ -19,10 +19,10 @@ extension Faults {
             let what = p ?? Component(ka: "", kind: .other)
             let where_ = (cylinder(c).map { " (\(nth($0)) ცილინდრი)" } ?? "") + place(c.en)
             let title = v || t == .unknown && l.count == 1 ? c.title : "\(what.ka)\(where_): \(t.titleKA)"
-            var d = Draft("code-" + c.full + c.module, title, health: l.map(\.health).max() ?? .warning, drive: drive(c, what), steps: c.info.source.isEmpty ? ["ამ კოდის ზუსტი ქარხნული აღწერა ღია წყაროებში ვერ მოიძებნა. კოდი და მანქანის მარკა ხელოსანს აჩვენე."] + what.steps(t) : what.steps(t))
+            var d = Draft("code-" + c.full + c.module, title, health: l.map(\.health).max() ?? .warning, drive: drive(c, what), steps: c.info.unsure == true ? ["ამ კოდს სხვადასხვა მწარმოებელი სხვადასხვა მნიშვნელობას აძლევს, ამიტომ აპი ზუსტ ნაწილს არ ასახელებს. ხელოსანმა ის ქარხნული პროგრამით უნდა დაადგინოს. მანამდე არაფერი შეცვალო."] + what.steps(t) : c.info.source.isEmpty ? ["ამ კოდის ზუსტი ქარხნული აღწერა ღია წყაროებში ვერ მოიძებნა. კოდი და მანქანის მარკა ხელოსანს აჩვენე."] + what.steps(t) : what.steps(t))
             d.c.others = Array(c.info.causes.prefix(3).map(\.ka))
             // კოდი თვითონ ასახელებს დეტალს; „სავარაუდო“ მხოლოდ მაშინ, როცა აღწერა ზუსტია და შეცდომა მოქმედებს
-            d.codes(l, c.info.source.isEmpty ? 1 : p == nil ? 2 : 3)
+            d.codes(l, c.info.source.isEmpty || c.info.unsure == true ? 1 : c.loose ? 2 : p == nil ? 2 : 3)
             if let e = check(f, what, t, l) { d.c.evidence.append(e.0); d.decisive = e.1 }
             if what.kind == .squib { d.c.fix = "ავარიისას ბალიში ან ღვედის დამჭიმი შეიძლება არ ამოქმედდეს. სამუშაო ხელოსანს მიანდე." }
             d.grade()

@@ -1,0 +1,139 @@
+make,code,en,ka
+GM,C0000,Vehicle Speed Information Circuit,ავტომობილის სიჩქარის სიგნალის წრედი
+GM,C0035,Left Front Wheel Speed Sensor Circuit,მარცხენა წინა ბორბლის სიჩქარის სენსორის წრედი
+GM,C0040,Right Front Wheel Speed Sensor Circuit,მარჯვენა წინა ბორბლის სიჩქარის სენსორის წრედი
+GM,C0041,Right Front Wheel Speed Sensor Circuit Range/Performance,მარჯვენა წინა ბორბლის სიჩქარის სენსორის წრედი — სიგნალი დიაპაზონს გარეთაა ან არალოგიკურია
+GM,C0045,Left Rear Wheel Speed Sensor Circuit,მარცხენა უკანა ბორბლის სიჩქარის სენსორის წრედი
+GM,C0046,Left Rear Wheel Speed Sensor Circuit Range/Performance,მარცხენა უკანა ბორბლის სიჩქარის სენსორის წრედი — სიგნალი დიაპაზონს გარეთაა ან არალოგიკურია
+GM,C0050,Right Rear Wheel Speed Sensor Circuit,მარჯვენა უკანა ბორბლის სიჩქარის სენსორის წრედი
+GM,C0051,Wheel Speed Sensor Circuit Range/Performance,ბორბლის სიჩქარის სენსორის წრედი — სიგნალი დიაპაზონს გარეთაა ან არალოგიკურია
+GM,C0060,Left Front ABS Solenoid 1 Circuit,მარცხენა წინა ბორბლის ABS-ის 1-ლი სარქვლის წრედი
+GM,C0065,Left Front ABS Solenoid 2 Circuit,მარცხენა წინა ბორბლის ABS-ის მე-2 სარქვლის წრედი
+GM,C0070,Right Front ABS Solenoid 1 Circuit,მარჯვენა წინა ბორბლის ABS-ის 1-ლი სარქვლის წრედი
+GM,C0075,Right Front ABS Solenoid 2 Circuit,მარჯვენა წინა ბორბლის ABS-ის მე-2 სარქვლის წრედი
+GM,C0080,Left Rear ABS Solenoid 1 Circuit,მარცხენა უკანა ბორბლის ABS-ის 1-ლი სარქვლის წრედი
+GM,C0085,Left Rear ABS Solenoid 2 Circuit,მარცხენა უკანა ბორბლის ABS-ის მე-2 სარქვლის წრედი
+GM,C0090,Right Rear ABS Solenoid 1 Circuit,მარჯვენა უკანა ბორბლის ABS-ის 1-ლი სარქვლის წრედი
+GM,C0095,Right Rear ABS Solenoid 2 Circuit,მარჯვენა უკანა ბორბლის ABS-ის მე-2 სარქვლის წრედი
+GM,C0110,Pump Motor Circuit,ABS-ის ტუმბოს ძრავის წრედი
+GM,C0121,Valve Relay Circuit,ABS-ის სარქველების რელეს წრედი
+GM,C0128,Low Brake Fluid Circuit Low,მუხრუჭის სითხის დონე დაბალია
+GM,C0141,Left TCS Solenoid 1 Circuit,მარცხენა მხარის წევის კონტროლის (TCS) 1-ლი სარქვლის წრედი
+GM,C0146,Left TCS Solenoid 2 Circuit,მარცხენა მხარის წევის კონტროლის (TCS) მე-2 სარქვლის წრედი
+GM,C0151,Right TCS Solenoid 1 Circuit,მარჯვენა მხარის წევის კონტროლის (TCS) 1-ლი სარქვლის წრედი
+GM,C0156,Right TCS Solenoid 2 Circuit,მარჯვენა მხარის წევის კონტროლის (TCS) მე-2 სარქვლის წრედი
+GM,C0161,ABS/TCS Brake Switch Circuit,ABS/TCS: მუხრუჭის ჩამრთველის წრედი
+GM,C0221,Right Front Wheel Speed Sensor Circuit Open,მარჯვენა წინა ბორბლის სიჩქარის სენსორის წრედი გაწყვეტილია
+GM,C0222,Right Front Wheel Speed Signal Missing,მარჯვენა წინა ბორბლის სიჩქარის სენსორის სიგნალი არ არის
+GM,C0223,Right Front Wheel Speed Signal Erratic,მარჯვენა წინა ბორბლის სიჩქარის სენსორის სიგნალი არასტაბილურია
+GM,C0225,Left Front Wheel Speed Sensor Circuit Open,მარცხენა წინა ბორბლის სიჩქარის სენსორის წრედი გაწყვეტილია
+GM,C0226,Left Front Wheel Speed Signal Missing,მარცხენა წინა ბორბლის სიჩქარის სენსორის სიგნალი არ არის
+GM,C0227,Left Front Wheel Speed Signal Erratic,მარცხენა წინა ბორბლის სიჩქარის სენსორის სიგნალი არასტაბილურია
+GM,C0229,Drop Out of Front Wheel Speed Signals,წინა ბორბლების სიჩქარის სენსორების სიგნალი ქრება
+GM,C0235,Rear Wheel Speed Signal Circuit Open,უკანა ბორბლის სიჩქარის სენსორის წრედი გაწყვეტილია
+GM,C0236,Rear Wheel Speed Signal Circuit Missing,უკანა ბორბლის სიჩქარის სენსორის სიგნალი არ არის
+GM,C0237,Rear Wheel Speed Signal Erratic,უკანა ბორბლის სიჩქარის სენსორის სიგნალი არასტაბილურია
+GM,C0238,Wheel Speed Mismatch,ბორბლების სიჩქარე ერთმანეთს არ ემთხვევა
+GM,C0241,EBCM Control Valve Circuit,მუხრუჭების ბლოკის (EBCM) მართვის სარქვლის წრედი
+GM,C0245,Wheel Speed Sensor Frequency Error,ბორბლის სიჩქარის სენსორის სიხშირის შეცდომა
+GM,C0254,EBCM Control Valve Circuit,მუხრუჭების ბლოკის (EBCM) მართვის სარქვლის წრედი
+GM,C0265,EBCM Relay Circuit,მუხრუჭების ბლოკის (EBCM) რელეს წრედი
+GM,C0266,EBCM Relay Circuit,მუხრუჭების ბლოკის (EBCM) რელეს წრედი
+GM,C0267,Pump Motor Circuit Open/Shorted,ABS-ის ტუმბოს ძრავის წრედი გაწყვეტილია ან მოკლედ არის ჩართული
+GM,C0268,Pump Motor Circuit Open/Shorted,ABS-ის ტუმბოს ძრავის წრედი გაწყვეტილია ან მოკლედ არის ჩართული
+GM,C0269,Excessive Dump/Isolation Time,ABS-ის სარქველები ზედმეტად დიდხანს მუშაობს
+GM,C0271,EBCM,მუხრუჭების ბლოკი (EBCM) გაუმართავია
+GM,C0272,EBCM,მუხრუჭების ბლოკი (EBCM) გაუმართავია
+GM,C0273,EBCM,მუხრუჭების ბლოკი (EBCM) გაუმართავია
+GM,C0274,Excessive Dump/Isolation Time,ABS-ის სარქველები ზედმეტად დიდხანს მუშაობს
+GM,C0279,Powertrain Configuration Not Valid,ძრავისა და კოლოფის კონფიგურაცია არასწორია
+GM,C0281,Brake Switch Circuit,მუხრუჭის ჩამრთველის წრედი
+GM,C0283,Traction Switch Shorted to Ground,წევის კონტროლის ღილაკი მასაზეა მოკლედ ჩართული
+GM,C0284,EBCM,მუხრუჭების ბლოკი (EBCM) გაუმართავია
+GM,C0286,ABS Indicator Lamp Circuit Shorted to B+,ABS-ის ნათურის წრედი პლუსზეა მოკლედ ჩართული
+GM,C0287,Delivered Torque Circuit,ძრავის გადაცემული მომენტის სიგნალის წრედი
+GM,C0288,Brake Warning Lamp Circuit Shorted to B+,მუხრუჭების ნათურის წრედი პლუსზეა მოკლედ ჩართული
+GM,C0290,Lost Communications With PCM,ძრავის ბლოკთან (PCM) კავშირი დაკარგულია
+GM,C0291,Lost Communications With BCM,კუზოვის ბლოკთან (BCM) კავშირი დაკარგულია
+GM,C0292,Lost Communications With PCM,ძრავის ბლოკთან (PCM) კავშირი დაკარგულია
+GM,C0297,Powertrain Configuration Data Not Received,ძრავისა და კოლოფის კონფიგურაცია არ მიიღება
+GM,C0298,Powertrain Indicated Traction Control,ძრავის ბლოკმა წევის კონტროლის ხარვეზი აჩვენა
+GM,C0300,Rear Speed Sensor,უკანა ღერძის სიჩქარის სენსორი გაუმართავია
+GM,C0305,Front Speed Sensor,წინა ღერძის სიჩქარის სენსორი გაუმართავია
+GM,C0306,"Motor ""A"" or ""B"" Circuit",გამანაწილებელი კოლოფის ძრავის A ან B წრედი
+GM,C0308,Motor A/B Circuit Low,გამანაწილებელი კოლოფის ძრავის A/B წრედი — სიგნალი დაბალია
+GM,C0309,Motor A/B Circuit High,გამანაწილებელი კოლოფის ძრავის A/B წრედი — სიგნალი მაღალია
+GM,C0310,Motor A/B Circuit Open,გამანაწილებელი კოლოფის ძრავის A/B წრედი გაწყვეტილია
+GM,C0315,Motor Ground Circuit Open,გამანაწილებელი კოლოფის ძრავის მასის წრედი გაწყვეტილია
+GM,C0321,Transfer Case Lock Circuit,გამანაწილებელი კოლოფის საკეტის წრედი
+GM,C0323,T-Case Lock Circuit Low,გამანაწილებელი კოლოფის საკეტის წრედი — სიგნალი დაბალია
+GM,C0324,T-Case Lock Circuit High,გამანაწილებელი კოლოფის საკეტის წრედი — სიგნალი მაღალია
+GM,C0327,Encoder Circuit,გამანაწილებელი კოლოფის მდებარეობის სენსორის (ენკოდერის) წრედი
+GM,C0357,Park Switch Circuit High,პარკირების ჩამრთველის წრედი — სიგნალი მაღალია
+GM,C0359,Four Wheel Drive Low Range (4LO) Discrete Output Circuit,ოთხთვლიანი წევის დაბალი რიგის (4LO) გამოსასვლელი წრედი
+GM,C0362,4LO Discrete Output Circuit High,ოთხთვლიანი წევის დაბალი რიგის (4LO) გამოსასვლელი წრედი — სიგნალი მაღალია
+GM,C0367,Front Axle Control Circuit High,წინა ხიდის მართვის წრედი — სიგნალი მაღალია
+GM,C0374,General System,ოთხთვლიანი წევის სისტემის საერთო ხარვეზი
+GM,C0376,Front/Rear Shaft Speed Mismatch,წინა და უკანა ლილვის სიჩქარე ერთმანეთს არ ემთხვევა
+GM,C0379,Front Axle System,წინა ხიდის სისტემა
+GM,C0387,Unable to Perform Shift,გამანაწილებელი კოლოფი რეჟიმს ვერ რთავს
+GM,C0472,Steering Handwheel Speed Sensor Signal V Low,საჭის ბრუნვის სიჩქარის სენსორის სიგნალი დაბალია
+GM,C0473,Steering Handwheel Speed Sensor Signal V High,საჭის ბრუნვის სიჩქარის სენსორის სიგნალი მაღალია
+GM,C0495,EVO Tracking Error,საჭის გამაძლიერებლის (EVO) მიყოლის შეცდომა
+GM,C0498,Steering Assist Control Actuator Feed Circuit Low,საჭის გამაძლიერებლის აქტუატორის კვების წრედი — სიგნალი დაბალია
+GM,C0499,Steering Assist Control Solenoid Feed Circuit High,საჭის გამაძლიერებლის სარქვლის კვების წრედი — სიგნალი მაღალია
+GM,C0503,Steering Assist Control Solenoid Return Circuit Low,საჭის გამაძლიერებლის სარქვლის უკუწრედი — სიგნალი დაბალია
+GM,C0504,Steering Assist Control Solenoid Return Circuit High,საჭის გამაძლიერებლის სარქვლის უკუწრედი — სიგნალი მაღალია
+GM,C0550,ECU Malfunction - internal write / checksum malfunction,ბლოკის შიდა ხარვეზი (მეხსიერების საკონტროლო ჯამი)
+GM,C0559,EEPROM Checksum Error,ბლოკის მეხსიერების (EEPROM) საკონტროლო ჯამი არასწორია
+GM,C0563,Calibration ROM Checksum Error,ბლოკის კალიბრაციის საკონტროლო ჯამი არასწორია
+GM,C0577,Left Front Damper Solenoid Circuit Low,მარცხენა წინა ამორტიზატორის სარქვლის წრედი — სიგნალი დაბალია
+GM,C0578,Left Front Damper Solenoid Circuit High,მარცხენა წინა ამორტიზატორის სარქვლის წრედი — სიგნალი მაღალია
+GM,C0579,Left Front Damper Solenoid Circuit Open,მარცხენა წინა ამორტიზატორის სარქვლის წრედი გაწყვეტილია
+GM,C0582,Right Front Damper Solenoid Circuit Low,მარჯვენა წინა ამორტიზატორის სარქვლის წრედი — სიგნალი დაბალია
+GM,C0583,Right Front Damper Solenoid Circuit High,მარჯვენა წინა ამორტიზატორის სარქვლის წრედი — სიგნალი მაღალია
+GM,C0584,Right Front Damper Solenoid Circuit Open,მარჯვენა წინა ამორტიზატორის სარქვლის წრედი გაწყვეტილია
+GM,C0587,Left Rear Damper Solenoid Circuit Low,მარცხენა უკანა ამორტიზატორის სარქვლის წრედი — სიგნალი დაბალია
+GM,C0588,Left Rear Damper Solenoid Circuit High,მარცხენა უკანა ამორტიზატორის სარქვლის წრედი — სიგნალი მაღალია
+GM,C0589,Left Rear Damper Solenoid Circuit Open,მარცხენა უკანა ამორტიზატორის სარქვლის წრედი გაწყვეტილია
+GM,C0592,Right Rear Damper Solenoid Circuit Low,მარჯვენა უკანა ამორტიზატორის სარქვლის წრედი — სიგნალი დაბალია
+GM,C0593,Right Rear Damper Solenoid Circuit High,მარჯვენა უკანა ამორტიზატორის სარქვლის წრედი — სიგნალი მაღალია
+GM,C0594,Right Rear Damper Solenoid Circuit Open,მარჯვენა უკანა ამორტიზატორის სარქვლის წრედი გაწყვეტილია
+GM,C0611,VIN Information Error,VIN ნომრის ინფორმაცია არასწორია
+GM,C0615,Left Front Suspension Position Sensor,მარცხენა წინა საკიდრის მდებარეობის სენსორი გაუმართავია
+GM,C0620,Right Front Suspension Position Sensor,მარჯვენა წინა საკიდრის მდებარეობის სენსორი გაუმართავია
+GM,C0625,Left Rear Suspension Position Sensor,მარცხენა უკანა საკიდრის მდებარეობის სენსორი გაუმართავია
+GM,C0628,Level Control Position Sensor Circuit High,კუზოვის სიმაღლის სენსორის წრედი — სიგნალი მაღალია
+GM,C0630,Right Rear Suspension Position Sensor,მარჯვენა უკანა საკიდრის მდებარეობის სენსორი გაუმართავია
+GM,C0635,Left Front Normal Force Circuit,მარცხენა წინა ამორტიზატორის დატვირთვის წრედი
+GM,C0638,Left Front Normal Force Circuit High,მარცხენა წინა ამორტიზატორის დატვირთვის წრედი — სიგნალი მაღალია
+GM,C0640,Right Front Normal Force Circuit,მარჯვენა წინა ამორტიზატორის დატვირთვის წრედი
+GM,C0643,Right Front Normal Force Circuit High,მარჯვენა წინა ამორტიზატორის დატვირთვის წრედი — სიგნალი მაღალია
+GM,C0655,Level Control Compressor Relay,კუზოვის სიმაღლის კომპრესორის რელე გაუმართავია
+GM,C0657,Level Control Compressor Circuit Low,კუზოვის სიმაღლის კომპრესორის წრედი — სიგნალი დაბალია
+GM,C0658,Level Control Compressor Circuit High,კუზოვის სიმაღლის კომპრესორის წრედი — სიგნალი მაღალია
+GM,C0660,Level Control Exhaust Valve Circuit,კუზოვის სიმაღლის გამოშვების სარქვლის წრედი
+GM,C0662,Level Control Exhaust Valve Circuit Low,კუზოვის სიმაღლის გამოშვების სარქვლის წრედი — სიგნალი დაბალია
+GM,C0663,Level Control Exhaust Valve Circuit High,კუზოვის სიმაღლის გამოშვების სარქვლის წრედი — სიგნალი მაღალია
+GM,C0665,Chassis Pitch Signal Circuit,კუზოვის გრძივი დახრის სიგნალის წრედი
+GM,C0690,Damper Control Relay Circuit,ამორტიზატორების მართვის რელეს წრედი
+GM,C0691,Damper Control Relay Circuit Range,ამორტიზატორების მართვის რელეს წრედი — სიგნალი დიაპაზონს გარეთაა
+GM,C0693,Damper Control Relay Circuit High,ამორტიზატორების მართვის რელეს წრედი — სიგნალი მაღალია
+GM,C0695,Position Sensor Overcurrent (8 volt supply),მდებარეობის სენსორის 8-ვოლტიანი კვება გადატვირთულია
+GM,C0696,Position Sensor Overcurrent (5 volt supply),მდებარეობის სენსორის 5-ვოლტიანი კვება გადატვირთულია
+GM,C0710,Steering Position Signal,საჭის მდებარეობის სიგნალი გაუმართავია
+GM,C0755,Tire Pressure Monitor (TPM) system sensor not transmitting,საბურავის წნევის სენსორი სიგნალს არ აგზავნის
+GM,C0760,Tire Pressure Monitor (TPM) system sensor not transmitting,საბურავის წნევის სენსორი სიგნალს არ აგზავნის
+GM,C0765,Tire Pressure Monitor (TPM) system sensor not transmitting,საბურავის წნევის სენსორი სიგნალს არ აგზავნის
+GM,C0800,Device Power 1 Circuit,ბლოკის კვების 1-ლი წრედი
+GM,C0896,Electronic Suspension Control (ESC) voltage is outside the normal range of 9 to 15.5 volts,საკიდრის ბლოკის ძაბვა დასაშვებს (9–15.5 ვ) გარეთაა
+Toyota|Lexus|Scion,C0200,Right Front Wheel Speed Sensor Signal,მარჯვენა წინა ბორბლის სიჩქარის სენსორის სიგნალი
+Toyota|Lexus|Scion,C0205,Left Front Wheel Speed Sensor Signal,მარცხენა წინა ბორბლის სიჩქარის სენსორის სიგნალი
+Toyota|Lexus|Scion,C0210,Right Rear Wheel Speed Sensor Signal,მარჯვენა უკანა ბორბლის სიჩქარის სენსორის სიგნალი
+Toyota|Lexus|Scion,C0215,Left Rear Wheel Speed Sensor Signal,მარცხენა უკანა ბორბლის სიჩქარის სენსორის სიგნალი
+Toyota|Lexus|Scion,C0226,Right Front ABS Solenoid Circuit (SFR),მარჯვენა წინა ბორბლის ABS-ის სარქვლის წრედი (SFR)
+Toyota|Lexus|Scion,C0236,Left Front ABS Solenoid Circuit (SFL),მარცხენა წინა ბორბლის ABS-ის სარქვლის წრედი (SFL)
+Toyota|Lexus|Scion,C0246,Right Rear ABS Solenoid Circuit (SRR),მარჯვენა უკანა ბორბლის ABS-ის სარქვლის წრედი (SRR)
+Toyota|Lexus|Scion,C0256,Left Rear ABS Solenoid Circuit (SRL),მარცხენა უკანა ბორბლის ABS-ის სარქვლის წრედი (SRL)
+Toyota|Lexus|Scion,C0273,ABS Pump Motor Relay Circuit Open,ABS-ის ტუმბოს ძრავის რელეს წრედი გაწყვეტილია
+Toyota|Lexus|Scion,C0278,ABS Solenoid Relay Circuit Open,ABS-ის სარქველების რელეს წრედი გაწყვეტილია

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """მარკების ქარხნული კოდები autodiag2-დან (ODbL-1.0 / DbCL-1.0) → AlekVehicles.sqlite: mfr(make, code, name), txt. codes.py <autodiag2 data-src> <AlekVehicles.sqlite> <AlekCore.sqlite>"""
-import collections, glob, os, re, sqlite3, sys
+import collections, csv, glob, os, re, sqlite3, sys
 from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ka_translate as K
@@ -64,6 +64,14 @@ def build(src, vehicles, core):
                 bad.add(mk)
             if code not in sae:
                 db.execute('insert or ignore into mfr values(?,?,?)', (mk, code, ids[s])); n[mk] += 1
+    # GM-ისა და Toyota-ს C0 კოდები სტანდარტულისგან განსხვავდება (C0035: SAE — მარჯვენა წინა, GM — მარცხენა წინა). GM-ის სია autodiag2-იდანაა (saej2012.2002, „Subfault“-ის გარეშე)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'chassis.csv'), encoding='utf-8') as f:
+        for r in csv.DictReader(f):
+            if r['en'] not in ids:
+                ids[r['en']] = len(ids) + 1; db.execute('insert into txt values(?,?,?,1)', (ids[r['en']], r['en'], r['ka']))
+            db.execute('update txt set ka=?, q=1 where id=?', (r['ka'], ids[r['en']]))
+            for mk in r['make'].split('|'):
+                db.execute('insert or replace into mfr values(?,?,?)', (mk, r['code'], ids[r['en']])); n[mk] += 1
     db.execute("insert or replace into meta values('mfr_codes',?)", (str(sum(n.values())),))
     db.commit(); db.execute('analyze'); db.commit(); db.execute('vacuum'); db.close()
     return {'codes': sum(n.values()), 'txt': len(names), 'txt_ka': sum(q for _, _, q in ka), 'makes': dict(n.most_common()), 'unknown_makes': sorted(bad)}

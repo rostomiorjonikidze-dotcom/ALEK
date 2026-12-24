@@ -486,13 +486,13 @@ public enum Faults {
     }
 
     static func wheels(_ f: Facts) -> [Draft] {
-        let c = f.codes.filter { x in !["tires"].contains(x.zone) && !x.code.hasPrefix("P") && !x.code.hasPrefix("U") && (Component.of(x.en)?.kind == .wheel || x.title.contains("ბორბ") && x.title.contains("სიჩქარ")) }
+        let c = f.codes.filter { x in x.info.unsure != true && !["tires"].contains(x.zone) && !x.code.hasPrefix("P") && !x.code.hasPrefix("U") && (Component.of(x.en)?.kind == .wheel || x.title.contains("ბორბ") && x.title.contains("სიჩქარ")) }
         guard !c.isEmpty else { return [] }
         let g = Dictionary(grouping: c) { wheel($0.en.isEmpty ? $0.title : $0.en) ?? "" }
         let speed = f.find("P0500-P0503")
         return g.sorted { $0.key < $1.key }.map { k, l in
             var d = Draft("wheel-" + k, k.isEmpty ? "ბორბლის სიჩქარის სენსორი ან მისი რგოლი" : "\(k) ბორბლის სიჩქარის სენსორი ან მისი სადენი", steps: Component(ka: "", kind: .wheel).steps(.open), fix: "შეცვალე სენსორი ან შეაკეთე სადენი. მანამდე ABS და ESP შეიძლება არ იმუშაოს: დისტანცია გაზარდე.", others: ["სენსორის სადენი ბორბალთან", "სენსორი", "დაზიანებული ან ჭუჭყიანი რგოლი", "საკისარი"])
-            d.codes(l, 4); d.effects(speed)
+            d.codes(l, l.allSatisfy(\.loose) ? 2 : 4); d.effects(speed)
             return d
         }
     }
