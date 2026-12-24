@@ -250,7 +250,7 @@ final class UITests: XCTestCase {
                     do {
                         try app.performAccessibilityAudit(for: t) { i in found.append("\(n): \(i.compactDescription) — \(i.element?.label ?? "?") [\(i.element?.identifier ?? "")] \(i.detailedDescription.replacingOccurrences(of: "\n", with: " ")) \(i.element.map { "\($0.frame)" } ?? "")"); return true }
                         issues += found; print("AUDIT დასრულდა", n, t.rawValue, "ცდა", attempt); break
-                    } catch let e as NSError where e.code == -56 && attempt < 4 { issues += found; print("AUDIT ვადა გავიდა", n, t.rawValue, "ცდა", attempt); sleep(3) }
+                    } catch let e as NSError where e.code == -56 && attempt < 4 { print("AUDIT ვადა გავიდა", n, t.rawValue, "ცდა", attempt, found); sleep(3) }     // შეწყვეტილი შემოწმება მთლიანად მეორდება; ითვლება მხოლოდ დასრულებული
                 }
             }
         }

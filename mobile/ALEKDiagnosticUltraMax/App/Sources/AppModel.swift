@@ -122,14 +122,8 @@ final class AppModel {
         guard let c = catalog, link != .connecting else { return }
         await disconnect()
         link = .connecting; linkName = "დემო ადაპტერი"     // შეხებას პასუხი მაშინვე აქვს
-        #if DEBUG && targetEnvironment(simulator)
-        StallLog.shared.mark("დემო: შეხება")
-        #endif
         do {
             let (v, p) = try await Task.detached(priority: .userInitiated) { try SimBuilder.demo(catalog: c) }.value
-            #if DEBUG && targetEnvironment(simulator)
-            StallLog.shared.mark("დემო მანქანა მზადაა")
-            #endif
             guard link == .connecting else { return }     // მომხმარებელმა გააუქმა
             var a = AdapterProfile.genuine22, car = v, prof = p
             // ტესტისთვის: ძველი მანქანა K-Line-ით, გადამყვანის გარეშე ან ABS-ის გადამყვანით
@@ -149,9 +143,6 @@ final class AppModel {
         await e.setReconnectHandler { [weak self] on in Task { @MainActor [weak self] in self?.restoring(e, on) } }
         do {
             let i = try await e.connect()
-            #if DEBUG && targetEnvironment(simulator)
-            StallLog.shared.mark("ადაპტერი პასუხობს")
-            #endif
             guard link == .connecting else { await e.disconnect(); return }     // მომხმარებელმა გააუქმა
             engine = e; adapter = i; simulation = l.isSimulation; link = .on
             linkName = l.isSimulation ? "დემო ადაპტერი" : l.name
