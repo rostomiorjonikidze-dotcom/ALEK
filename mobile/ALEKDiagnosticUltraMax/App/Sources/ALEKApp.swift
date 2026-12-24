@@ -7,6 +7,9 @@ struct ALEKApp: App {
     @AppStorage("alek_theme") private var theme = "system"
 
     init() {
+        #if DEBUG && targetEnvironment(simulator)
+        if AppModel.testing { StallLog.shared.start() }
+        #endif
         if AppModel.testing, !ProcessInfo.processInfo.arguments.contains("-keep") { UserDefaults.standard.removeObject(forKey: "alek_favorites") }
         let a = UITabBarItem.appearance()
         a.setTitleTextAttributes([.font: UIFont.systemFont(ofSize: 11, weight: .medium)], for: .normal)

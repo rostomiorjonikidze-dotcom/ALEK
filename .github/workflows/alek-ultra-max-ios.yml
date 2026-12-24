@@ -95,12 +95,12 @@ jobs:
         if: always()
         with: { name: 'test-${{ matrix.name }}', path: mobile/ALEKDiagnosticUltraMax/out, retention-days: 14 }
   audit:
-    name: ხელმისაწვდომობის შემოწმება, ${{ matrix.os }}
+    name: ხელმისაწვდომობის შემოწმება, ${{ matrix.os }}, ვიდეო ${{ matrix.video }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      matrix: { os: [macos-15-intel] }     # arm64 მანქანებს GitHub ხშირად ვერ გამოყოფს
+      matrix: { os: [macos-15-intel], video: ['yes', 'no'] }     # arm64 მანქანებს GitHub ხშირად ვერ გამოყოფს
     steps:
       - uses: actions/checkout@v4
       - name: iPhone 15
@@ -114,14 +114,15 @@ jobs:
       - name: ტესტი
         run: |
           set -o pipefail
-          python3 tools/xcode/hang.py 150 &
+          [ "${{ matrix.video }}" = no ] && sed -i '' 's/<TestAction /<TestAction systemAttachmentLifetime="keepNever" preferredScreenCaptureFormat="screenshots" /' ALEKDiagnostic.xcodeproj/xcshareddata/xcschemes/ALEKDiagnostic.xcscheme && grep "<TestAction" ALEKDiagnostic.xcodeproj/xcshareddata/xcschemes/ALEKDiagnostic.xcscheme
           xcodebuild -project ALEKDiagnostic.xcodeproj -scheme ALEKDiagnostic -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath build -only-testing:ALEKUITests/UITests/testAccessibilityAudit CODE_SIGNING_ALLOWED=NO test > out/log.txt 2>&1 || F=1
           grep -E "error:|Test Case.*(passed|failed|skipped)|AUDIT|Executed|\*\* " out/log.txt | cut -c1-600 | tee out/summary.txt
+          cat "$(xcrun simctl get_app_container "$SIM" best.alek.diagnosticmobile data)/tmp/alek-stalls.txt" | tee out/stalls.txt || true
           tail -c 1000000 out/log.txt > out/log-tail.txt; rm -f out/log.txt
           exit ${F:-0}
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'test-audit-${{ matrix.os }}', path: mobile/ALEKDiagnosticUltraMax/out, retention-days: 14 }
+        with: { name: 'test-audit-${{ matrix.os }}-${{ matrix.video }}', path: mobile/ALEKDiagnosticUltraMax/out, retention-days: 14 }
   results:
     name: შედეგების შენახვა ცალკე ბრენჩში
     needs: [build-intel, test, audit]
