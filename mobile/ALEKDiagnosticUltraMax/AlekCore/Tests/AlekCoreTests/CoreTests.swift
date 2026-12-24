@@ -154,6 +154,16 @@ final class CoreTests: XCTestCase {
         let sim = SimELM(vehicle: v, profile: x, plan: plan, seed: 1)
         return (v, p, sim, DiagnosticEngine(link: sim, catalog: cat, timeScale: 0.02))
     }
+    /// „ქარხნული“ სენსორები აპის თანმიმდევრობით: ძებნა და პირველივე წრეზე ყველა ნაპოვნის მნიშვნელობა
+    func testManufacturerSensorsAreReadAfterSearch() async throws {
+        let (v, p, _, e) = try demo(.genuine22)
+        _ = try await e.connect(); _ = try await e.detect(); _ = try await e.saeCommands()
+        let all = try e.extendedCommands(vehicle: p).commands, ok = try await e.probe(all)
+        XCTAssertGreaterThan(ok.count, 10); XCTAssertLessThan(ok.count, all.count)
+        for c in ok { XCTAssertTrue(v.ecus.contains { $0.address.req == c.address.req && $0.data[c.payload] != nil }, c.id) }
+        for try await r in e.live(ok) { XCTAssertEqual(Set(r.map { String($0.id.prefix { $0 != "." }) }), Set(ok.map(\.id))); break }
+        await e.disconnect()
+    }
     func testDemoScan() async throws {
         let (v, p, _, e) = try demo()
         let r = try await e.fullScan(vehicle: p) { _ in }

@@ -11,7 +11,7 @@ NAMES = {
  'testScanClearHistoryAndMainThread': 'დიაგნოსტიკა, წაშლა, ისტორია და მთავარი ნაკადი', 'testUARTRanking': 'BLE ადაპტერის არხის არჩევა',
  'testHomeAndScanLight': 'მთავარი და დიაგნოსტიკა, ნათელი', 'testHomeAndScanDark': 'მთავარი და დიაგნოსტიკა, მუქი', 'testReportButtons': 'ანგარიშის ღილაკები და გაზიარება',
  'testModuleWindow': 'ბლოკის ფანჯარა', 'testClearFlow': 'შეცდომების წაშლა', 'testSensors': 'სენსორები', 'testExtendedSensors': 'ქარხნული სენსორები', 'testVehiclePicker': 'ავტომობილის არჩევა',
- 'testUncheckedABS': 'შეუმოწმებელი ABS და გადამყვანი (K-Line)', 'testHistory': 'ისტორია', 'testMechanicTools': 'მექანიკოსის ხელსაწყოები', 'testMechanicSpecialist': 'სპეციალისტის ხელსაწყოები', 'testSettings': 'პარამეტრები', 'testAdapterSheet': 'ადაპტერის ფანჯარა',
+ 'testDiagnosis': 'დასკვნა და ძრავის ტესტი', 'testUncheckedABS': 'შეუმოწმებელი ABS და გადამყვანი (K-Line)', 'testHistory': 'ისტორია', 'testMechanicTools': 'მექანიკოსის ხელსაწყოები', 'testMechanicSpecialist': 'სპეციალისტის ხელსაწყოები', 'testSettings': 'პარამეტრები', 'testAdapterSheet': 'ადაპტერის ფანჯარა',
  'testAccessibilityAudit': 'Apple-ის ხელმისაწვდომობის შემოწმება', 'testLargestText': 'უდიდესი ტექსტი', 'testLaunchTime': 'გაშვების დრო'}
 run = (rd('RUN.txt').split() + ['', ''])[:2]
 rows, bad, m = [], 0, {}
@@ -43,7 +43,8 @@ h = f'''<div class="c"><p><b>აწყობა.</b> Xcode {xv and xv[1]}, macOS
 <li>სიმულატორის ვერსია ტესტებთან ერთად: <b>{"TEST BUILD SUCCEEDED" if sim else "ვერ აეწყო"}</b>.</li>
 <li>ძრავის ტესტები Intel Mac-ზე: {core[-1][0] if core else "0"}-დან {int(core[-1][0]) - int(core[-1][1]) if core else "0"} გავიდა.</li></ul></div>
 <p>აპის ტესტები iPhone 15-ის <b>სიმულატორზე</b> გაეშვა{f" (iOS {ios[1]}.{ios[2]})" if ios else ""}. ეს ნამდვილი iPhone არ არის და Bluetooth სიმულატორს არ აქვს.</p>
-<table><tr><th>ტესტი</th><th>შედეგი</th><th>წამი</th></tr>''' + ''.join(f'<tr><td>{html.escape(a)}</td><td>{b}</td><td>{c and round(float(c), 1)}</td></tr>' for _, a, b, c in rows) + '</table>' + note
+<table><tr><th>ტესტი</th><th>შედეგი</th><th>წამი</th></tr>''' + ''.join(f'<tr><td>{html.escape(a)}</td><td>{b}</td><td>{c and round(float(c), 1)}</td></tr>' for _, a, b, c in rows) + '</table>' + note + '''<p>ინტერფეისის ტესტებამდე აპი ერთხელ წინასწარ ეშვება, რომ სიმულატორმა სისტემური ფაილები ჩატვირთოს; ეს გაშვება შედეგში არ ითვლება. ეკრანის ვიდეოჩაწერა გამორთულია.</p>
+<p>„ქარხნული სენსორები“ სიმულატორზე ამოწმებს მხოლოდ ძებნის გაშვებას და ეკრანის გახსნას: ბოლო გაშვების სურათზე მნიშვნელობები ჯერ იტვირთებოდა. თვითონ მნიშვნელობებს ცალკე ამოწმებს ძრავის ტესტი <code>testManufacturerSensorsAreReadAfterSearch</code>, რომელიც ამ გაშვების შემდეგ დაემატა და Linux-ზე გაეშვა (ძრავის 66 ტესტიდან 66 გავიდა).</p>'''
 meas = [('db_open_ms', 'ბაზის გახსნა: {} მწმ'), ('dtc_search_ms', 'შეცდომის კოდის ძებნა ბაზაში: {} მწმ'), ('main_thread_max_gap_ms', 'მთავარი ნაკადის ყველაზე დიდი შეყოვნება დიაგნოსტიკის დროს: {} მწმ'), ('launch', 'აპის გაშვება GitHub-ის Intel Mac-ის სიმულატორზე, საშუალოდ: {} წმ (Apple Silicon Mac-ის სიმულატორზე 2.2 წმ იყო; ნამდვილ iPhone 15-ზე არ გაზომილა)')]
 li = [f.format(m[k]) for k, f in meas if k in m]
 if 'memory_mb_after_1_scan' in m: a = re.findall(r'\d+', m['memory_mb_after_1_scan']); li.append(f'მეხსიერება: ერთი დიაგნოსტიკის შემდეგ {a[0]} მბ, შვიდის შემდეგ {a[-1]} მბ')
