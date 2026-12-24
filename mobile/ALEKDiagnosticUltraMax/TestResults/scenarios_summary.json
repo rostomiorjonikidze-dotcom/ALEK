@@ -40,6 +40,14 @@
    "passed": 208,
    "total": 208
   },
+  "დასკვნა": {
+   "passed": 1415,
+   "total": 1415
+  },
+  "დასკვნის უარყოფითი კონტროლი": {
+   "passed": 42,
+   "total": 42
+  },
   "კავშირის გათიშვა და აღდგენა": {
    "passed": 360,
    "total": 360
@@ -106,10 +114,10 @@
   }
  },
  "makes": 162,
- "models": 1989,
- "commands": 13202608,
- "injectedFaults": 16484,
- "modules": 108314,
- "skipped": 442,
+ "models": 1990,
+ "commands": 13673058,
+ "injectedFaults": 20372,
+ "modules": 121033,
+ "skipped": 565,
  "failures": []
 }
