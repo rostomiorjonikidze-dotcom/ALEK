@@ -1,0 +1,720 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild -project ALEKDiagnostic.xcodeproj -scheme ALEKDiagnostic -destination "platform=iOS Simulator,id=F068534F-3747-47DC-9EEF-E21690B7B539" -derivedDataPath build "-only-testing:ALEKUITests/UITests/testAccessibilityAudit" CODE_SIGNING_ALLOWED=NO test-without-building
+
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  AlekCore: /Users/runner/work/ALEK/ALEK/mobile/ALEKDiagnosticUltraMax/AlekCore @ local
+
+2026-12-29 16:08:04.045977+0000 ALEKUITests-Runner[26309:72382] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-29 16:08:09.441.
+Test Suite 'ALEKUITests.xctest' started at 2026-12-29 16:08:09.443.
+Test Suite 'UITests' started at 2026-12-29 16:08:09.445.
+Test Case '-[ALEKUITests.UITests testAccessibilityAudit]' started.
+    t =     0.00s Start Test at 2026-12-29 16:08:09.452
+    t =     0.01s Set Up
+    t =     0.04s Open best.alek.diagnosticmobile
+    t =     0.04s     Launch best.alek.diagnosticmobile
+    t =     4.20s         Setting up automation session
+    t =     7.01s         Wait for best.alek.diagnosticmobile to idle
+    t =     9.29s Waiting 30.0s for "fullScan" Button to exist
+    t =    10.31s     Checking `Expect predicate `existsNoRetry == 1` for object "fullScan" Button`
+    t =    10.31s         Checking existence of `"fullScan" Button`
+    t =    10.49s Tap "fullScan" Button
+    t =    10.49s     Wait for best.alek.diagnosticmobile to idle
+    t =    10.49s     Find the "fullScan" Button
+    t =    10.59s     Check for interrupting elements affecting "fullScan" Button
+    t =    10.65s     Synthesize event
+    t =    10.99s     Wait for best.alek.diagnosticmobile to idle
+    t =    11.32s Waiting 15.0s for "demo" Button to exist
+    t =    12.37s     Checking `Expect predicate `existsNoRetry == 1` for object "demo" Button`
+    t =    12.37s         Checking existence of `"demo" Button`
+    t =    12.54s Checking existence of `"demo" Button`
+    t =    12.67s Find the "demo" Button
+    t =    12.82s Find the "demo" Button
+    t =    12.96s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    13.04s Checking existence of `"demo" Button`
+    t =    13.25s Find the "demo" Button
+    t =    13.47s Find the "demo" Button
+    t =    13.59s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    13.68s Checking existence of `"demo" Button`
+    t =    13.80s Find the "demo" Button
+    t =    14.03s Find the "demo" Button
+    t =    14.16s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    14.24s Checking existence of `"demo" Button`
+    t =    14.35s Find the "demo" Button
+    t =    14.60s Find the "demo" Button
+    t =    14.74s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    14.81s Checking existence of `"demo" Button`
+    t =    14.97s Find the "demo" Button
+    t =    15.19s Find the "demo" Button
+    t =    15.33s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    15.40s Checking existence of `"demo" Button`
+    t =    15.62s Find the "demo" Button
+    t =    15.85s Find the "demo" Button
+    t =    15.99s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    16.09s Checking existence of `"demo" Button`
+    t =    16.22s Find the "demo" Button
+    t =    16.41s Find the "demo" Button
+    t =    16.59s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    16.67s Checking existence of `"demo" Button`
+    t =    16.80s Find the "demo" Button
+    t =    16.99s Find the "demo" Button
+    t =    17.16s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    17.28s Checking existence of `"demo" Button`
+    t =    17.45s Find the "demo" Button
+    t =    17.65s Find the "demo" Button
+    t =    17.80s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    17.90s Checking existence of `"demo" Button`
+    t =    18.06s Find the "demo" Button
+    t =    18.23s Find the "demo" Button
+    t =    18.36s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    18.44s Checking existence of `"demo" Button`
+    t =    18.60s Find the "demo" Button
+    t =    18.86s Find the "demo" Button
+    t =    19.04s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    19.13s Checking existence of `"demo" Button`
+    t =    19.25s Find the "demo" Button
+    t =    19.45s Find the "demo" Button
+    t =    19.60s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    19.68s Checking existence of `"demo" Button`
+    t =    19.80s Find the "demo" Button
+    t =    20.04s Find the "demo" Button
+    t =    20.18s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    20.25s Checking existence of `"demo" Button`
+    t =    20.42s Find the "demo" Button
+    t =    20.60s Find the "demo" Button
+    t =    20.73s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    20.81s Checking existence of `"demo" Button`
+    t =    20.96s Find the "demo" Button
+    t =    21.13s Find the "demo" Button
+    t =    21.27s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    21.39s Checking existence of `"demo" Button`
+    t =    21.51s Find the "demo" Button
+    t =    21.68s Find the "demo" Button
+    t =    21.81s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    21.89s Checking existence of `"demo" Button`
+    t =    22.06s Find the "demo" Button
+    t =    22.25s Find the "demo" Button
+    t =    22.40s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    22.48s Checking existence of `"demo" Button`
+    t =    22.60s Find the "demo" Button
+    t =    22.79s Find the "demo" Button
+    t =    22.92s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    23.00s Checking existence of `"demo" Button`
+    t =    23.16s Find the "demo" Button
+    t =    23.36s Find the "demo" Button
+    t =    23.51s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    23.61s Checking existence of `"demo" Button`
+    t =    23.78s Find the "demo" Button
+    t =    23.96s Find the "demo" Button
+    t =    24.10s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    24.21s Checking existence of `"demo" Button`
+    t =    24.34s Find the "demo" Button
+    t =    24.51s Find the "demo" Button
+    t =    24.64s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    24.73s Checking existence of `"demo" Button`
+    t =    24.90s Find the "demo" Button
+    t =    25.07s Find the "demo" Button
+    t =    25.20s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    25.28s Checking existence of `"demo" Button`
+    t =    25.40s Find the "demo" Button
+    t =    25.64s Find the "demo" Button
+    t =    25.77s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    25.85s Checking existence of `"demo" Button`
+    t =    26.04s Find the "demo" Button
+    t =    26.24s Find the "demo" Button
+    t =    26.37s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    26.46s Checking existence of `"demo" Button`
+    t =    26.57s Find the "demo" Button
+    t =    26.80s Find the "demo" Button
+    t =    26.94s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    27.02s Checking existence of `"demo" Button`
+    t =    27.14s Find the "demo" Button
+    t =    27.37s Find the "demo" Button
+    t =    27.52s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    27.59s Checking existence of `"demo" Button`
+    t =    27.72s Find the "demo" Button
+    t =    27.88s Find the "demo" Button
+    t =    28.03s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    28.15s Checking existence of `"demo" Button`
+    t =    28.38s Find the "demo" Button
+    t =    28.56s Find the "demo" Button
+    t =    28.70s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    28.78s Checking existence of `"demo" Button`
+    t =    28.92s Find the "demo" Button
+    t =    29.12s Tap "demo" Button
+    t =    29.12s     Wait for best.alek.diagnosticmobile to idle
+    t =    29.14s     Find the "demo" Button
+    t =    29.31s     Check for interrupting elements affecting "demo" Button
+    t =    29.40s     Synthesize event
+    t =    29.76s     Wait for best.alek.diagnosticmobile to idle
+    t =    29.77s Waiting 90.0s for "zone-engine" Button to exist
+    t =    30.82s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    30.84s         Checking existence of `"zone-engine" Button`
+    t =    31.29s         Capturing element debug description
+    t =    31.79s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    31.79s         Checking existence of `"zone-engine" Button`
+    t =    31.86s         Capturing element debug description
+    t =    32.80s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    32.80s         Checking existence of `"zone-engine" Button`
+    t =    32.88s         Capturing element debug description
+    t =    33.83s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    33.83s         Checking existence of `"zone-engine" Button`
+    t =    33.90s         Capturing element debug description
+    t =    34.83s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    34.84s         Checking existence of `"zone-engine" Button`
+    t =    34.91s         Capturing element debug description
+    t =    35.83s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    35.84s         Checking existence of `"zone-engine" Button`
+    t =    35.90s         Capturing element debug description
+    t =    36.82s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    36.82s         Checking existence of `"zone-engine" Button`
+    t =    36.90s         Capturing element debug description
+    t =    37.86s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    37.86s         Checking existence of `"zone-engine" Button`
+    t =    37.94s         Capturing element debug description
+    t =    38.78s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    38.78s         Checking existence of `"zone-engine" Button`
+    t =    38.93s         Capturing element debug description
+    t =    39.87s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    39.87s         Checking existence of `"zone-engine" Button`
+    t =    39.97s         Capturing element debug description
+    t =    40.80s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    40.80s         Checking existence of `"zone-engine" Button`
+    t =    40.87s         Capturing element debug description
+    t =    41.81s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    41.81s         Checking existence of `"zone-engine" Button`
+    t =    41.90s         Capturing element debug description
+    t =    42.82s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    42.82s         Checking existence of `"zone-engine" Button`
+    t =    42.90s         Capturing element debug description
+    t =    43.80s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    43.81s         Checking existence of `"zone-engine" Button`
+    t =    43.88s         Capturing element debug description
+    t =    44.81s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    44.81s         Checking existence of `"zone-engine" Button`
+    t =    44.87s         Capturing element debug description
+    t =    45.80s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    45.80s         Checking existence of `"zone-engine" Button`
+    t =    45.88s         Capturing element debug description
+    t =    46.79s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    46.79s         Checking existence of `"zone-engine" Button`
+    t =    46.85s         Capturing element debug description
+    t =    47.87s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =    47.87s         Checking existence of `"zone-engine" Button`
+AUDIT დასრულდა შედეგი 131072 ცდა 1
+AUDIT დასრულდა შედეგი 4 ცდა 1
+AUDIT დასრულდა შედეგი 8 ცდა 1
+    t =    61.91s Tap "მთავარი" Button
+    t =    61.91s     Wait for best.alek.diagnosticmobile to idle
+    t =    61.92s     Find the "მთავარი" Button
+    t =    62.29s     Check for interrupting elements affecting "house.fill" Button
+    t =    62.42s     Synthesize event
+    t =    62.77s     Wait for best.alek.diagnosticmobile to idle
+AUDIT დასრულდა მთავარი 131072 ცდა 1
+AUDIT დასრულდა მთავარი 4 ცდა 1
+AUDIT დასრულდა მთავარი 8 ცდა 1
+    t =    71.29s Tap "ისტორია" Button
+    t =    71.29s     Wait for best.alek.diagnosticmobile to idle
+    t =    71.30s     Find the "ისტორია" Button
+    t =    71.45s     Check for interrupting elements affecting "clock.arrow.circlepath" Button
+    t =    71.51s     Synthesize event
+    t =    71.83s     Wait for best.alek.diagnosticmobile to idle
+AUDIT დასრულდა ისტორია 131072 ცდა 1
+AUDIT დასრულდა ისტორია 4 ცდა 1
+AUDIT დასრულდა ისტორია 8 ცდა 1
+    t =    78.66s Tap "მექანიკოსი" Button
+    t =    78.66s     Wait for best.alek.diagnosticmobile to idle
+    t =    78.67s     Find the "მექანიკოსი" Button
+    t =    78.75s     Check for interrupting elements affecting "wrench.and.screwdriver.fill" Button
+    t =    78.82s     Synthesize event
+    t =    79.15s     Wait for best.alek.diagnosticmobile to idle
+AUDIT დასრულდა მექანიკოსი 131072 ცდა 1
+AUDIT დასრულდა მექანიკოსი 4 ცდა 1
+AUDIT დასრულდა მექანიკოსი 8 ცდა 1
+    t =    90.43s Tap "დიაგნოსტიკა" Button
+    t =    90.43s     Wait for best.alek.diagnosticmobile to idle
+    t =    90.44s     Find the "დიაგნოსტიკა" Button
+    t =    90.66s     Check for interrupting elements affecting "waveform.path.ecg" Button
+    t =    90.75s     Synthesize event
+    t =    91.11s     Wait for best.alek.diagnosticmobile to idle
+    t =    91.74s Checking existence of `"conclusionCard" Button`
+    t =    92.24s Find the "conclusionCard" Button
+    t =    92.78s Find the "conclusionCard" Button
+    t =    93.15s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    93.27s Checking existence of `"conclusionCard" Button`
+    t =    93.70s Find the "conclusionCard" Button
+    t =    94.21s Find the "conclusionCard" Button
+    t =    94.62s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    94.73s Checking existence of `"conclusionCard" Button`
+    t =    95.27s Find the "conclusionCard" Button
+    t =    95.91s Find the "conclusionCard" Button
+    t =    96.35s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    96.46s Checking existence of `"conclusionCard" Button`
+    t =    96.91s Find the "conclusionCard" Button
+    t =    97.39s Find the "conclusionCard" Button
+    t =    97.83s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    97.94s Checking existence of `"conclusionCard" Button`
+    t =    98.34s Find the "conclusionCard" Button
+    t =    98.77s Find the "conclusionCard" Button
+    t =    99.14s Find the Target Application 'best.alek.diagnosticmobile'
+    t =    99.23s Checking existence of `"conclusionCard" Button`
+    t =    99.66s Find the "conclusionCard" Button
+    t =   100.13s Find the "conclusionCard" Button
+    t =   100.53s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   100.64s Checking existence of `"conclusionCard" Button`
+    t =   101.07s Find the "conclusionCard" Button
+    t =   101.53s Find the "conclusionCard" Button
+    t =   101.98s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   102.07s Checking existence of `"conclusionCard" Button`
+    t =   102.64s Find the "conclusionCard" Button
+    t =   103.11s Find the "conclusionCard" Button
+    t =   103.55s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   103.67s Checking existence of `"conclusionCard" Button`
+    t =   104.20s Find the "conclusionCard" Button
+    t =   104.75s Find the "conclusionCard" Button
+    t =   105.25s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   105.37s Checking existence of `"conclusionCard" Button`
+    t =   105.83s Find the "conclusionCard" Button
+    t =   106.39s Find the "conclusionCard" Button
+    t =   106.96s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   107.09s Checking existence of `"conclusionCard" Button`
+    t =   107.57s Find the "conclusionCard" Button
+    t =   108.03s Find the "conclusionCard" Button
+    t =   108.48s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   108.58s Checking existence of `"conclusionCard" Button`
+    t =   109.09s Find the "conclusionCard" Button
+    t =   109.58s Find the "conclusionCard" Button
+    t =   109.98s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   110.12s Checking existence of `"conclusionCard" Button`
+    t =   110.55s Find the "conclusionCard" Button
+    t =   111.02s Find the "conclusionCard" Button
+    t =   111.40s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   111.50s Checking existence of `"conclusionCard" Button`
+    t =   111.88s Find the "conclusionCard" Button
+    t =   112.35s Find the "conclusionCard" Button
+    t =   112.74s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   112.84s Checking existence of `"conclusionCard" Button`
+    t =   113.24s Find the "conclusionCard" Button
+    t =   113.70s Find the "conclusionCard" Button
+    t =   114.07s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   114.18s Checking existence of `"conclusionCard" Button`
+    t =   114.59s Find the "conclusionCard" Button
+    t =   114.99s Find the "conclusionCard" Button
+    t =   115.33s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   115.44s Checking existence of `"conclusionCard" Button`
+    t =   115.78s Find the "conclusionCard" Button
+    t =   116.26s Find the "conclusionCard" Button
+    t =   116.71s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   116.81s Checking existence of `"conclusionCard" Button`
+    t =   117.23s Find the "conclusionCard" Button
+    t =   117.68s Find the "conclusionCard" Button
+    t =   118.11s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   118.20s Checking existence of `"conclusionCard" Button`
+    t =   118.54s Find the "conclusionCard" Button
+    t =   118.98s Find the "conclusionCard" Button
+    t =   119.33s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   119.42s Checking existence of `"conclusionCard" Button`
+    t =   119.84s Find the "conclusionCard" Button
+    t =   120.30s Find the "conclusionCard" Button
+    t =   120.68s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   120.79s Checking existence of `"conclusionCard" Button`
+    t =   121.15s Find the "conclusionCard" Button
+    t =   121.62s Find the "conclusionCard" Button
+    t =   121.99s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   122.09s Checking existence of `"conclusionCard" Button`
+    t =   122.57s Find the "conclusionCard" Button
+    t =   123.00s Find the "conclusionCard" Button
+    t =   123.41s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   123.61s Checking existence of `"conclusionCard" Button`
+    t =   124.39s Find the "conclusionCard" Button
+    t =   124.99s Find the "conclusionCard" Button
+    t =   125.45s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   125.57s Checking existence of `"conclusionCard" Button`
+    t =   126.04s Find the "conclusionCard" Button
+    t =   126.54s Find the "conclusionCard" Button
+    t =   126.99s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   127.12s Checking existence of `"conclusionCard" Button`
+    t =   127.56s Find the "conclusionCard" Button
+    t =   127.97s Find the "conclusionCard" Button
+    t =   128.44s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   128.57s Checking existence of `"conclusionCard" Button`
+    t =   129.00s Find the "conclusionCard" Button
+    t =   129.50s Find the "conclusionCard" Button
+    t =   129.83s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   129.93s Checking existence of `"conclusionCard" Button`
+    t =   130.38s Find the "conclusionCard" Button
+    t =   130.76s Find the "conclusionCard" Button
+    t =   131.17s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   131.27s Checking existence of `"conclusionCard" Button`
+    t =   131.62s Find the "conclusionCard" Button
+    t =   132.08s Find the "conclusionCard" Button
+    t =   132.61s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   132.71s Checking existence of `"conclusionCard" Button`
+    t =   133.13s Find the "conclusionCard" Button
+    t =   133.54s Tap "conclusionCard" Button
+    t =   133.54s     Wait for best.alek.diagnosticmobile to idle
+    t =   133.55s     Find the "conclusionCard" Button
+    t =   134.04s     Check for interrupting elements affecting "conclusionCard" Button
+    t =   134.23s     Synthesize event
+    t =   134.67s     Wait for best.alek.diagnosticmobile to idle
+    t =   134.73s Waiting 15.0s for "დასკვნა" NavigationBar to exist
+    t =   135.75s     Checking `Expect predicate `existsNoRetry == 1` for object "დასკვნა" NavigationBar`
+    t =   135.75s         Checking existence of `"დასკვნა" NavigationBar`
+AUDIT დასრულდა დასკვნები 131072 ცდა 1
+AUDIT დასრულდა დასკვნები 4 ცდა 1
+AUDIT დასრულდა დასკვნები 8 ცდა 1
+    t =   147.09s Tap "conclusion" Button
+    t =   147.09s     Wait for best.alek.diagnosticmobile to idle
+    t =   147.10s     Find the "conclusion" Button
+    t =   147.32s     Check for interrupting elements affecting "conclusion" Button
+    t =   147.42s     Synthesize event
+    t =   147.76s     Wait for best.alek.diagnosticmobile to idle
+    t =   147.85s Waiting 15.0s for StaticText (First Match) to exist
+    t =   148.86s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   148.86s         Checking existence of `StaticText (First Match)`
+AUDIT დასრულდა დასკვნა 131072 ცდა 1
+AUDIT დასრულდა დასკვნა 4 ცდა 1
+AUDIT დასრულდა დასკვნა 8 ცდა 1
+    t =   161.35s Tap Button (Element at index 0)
+    t =   161.35s     Wait for best.alek.diagnosticmobile to idle
+    t =   161.36s     Find the Button (Element at index 0)
+    t =   161.44s     Check for interrupting elements affecting "დასკვნა" Button
+    t =   161.53s     Synthesize event
+    t =   161.87s     Wait for best.alek.diagnosticmobile to idle
+    t =   162.29s Tap Button (Element at index 0)
+    t =   162.29s     Wait for best.alek.diagnosticmobile to idle
+    t =   162.30s     Find the Button (Element at index 0)
+    t =   162.39s     Check for interrupting elements affecting "Peugeot 3008" Button
+    t =   162.47s     Synthesize event
+    t =   162.82s     Wait for best.alek.diagnosticmobile to idle
+    t =   163.30s Tap "სენსორები" Button
+    t =   163.30s     Wait for best.alek.diagnosticmobile to idle
+    t =   163.32s     Find the "სენსორები" Button
+    t =   163.74s     Check for interrupting elements affecting "gauge.with.dots.needle.67percent" Button
+    t =   163.86s     Synthesize event
+    t =   164.21s     Wait for best.alek.diagnosticmobile to idle
+    t =   164.95s Waiting 40.0s for "sensor" Button to exist
+    t =   165.97s     Checking `Expect predicate `existsNoRetry == 1` for object "sensor" Button`
+    t =   165.97s         Checking existence of `"sensor" Button`
+AUDIT დასრულდა სენსორები 131072 ცდა 1
+AUDIT დასრულდა სენსორები 4 ცდა 1
+AUDIT დასრულდა სენსორები 8 ცდა 1
+    t =   179.65s Tap "მექანიკოსი" Button
+    t =   179.65s     Wait for best.alek.diagnosticmobile to idle
+    t =   179.65s     Find the "მექანიკოსი" Button
+    t =   180.00s     Check for interrupting elements affecting "wrench.and.screwdriver.fill" Button
+    t =   180.11s     Synthesize event
+    t =   180.51s     Wait for best.alek.diagnosticmobile to idle
+    t =   181.19s Checking existence of `"tool-settings" Button`
+    t =   181.56s Find the "tool-settings" Button
+    t =   182.06s Swipe up Target Application 'best.alek.diagnosticmobile'
+    t =   182.06s     Wait for best.alek.diagnosticmobile to idle
+    t =   182.07s     Find the Target Application 'best.alek.diagnosticmobile'
+    t =   182.15s     Check for interrupting elements affecting "ALEK" Application
+    t =   182.26s     Synthesize event
+    t =   182.77s     Wait for best.alek.diagnosticmobile to idle
+    t =   184.56s Checking existence of `"tool-settings" Button`
+    t =   184.76s Find the "tool-settings" Button
+    t =   185.02s Find the "tool-settings" Button
+    t =   185.25s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   185.33s Checking existence of `"tool-settings" Button`
+    t =   185.53s Find the "tool-settings" Button
+    t =   185.88s Find the "tool-settings" Button
+    t =   186.11s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   186.19s Checking existence of `"tool-settings" Button`
+    t =   186.40s Find the "tool-settings" Button
+    t =   186.69s Find the "tool-settings" Button
+    t =   186.94s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   187.01s Checking existence of `"tool-settings" Button`
+    t =   187.20s Find the "tool-settings" Button
+    t =   187.50s Find the "tool-settings" Button
+    t =   187.72s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   187.82s Checking existence of `"tool-settings" Button`
+    t =   188.04s Find the "tool-settings" Button
+    t =   188.50s Find the "tool-settings" Button
+    t =   188.73s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   188.81s Checking existence of `"tool-settings" Button`
+    t =   189.01s Find the "tool-settings" Button
+    t =   189.34s Find the "tool-settings" Button
+    t =   189.55s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   189.61s Checking existence of `"tool-settings" Button`
+    t =   189.80s Find the "tool-settings" Button
+    t =   190.05s Find the "tool-settings" Button
+    t =   190.32s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   190.40s Checking existence of `"tool-settings" Button`
+    t =   190.63s Find the "tool-settings" Button
+    t =   190.89s Find the "tool-settings" Button
+    t =   191.15s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   191.21s Checking existence of `"tool-settings" Button`
+    t =   191.40s Find the "tool-settings" Button
+    t =   191.64s Find the "tool-settings" Button
+    t =   191.88s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   191.97s Checking existence of `"tool-settings" Button`
+    t =   192.30s Find the "tool-settings" Button
+    t =   192.62s Find the "tool-settings" Button
+    t =   192.90s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   193.02s Checking existence of `"tool-settings" Button`
+    t =   193.25s Find the "tool-settings" Button
+    t =   193.53s Find the "tool-settings" Button
+    t =   193.73s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   193.81s Checking existence of `"tool-settings" Button`
+    t =   194.02s Find the "tool-settings" Button
+    t =   194.26s Find the "tool-settings" Button
+    t =   194.44s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   194.52s Checking existence of `"tool-settings" Button`
+    t =   194.74s Find the "tool-settings" Button
+    t =   195.11s Find the "tool-settings" Button
+    t =   195.29s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   195.39s Checking existence of `"tool-settings" Button`
+    t =   195.58s Find the "tool-settings" Button
+    t =   195.87s Find the "tool-settings" Button
+    t =   196.08s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   196.16s Checking existence of `"tool-settings" Button`
+    t =   196.43s Find the "tool-settings" Button
+    t =   196.72s Find the "tool-settings" Button
+    t =   196.98s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   197.05s Checking existence of `"tool-settings" Button`
+    t =   197.28s Find the "tool-settings" Button
+    t =   197.53s Find the "tool-settings" Button
+    t =   197.78s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   197.85s Checking existence of `"tool-settings" Button`
+    t =   198.05s Find the "tool-settings" Button
+    t =   198.37s Find the "tool-settings" Button
+    t =   198.59s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   198.65s Checking existence of `"tool-settings" Button`
+    t =   198.88s Find the "tool-settings" Button
+    t =   199.17s Find the "tool-settings" Button
+    t =   199.36s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   199.43s Checking existence of `"tool-settings" Button`
+    t =   199.64s Find the "tool-settings" Button
+    t =   200.00s Find the "tool-settings" Button
+    t =   200.22s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   200.28s Checking existence of `"tool-settings" Button`
+    t =   200.50s Find the "tool-settings" Button
+    t =   200.76s Find the "tool-settings" Button
+    t =   200.97s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   201.04s Checking existence of `"tool-settings" Button`
+    t =   201.28s Find the "tool-settings" Button
+    t =   201.58s Find the "tool-settings" Button
+    t =   201.77s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   201.86s Checking existence of `"tool-settings" Button`
+    t =   202.06s Find the "tool-settings" Button
+    t =   202.31s Find the "tool-settings" Button
+    t =   202.56s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   202.64s Checking existence of `"tool-settings" Button`
+    t =   202.86s Find the "tool-settings" Button
+    t =   203.46s Find the "tool-settings" Button
+    t =   203.76s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   203.84s Checking existence of `"tool-settings" Button`
+    t =   204.06s Find the "tool-settings" Button
+    t =   204.32s Find the "tool-settings" Button
+    t =   204.58s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   204.65s Checking existence of `"tool-settings" Button`
+    t =   204.91s Find the "tool-settings" Button
+    t =   205.15s Find the "tool-settings" Button
+    t =   205.34s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   205.42s Checking existence of `"tool-settings" Button`
+    t =   205.60s Find the "tool-settings" Button
+    t =   205.82s Find the "tool-settings" Button
+    t =   206.01s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   206.08s Checking existence of `"tool-settings" Button`
+    t =   206.25s Find the "tool-settings" Button
+    t =   206.50s Find the "tool-settings" Button
+    t =   206.72s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   206.79s Checking existence of `"tool-settings" Button`
+    t =   206.98s Find the "tool-settings" Button
+    t =   207.23s Tap "tool-settings" Button
+    t =   207.23s     Wait for best.alek.diagnosticmobile to idle
+    t =   207.23s     Find the "tool-settings" Button
+    t =   207.42s     Check for interrupting elements affecting "tool-settings" Button
+    t =   207.54s     Synthesize event
+    t =   207.87s     Wait for best.alek.diagnosticmobile to idle
+AUDIT დასრულდა პარამეტრები 131072 ცდა 1
+AUDIT დასრულდა პარამეტრები 4 ცდა 1
+AUDIT დასრულდა პარამეტრები 8 ცდა 1
+    t =   219.25s Terminate best.alek.diagnosticmobile:26925
+    t =   220.29s Open best.alek.diagnosticmobile
+    t =   220.30s     Launch best.alek.diagnosticmobile
+    t =   220.74s         Setting up automation session
+    t =   223.51s         Wait for best.alek.diagnosticmobile to idle
+    t =   225.67s Waiting 30.0s for "fullScan" Button to exist
+    t =   226.68s     Checking `Expect predicate `existsNoRetry == 1` for object "fullScan" Button`
+    t =   226.68s         Checking existence of `"fullScan" Button`
+    t =   226.87s Tap "fullScan" Button
+    t =   226.87s     Wait for best.alek.diagnosticmobile to idle
+    t =   226.88s     Find the "fullScan" Button
+    t =   226.94s     Check for interrupting elements affecting "fullScan" Button
+    t =   227.00s     Synthesize event
+    t =   227.33s     Wait for best.alek.diagnosticmobile to idle
+    t =   227.68s Waiting 15.0s for "demo" Button to exist
+    t =   228.71s     Checking `Expect predicate `existsNoRetry == 1` for object "demo" Button`
+    t =   228.71s         Checking existence of `"demo" Button`
+    t =   228.86s Checking existence of `"demo" Button`
+    t =   228.97s Find the "demo" Button
+    t =   229.13s Find the "demo" Button
+    t =   229.27s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   229.34s Checking existence of `"demo" Button`
+    t =   229.47s Find the "demo" Button
+    t =   229.71s Find the "demo" Button
+    t =   229.84s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   229.93s Checking existence of `"demo" Button`
+    t =   230.08s Find the "demo" Button
+    t =   230.27s Find the "demo" Button
+    t =   230.40s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   230.55s Checking existence of `"demo" Button`
+    t =   230.69s Find the "demo" Button
+    t =   231.09s Find the "demo" Button
+    t =   231.26s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   231.37s Checking existence of `"demo" Button`
+    t =   231.49s Find the "demo" Button
+    t =   231.67s Find the "demo" Button
+    t =   231.81s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   231.88s Checking existence of `"demo" Button`
+    t =   232.03s Find the "demo" Button
+    t =   232.23s Find the "demo" Button
+    t =   232.40s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   232.48s Checking existence of `"demo" Button`
+    t =   232.64s Find the "demo" Button
+    t =   232.89s Find the "demo" Button
+    t =   233.02s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   233.09s Checking existence of `"demo" Button`
+    t =   233.23s Find the "demo" Button
+    t =   233.41s Find the "demo" Button
+    t =   233.54s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   233.62s Checking existence of `"demo" Button`
+    t =   233.74s Find the "demo" Button
+    t =   233.95s Find the "demo" Button
+    t =   234.10s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   234.19s Checking existence of `"demo" Button`
+    t =   234.31s Find the "demo" Button
+    t =   234.53s Find the "demo" Button
+    t =   234.66s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   234.76s Checking existence of `"demo" Button`
+    t =   234.91s Find the "demo" Button
+    t =   235.13s Find the "demo" Button
+    t =   235.28s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   235.35s Checking existence of `"demo" Button`
+    t =   235.48s Find the "demo" Button
+    t =   235.71s Find the "demo" Button
+    t =   235.84s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   235.93s Checking existence of `"demo" Button`
+    t =   236.04s Find the "demo" Button
+    t =   236.25s Find the "demo" Button
+    t =   236.39s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   236.47s Checking existence of `"demo" Button`
+    t =   236.60s Find the "demo" Button
+    t =   236.78s Find the "demo" Button
+    t =   236.90s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   236.99s Checking existence of `"demo" Button`
+    t =   237.13s Find the "demo" Button
+    t =   237.32s Find the "demo" Button
+    t =   237.44s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   237.51s Checking existence of `"demo" Button`
+    t =   237.63s Find the "demo" Button
+    t =   237.78s Find the "demo" Button
+    t =   237.92s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   238.00s Checking existence of `"demo" Button`
+    t =   238.12s Find the "demo" Button
+    t =   238.28s Find the "demo" Button
+    t =   238.43s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   238.51s Checking existence of `"demo" Button`
+    t =   238.63s Find the "demo" Button
+    t =   238.79s Find the "demo" Button
+    t =   238.91s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   239.01s Checking existence of `"demo" Button`
+    t =   239.14s Find the "demo" Button
+    t =   239.31s Find the "demo" Button
+    t =   239.51s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   239.59s Checking existence of `"demo" Button`
+    t =   239.71s Find the "demo" Button
+    t =   239.88s Find the "demo" Button
+    t =   240.01s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   240.08s Checking existence of `"demo" Button`
+    t =   240.20s Find the "demo" Button
+    t =   240.37s Find the "demo" Button
+    t =   240.49s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   240.60s Checking existence of `"demo" Button`
+    t =   240.74s Find the "demo" Button
+    t =   240.93s Find the "demo" Button
+    t =   241.06s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   241.14s Checking existence of `"demo" Button`
+    t =   241.26s Find the "demo" Button
+    t =   241.42s Find the "demo" Button
+    t =   241.56s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   241.63s Checking existence of `"demo" Button`
+    t =   241.74s Find the "demo" Button
+    t =   241.90s Find the "demo" Button
+    t =   242.09s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   242.20s Checking existence of `"demo" Button`
+    t =   242.30s Find the "demo" Button
+    t =   242.50s Find the "demo" Button
+    t =   242.63s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   242.70s Checking existence of `"demo" Button`
+    t =   242.82s Find the "demo" Button
+    t =   243.02s Find the "demo" Button
+    t =   243.15s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   243.23s Checking existence of `"demo" Button`
+    t =   243.35s Find the "demo" Button
+    t =   243.53s Find the "demo" Button
+    t =   243.68s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   243.78s Checking existence of `"demo" Button`
+    t =   243.89s Find the "demo" Button
+    t =   244.06s Find the "demo" Button
+    t =   244.21s Find the Target Application 'best.alek.diagnosticmobile'
+    t =   244.28s Checking existence of `"demo" Button`
+    t =   244.41s Find the "demo" Button
+    t =   244.56s Tap "demo" Button
+    t =   244.56s     Wait for best.alek.diagnosticmobile to idle
+    t =   244.57s     Find the "demo" Button
+    t =   244.68s     Check for interrupting elements affecting "demo" Button
+    t =   244.79s     Synthesize event
+    t =   245.12s     Wait for best.alek.diagnosticmobile to idle
+    t =   245.13s Waiting 90.0s for "zone-engine" Button to exist
+    t =   246.14s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =   246.15s         Checking existence of `"zone-engine" Button`
+    t =   246.25s         Capturing element debug description
+    t =   247.14s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =   247.14s         Checking existence of `"zone-engine" Button`
+    t =   247.20s         Capturing element debug description
+    t =   248.13s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =   248.14s         Checking existence of `"zone-engine" Button`
+    t =   248.21s         Capturing element debug description
+    t =   249.14s     Checking `Expect predicate `existsNoRetry == 1` for object "zone-engine" Button`
+    t =   249.14s         Checking existence of `"zone-engine" Button`
+    t =   249.41s Tap "მთავარი" Button
+    t =   249.41s     Wait for best.alek.diagnosticmobile to idle
+    t =   249.43s     Find the "მთავარი" Button
+    t =   249.61s     Check for interrupting elements affecting "მთავარი" Button
+    t =   249.72s     Synthesize event
+    t =   250.07s     Wait for best.alek.diagnosticmobile to idle
+    t =   250.60s Waiting 15.0s for StaticText (First Match) to exist
+    t =   251.61s     Checking `Expect predicate `existsNoRetry == 1` for object StaticText (First Match)`
+    t =   251.61s         Checking existence of `StaticText (First Match)`
+AUDIT დასრულდა მთავარი, K-Line 131072 ცდა 1
+AUDIT დასრულდა მთავარი, K-Line 4 ცდა 1
+AUDIT დასრულდა მთავარი, K-Line 8 ცდა 1
+    t =   259.19s Tear Down
+Test Case '-[ALEKUITests.UITests testAccessibilityAudit]' passed (259.390 seconds).
+Test Suite 'UITests' passed at 2026-12-29 16:12:28.840.
+	 Executed 1 test, with 0 failures (0 unexpected) in 259.390 (259.394) seconds
+Test Suite 'ALEKUITests.xctest' passed at 2026-12-29 16:12:28.841.
+	 Executed 1 test, with 0 failures (0 unexpected) in 259.390 (259.398) seconds
+Test Suite 'Selected tests' passed at 2026-12-29 16:12:28.843.
+	 Executed 1 test, with 0 failures (0 unexpected) in 259.390 (259.402) seconds
+2026-12-29 16:12:29.720 xcodebuild[25803:70971] [MT] IDETestOperationsObserverDebug: 271.697 elapsed -- Testing started completed.
+2026-12-29 16:12:29.720 xcodebuild[25803:70971] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-29 16:12:29.720 xcodebuild[25803:70971] [MT] IDETestOperationsObserverDebug: 271.697 sec, +271.697 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/ALEK/ALEK/mobile/ALEKDiagnosticUltraMax/build/Logs/Test/Test-ALEKDiagnostic-2026.12.29_16-07-57-+0000.xcresult
+
+** TEST EXECUTE SUCCEEDED **
+
+Testing started

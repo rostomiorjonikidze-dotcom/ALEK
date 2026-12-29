@@ -1,0 +1,9 @@
+Test Case '-[ALEKUITests.UITests testClearFlow]' passed (108.067 seconds).
+Test Case '-[ALEKUITests.UITests testHomeAndScanDark]' passed (101.135 seconds).
+Test Case '-[ALEKUITests.UITests testHomeAndScanLight]' passed (113.874 seconds).
+Test Case '-[ALEKUITests.UITests testModuleWindow]' passed (272.566 seconds).
+Test Case '-[ALEKUITests.UITests testReportButtons]' passed (266.048 seconds).
+	 Executed 5 tests, with 0 failures (0 unexpected) in 861.689 (861.694) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 861.689 (861.696) seconds
+	 Executed 5 tests, with 0 failures (0 unexpected) in 861.689 (861.699) seconds
+** TEST EXECUTE SUCCEEDED **

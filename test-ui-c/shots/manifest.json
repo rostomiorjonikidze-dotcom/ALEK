@@ -1,0 +1,221 @@
+[
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "DEAC81BF-310B-4866-8AF0-A2FDFBE713CE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-45-დაკავშირებულია_0_020918F3-9272-447D-B396-4AE8D2F08BF2.png",
+        "timestamp" : 1798560914.431
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "B8DEC5AE-087B-4DA5-AC54-6154D5FE578A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-44-wifi_0_BB4E02DE-8A5F-4016-9A11-074CB2A0A958.png",
+        "timestamp" : 1798560847.946
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "FC808F95-3D2F-4FA6-A779-7F20F55B16DF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-43-დახმარება_0_03435C54-2166-4A1C-80FC-858453E768E9.png",
+        "timestamp" : 1798560821.166
+      }
+    ],
+    "testIdentifier" : "UITests/testAdapterSheet()",
+    "testIdentifierURL" : "test://com.apple.xcode/ALEKDiagnostic/ALEKUITests/UITests/testAdapterSheet"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "422F02C2-BECA-4A6F-88CB-FC140E31420F.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "large-50-ძრავის-ტესტი_0_3B6C5A28-04D4-4FFB-B16B-064C57560FA4.png",
+        "timestamp" : 1798561106.403
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "95871A3D-42BC-439D-9170-22404569A62E.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "large-49-დასკვნები_0_954893F5-96A0-42C9-90BB-88B34D42EEAC.png",
+        "timestamp" : 1798561071.897
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "4F01A443-D75A-4853-B398-A1B770E0E779.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "large-48-ბლოკები_0_460CB6DE-FD0A-46BB-AF67-0639689EA84E.png",
+        "timestamp" : 1798561037.113
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "B888030D-F726-434F-92F4-991CBB289D21.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "large-47-შედეგი_0_EC3C9268-DEA4-403F-A055-A02BB11BF922.png",
+        "timestamp" : 1798561002.663
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "3A42A183-23AF-49EB-9A04-DAD37D728778.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "large-46-მთავარი_0_10F2786D-83B4-454B-9B9B-DB63383566C9.png",
+        "timestamp" : 1798560935.756
+      }
+    ],
+    "testIdentifier" : "UITests/testLargestText()",
+    "testIdentifierURL" : "test://com.apple.xcode/ALEKDiagnostic/ALEKUITests/UITests/testLargestText"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "29716D58-E68E-4CAD-AE4A-48DFB2648EEF.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-41-მხარდაჭერა_0_8BC6A7A1-9416-4A79-95CE-749C17D7564C.png",
+        "timestamp" : 1798561379.656
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "4C192964-A942-4834-87B6-D9D82D6CCCDB.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-40-ჟურნალი_0_30C2A453-A208-4BD9-8D9F-D4CD493B296E.png",
+        "timestamp" : 1798561330.06
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "69E62B5D-377D-4D81-8E38-B868B369F324.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-39-ადაპტერი_0_58CF876F-2178-4F3A-A35B-D6D24AE1E68D.png",
+        "timestamp" : 1798561297.859
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "DA313033-BBAE-4764-91F4-A27C60827E93.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-38-ტერმინალი_0_E152907B-AF5A-47CA-8049-A610A3433B06.png",
+        "timestamp" : 1798561268.855
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "F52FA9DF-8A87-41AE-BBE2-D0ADB9CC0010.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-37-ძებნა_0_F724F91E-6F96-43DD-B812-EC6E1D740D83.png",
+        "timestamp" : 1798561233.978
+      }
+    ],
+    "testIdentifier" : "UITests/testMechanicSpecialist()",
+    "testIdentifierURL" : "test://com.apple.xcode/ALEKDiagnostic/ALEKUITests/UITests/testMechanicSpecialist"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "C83A2A01-B62E-4862-97DE-450A35186124.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-36-VIN_0_D7DCFD21-6B14-47C2-BBD3-5D998E62195C.png",
+        "timestamp" : 1798561685.566
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "1CB9E6AE-4D13-4CEA-9812-0374490C0F79.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-35-ბატარეა_0_343D65D7-1C9F-42AD-B420-9B6FA1EC874B.png",
+        "timestamp" : 1798561645.874
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "FBA2000C-B9BA-4584-ABE2-670E42B13B35.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-34-შიდა-ტესტები_0_07013251-2C94-45EF-B03F-DE6B063725A9.png",
+        "timestamp" : 1798561591.662
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "81EB4B3A-7A1E-406E-A9E4-DF51FEB18C2A.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-33-მზადყოფნა_0_6E943732-0136-4574-A2A3-078AC0F5D1B4.png",
+        "timestamp" : 1798561550.283
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "696AB4A3-4D15-4266-A4E3-FFEE84C362DD.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-32-მომენტი_0_A6986C0F-3932-4603-B7EF-71088716C2B1.png",
+        "timestamp" : 1798561513.834
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "C4456056-DF49-43B9-B81D-1159E2C0A4AE.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-31-ძებნა_0_2DD43DEE-4B17-49C6-8C95-FD8AE21E3153.png",
+        "timestamp" : 1798561465.272
+      },
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "000B0058-B68E-4944-8800-F94F7C327BD5.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "light-30-მექანიკოსი_0_EC4D01C4-8C45-4A73-A740-47FEEBB98FA9.png",
+        "timestamp" : 1798561424.652
+      }
+    ],
+    "testIdentifier" : "UITests/testMechanicTools()",
+    "testIdentifierURL" : "test://com.apple.xcode/ALEKDiagnostic/ALEKUITests/UITests/testMechanicTools"
+  },
+  {
+    "attachments" : [
+      {
+        "configurationName" : "Test Scheme Action",
+        "deviceId" : "CC263DA9-C899-43B9-B70B-238643FB856D",
+        "deviceName" : "ALEK iPhone 15",
+        "exportedFileName" : "E0FFDD17-4B01-42D1-A0A8-A56AF0FB1E5C.png",
+        "isAssociatedWithFailure" : false,
+        "suggestedHumanReadableName" : "system-42-პარამეტრები_0_A48D8ECD-36A9-4D40-AAF9-F61C382D49C1.png",
+        "timestamp" : 1798561738.661
+      }
+    ],
+    "testIdentifier" : "UITests/testSettings()",
+    "testIdentifierURL" : "test://com.apple.xcode/ALEKDiagnostic/ALEKUITests/UITests/testSettings"
+  }
+]

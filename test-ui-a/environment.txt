@@ -1,0 +1,3 @@
+Xcode 16.4
+Build version 16F6
+com.apple.CoreSimulator.SimRuntime.iOS-18-6
