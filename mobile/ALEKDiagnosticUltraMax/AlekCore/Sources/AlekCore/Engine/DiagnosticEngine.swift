@@ -407,7 +407,7 @@ public actor DiagnosticEngine {
                 for d in r.dtcs {
                     if let i = raw.firstIndex(where: { $0.code == d.code && $0.ftb == nil }) { raw[i] = RawDTC(code: d.code, raw: d.raw, ftb: d.ftb, status: d.status, states: raw[i].states.union(d.states), symptom: d.symptom) } else { raw.append(d) }
                 }
-            } else if !m.dtcRead { m.noteKA = "ბლოკი ქსელშია, მაგრამ შეცდომების სია არ გასცა" }
+            } else if !m.dtcRead { m.noteKA = "ბლოკი ქსელშია, მაგრამ შეცდომების სია არ გასცა" } else { m.factoryUnread = true; m.noteKA = Self.factoryNote }
             let idn = try await identify(c.address, m.proto == .obd ? .uds : m.proto, psa: c.psaIDs + c.psaGuess)
             m.ident = idn.items
             if let h = idn.ecu { m.psaECU = h.id; m.titleKA = h.titleKA; m.zone = h.zone } else if m.zone == "other", let k = Coverage.classify(idn.items) { m.titleKA = k.titleKA; m.zone = k.zone }
@@ -549,7 +549,7 @@ public actor DiagnosticEngine {
             let u = try await scanUnits(isCAN ? c2 : 0.22, isCAN ? 0.94 : 0.90, skip: Set(mods.filter { $0.reachable && !$0.isSecondary }.map(\.zone)), mods)
             units = u
             replace(u.modules)
-            if isLine, u.ok { for i in mods.indices where mods[i].proto == .obd { tell(.modules, 0.92, mods[i].titleKA); try await lineEngine(&mods[i], car: car) } }
+            if isLine { for i in mods.indices where mods[i].proto == .obd { tell(.modules, 0.92, mods[i].titleKA); try await lineEngine(&mods[i], car: car) } }
         } else if vag {
             let up = mods.filter(\.reachable)
             let u = try await tpScan(car: car, skip: Set(up.map(\.address.req)), zones: Set(up.map(\.zone)), tick: counted(c2, 0.94))
@@ -559,6 +559,11 @@ public actor DiagnosticEngine {
             replace(try await vpwScan(car: car, skip: Set(mods.filter { $0.reachable && !$0.isSecondary }.map(\.zone)), tick: counted(0.22, 0.94)).modules)
         }
         if units != nil { _ = try await attempt { try await self.session.leaveUnits() } }       // ვერ მოხერხდა — შემდეგი მოთხოვნა თავიდან სცდის
+
+        // ძველ J1850 ქსელზე ძრავა მხოლოდ სტანდარტულ OBD კოდებს იძლევა; ანგარიში ამას არ მალავს
+        for i in mods.indices where mods[i].proto == .obd && mods[i].reachable && mods[i].dtcRead && mods[i].factoryUnread == nil && !isLine {
+            mods[i].factoryUnread = true; if mods[i].noteKA.isEmpty { mods[i].noteKA = Self.factoryNote }
+        }
 
         tell(.analysis, 0.96)
         var shown = Set(mods.filter(\.reachable).map(\.address.label))

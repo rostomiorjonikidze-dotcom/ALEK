@@ -89,6 +89,7 @@ struct ReportView: View {
                     Button { app.share(name: file("pdf")) { ReportPDF.make(report) } } label: { Label("PDF ანგარიში", systemImage: "doc.richtext") }
                     Button { app.share(name: file("csv")) { Data(ReportBuilder.csv(report).utf8) } } label: { Label("ცხრილი (CSV)", systemImage: "tablecells") }
                     Button { app.share(name: file("txt")) { Data(ReportBuilder.text(report).utf8) } } label: { Label("ტექსტი", systemImage: "text.alignleft") }
+                    if current, !app.scanLog.isEmpty { Button { app.shareLog(app.scanLog, demo: app.scanLogDemo) } label: { Label("ჟურნალი", systemImage: "list.bullet.rectangle") } }
                 } label: { Image(systemName: "square.and.arrow.up").frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("გაზიარება").accessibilityIdentifier("share")
             }
         }

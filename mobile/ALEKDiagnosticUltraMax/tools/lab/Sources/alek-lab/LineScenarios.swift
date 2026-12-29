@@ -33,8 +33,18 @@ enum LineScenarios {
                 let vag = Catalog.vagOwn.contains(make)
                 eng.vagNumbers = vag && Int.random(in: 0..<3, using: &r) > 0
                 eng.stored = Scenarios.randomDTC(codes.filter { $0.hasPrefix("P0") && (!vag || $0.dropFirst(2).allSatisfy(\.isNumber)) }, Int.random(in: 0...3, using: &r), uds: false, &r).map { var q = $0; q.status = 0x6B; return q }
+                // ზოგი კოდი მხოლოდ ქარხნულ სიაშია, ბლოკი კი მას ერთი რომელიმე გზით იძლევა ან საერთოდ არ იძლევა
+                var ways: Set<ECUAddress.Line> = [.home, .fast, .slow]
+                if !home.isCAN {
+                    let known = Set(eng.stored.map(\.code))
+                    eng.factory = Scenarios.randomDTC(codes.filter { $0.hasPrefix("P") && !known.contains($0) && (!vag || $0.dropFirst(1).allSatisfy(\.isNumber)) }, Int.random(in: 0...2, using: &r), uds: false, &r).map { var q = $0; q.status = [0x22, 0x61, 0xE4].randomElement(using: &r)!; return q }
+                    ways = [[.home, .fast, .slow], home == .iso9141 ? [.slow] : [.home], [.fast], [.slow], []].randomElement(using: &r)!
+                    eng.ways = ways; if vag { eng.slowID = 1 }
+                }
                 var ecus = [eng], zones = Set<String>()
-                for u in LineUnits.common.shuffled(using: &r) where Bool.random(using: &r) && zones.insert(u.zone).inserted {
+                // მარკის საკუთარ სიაში იგივე მისამართი სხვა ბლოკია (Renault-ის 29 კლიმატია): ასეთი ABS იქ არ არსებობს
+                let units = LineUnits.list(make)
+                for u in LineUnits.common.shuffled(using: &r) where units.contains(where: { $0.id == u.id && $0.zone == u.zone }) && Bool.random(using: &r) && zones.insert(u.zone).inserted {
                     let e = SimECU(name: u.titleKA, address: .line(u.id, u.slow && Bool.random(using: &r) ? .slow : .fast), style: .kwp)
                     e.pin = u.zone == "brakes" ? 1 : u.zone == "airbag" ? 3 : 7
                     let pre = u.zone == "brakes" || u.zone == "steering" ? "C" : u.zone == "transmission" ? "P0" : "B"
@@ -48,7 +58,7 @@ enum LineScenarios {
                 let e = DiagnosticEngine(link: sim, catalog: cat, timeScale: Scenarios.scale)
                 let rep = try await e.fullScan(vehicle: VehicleProfile(make: make, model: model, year: year)) { _ in }
                 for x in ecus {
-                    let want = Set((x.stored + x.pending).map(\.code)), wired = x.address.line == nil || pins.contains(x.pin)
+                    let want = Set((x.stored + x.pending + (ways.isEmpty ? [] : x.factory)).map(\.code)), wired = x.address.line == nil || pins.contains(x.pin)
                     let m = rep.modules.first { $0.address == x.address && $0.reachable }
                     if let m {
                         if !wired { o.problems.append("შეუერთებელი ბლოკი \(x.address.label) „პასუხობს“") }
@@ -61,6 +71,10 @@ enum LineScenarios {
                         if ["brakes", "airbag"].contains(z), !rep.unchecked.contains(where: { $0.zone == z && !$0.noteKA.isEmpty }) { o.problems.append("\(x.address.label): შეუმოწმებელი ბლოკი ანგარიშში არ ჩანს") }
                         if rep.overall == .ok { o.problems.append("ABS ან ბალიშები არ შემოწმდა, საერთო შედეგი კი მწვანეა") }
                     }
+                }
+                if strict, !home.isCAN, let m = rep.modules.first(where: { $0.address == eng.address }) {
+                    if (m.factoryUnread == true) != ways.isEmpty { o.problems.append("ქარხნული სია: \(ways.isEmpty ? "ვერ წაიკითხა და ანგარიში ამას არ ამბობს" : "წაიკითხა, ანგარიში კი უარყოფს")") }
+                    if ways.isEmpty, !Diagnosis(rep).missing.contains(where: { $0.contains("ქარხნული") }) { o.problems.append("დასკვნა არ ამბობს, რომ ქარხნული სია აკლია") }
                 }
                 for m in rep.modules where m.reachable && !ecus.contains(where: { $0.address == m.address || $0.address.line == nil && $0.address.req == m.address.req }) { o.problems.append("არარსებული ბლოკი \(m.address.label)") }
                 let live = try await e.poll(try await e.saeCommands())

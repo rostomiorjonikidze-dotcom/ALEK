@@ -84,7 +84,7 @@ public final class SimELM: ByteLink, @unchecked Sendable {
         if target == 0x33 { return [vehicle.proto == active && profile.pins.contains(7) ? "BUS INIT: OK" : "BUS INIT: ERROR"] }
         unit = vehicle.unit(target, l, pins: profile.pins)
         // OBD-ს ძრავის ბლოკი საკუთარ ფიზიკურ მისამართსაც პასუხობს
-        if unit == nil, l == .fast, vehicle.proto == .kwpFast, profile.pins.contains(7) { unit = vehicle.ecus.first { $0.address.line == nil && $0.address.req == target && $0.style == .kwp } }
+        if unit == nil, !vehicle.proto.isCAN, profile.pins.contains(7) { unit = vehicle.ecus.first { $0.address.line == nil && (l == .slow ? $0.slowID ?? $0.address.req : $0.address.req) == target && $0.style == .kwp && $0.ways.contains(l) } }
         return [unit == nil ? "BUS INIT: ...ERROR" : "BUS INIT: OK"]
     }
 
@@ -314,7 +314,13 @@ public final class SimELM: ByteLink, @unchecked Sendable {
 
     /// ფიზიკური მოთხოვნა გახსნილ K-Line ბლოკზე
     private func unitReply(_ p: [UInt8]) -> [String] {
-        guard let e = unit else { return ["BUS INIT: ...ERROR"] }
+        guard let e = unit else {
+            // საკუთარი ინიციალიზაციის გარეშე: ადაპტერი OBD-ს კავშირს იყენებს, მხოლოდ სათაურია ფიზიკური
+            guard active == vehicle.proto, sameBus(active) else { return ["BUS INIT: ...ERROR"] }
+            guard active != .iso9141, let e = vehicle.ecus.first(where: { $0.address.line == nil && $0.address.req == header >> 8 & 0xFF && $0.style == .kwp && $0.obd && $0.ways.contains(.home) }) else { return ["NO DATA"] }
+            let l = e.handle(p, functional: false, can: false).map { kwpLine(e, $0) }
+            return l.isEmpty ? ["NO DATA"] : damage(l)
+        }
         if p == [0x82] { unit = nil; return damage([kwpLine(e, [0xC2])]) }
         let l = e.handle(p, functional: false, can: false).map { kwpLine(e, $0) }
         return l.isEmpty ? ["NO DATA"] : damage(l)

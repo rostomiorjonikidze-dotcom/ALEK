@@ -4,6 +4,11 @@ import Foundation
 public actor ELMChannel {
     public struct Reply: Sendable { public let text: String; public let elapsed: Double }
     public struct LogLine: Sendable, Equatable { public let time: Date; public let out: Bool; public let text: String }
+    /// ადაპტერთან მიმოწერა ფაილისთვის: „>“ ჩვენი ბრძანებაა, „<“ პასუხი
+    public static func text(_ l: [LogLine], simulation: Bool) -> String {
+        let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return (simulation ? "სიმულაცია\n" : "") + l.map { f.string(from: $0.time) + ($0.out ? " > " : " < ") + $0.text.replacingOccurrences(of: "\r", with: "\\r") }.joined(separator: "\n")
+    }
 
     private let link: ByteLink
     private var buffer: [UInt8] = []

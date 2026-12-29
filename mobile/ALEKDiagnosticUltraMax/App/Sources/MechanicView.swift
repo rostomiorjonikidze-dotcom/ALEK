@@ -351,7 +351,7 @@ struct LogView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 6) {
-                if !app.connected { NeedAdapter() } else if lines.isEmpty { EmptyState(icon: "list.bullet.rectangle", title: "ჩანაწერი არ არის", text: "აქ ჩანს ადაპტერთან გაცვლილი ბრძანებები.") } else {
+                if lines.isEmpty, !app.connected { NeedAdapter() } else if lines.isEmpty { EmptyState(icon: "list.bullet.rectangle", title: "ჩანაწერი არ არის", text: "აქ ჩანს ადაპტერთან გაცვლილი ბრძანებები.") } else {
                     ForEach(Array(lines.suffix(400).reversed().enumerated()), id: \.offset) { _, l in
                         Text((l.out ? "› " : "‹ ") + l.text.replacingOccurrences(of: "\r", with: " ⏎ ")).font(.callout.monospaced()).foregroundStyle(l.out ? Color.accentColor : .primary).frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -362,14 +362,13 @@ struct LogView: View {
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 if !lines.isEmpty {
-                    Button {
-                        let f = ISO8601DateFormatter(); f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-                        let t = (app.simulation ? "სიმულაცია\n" : "") + lines.map { f.string(from: $0.time) + ($0.out ? " > " : " < ") + $0.text.replacingOccurrences(of: "\r", with: "\\r") }.joined(separator: "\n")
-                        app.share(name: "ALEK_ჟურნალი.txt") { Data(t.utf8) }
-                    } label: { Image(systemName: "square.and.arrow.up").frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("გაზიარება").accessibilityIdentifier("shareLog")
+                    Button { app.shareLog(lines, demo: app.connected ? app.simulation : app.scanLogDemo) } label: { Image(systemName: "square.and.arrow.up").frame(minWidth: 44, minHeight: 44) }.accessibilityLabel("გაზიარება").accessibilityIdentifier("shareLog")
                 }
             }
         }
-        .task(id: app.connected) { while !Task.isCancelled, let e = app.engine { lines = await e.channel.log; try? await Task.sleep(for: .seconds(2)) } }
+        .task(id: app.connected) {
+            if app.engine == nil { lines = app.scanLog }          // კავშირი აღარ არის: ბოლო დიაგნოსტიკის ჩანაწერი
+            while !Task.isCancelled, let e = app.engine { lines = await e.channel.log; try? await Task.sleep(for: .seconds(2)) }
+        }
     }
 }

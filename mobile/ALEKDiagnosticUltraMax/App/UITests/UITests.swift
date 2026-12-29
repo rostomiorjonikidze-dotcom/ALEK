@@ -71,7 +71,7 @@ final class UITests: XCTestCase {
         see(app.buttons["startScan"], 15, "შეჩერება არ იმუშავა"); shot("light-09-დიაგნოსტიკა")
         app.buttons["startScan"].tap(); see(app.buttons["zone-engine"], 90)
         reach(app.buttons["compare"]).tap(); title("შედარება"); see(text("დარჩენილი")); shot("light-10-შედარება"); back()
-        for (k, _) in [("PDF ანგარიში", 0), ("ცხრილი (CSV)", 1), ("ტექსტი", 2)] {
+        for (k, _) in [("PDF ანგარიში", 0), ("ცხრილი (CSV)", 1), ("ტექსტი", 2), ("ჟურნალი", 3)] {
             app.buttons["share"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap(); see(app.buttons[k]).tap()   // შეხება ზუსტად ეკრანის წერტილში
             let s = app.otherElements["ActivityListView"]
             see(s, 25, "გაზიარების ფანჯარა არ გაიხსნა: \(k)")

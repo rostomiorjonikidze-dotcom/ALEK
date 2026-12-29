@@ -94,6 +94,36 @@ final class DiagnosisTests: XCTestCase {
 
     /// მუხრუჭების ბლოკი არ შემოწმებულა: „შეგიძლია იარო“ არსად წერია
     /// C0 კოდების მხარე: GM-ის და Toyota-ს ქარხნული სახელმძღვანელოების მიხედვით (Saab WIS: DTC C0035/C0040/C0045/C0050; Toyota RM: C0200/31, C0205/32, C0210/33, C0215/34)
+    /// ნამდვილი შემთხვევა (Alfa Romeo GT): OBD მხოლოდ P0340-ს იძლევა, P0560 ძრავის ქარხნულ სიაშია. აპმა ის ყველა შესაძლო გზით უნდა მოძებნოს, თუ ვერ ნახა — თქვას.
+    func testFactoryOnlyCodeIsFoundOrDeclaredMissing() async throws {
+        for home in [OBDProtocol.kwpFast, .kwpSlow, .iso9141] {
+            for ways in [[ECUAddress.Line.home], [.fast], [.slow], []] as [Set<ECUAddress.Line>] where !(home == .iso9141 && ways == [.home]) {
+                let (v, p) = SimBuilder.line(home: home); v.ecus[0].factory = [SimDTC("P0560", status: 0x22)]; v.ecus[0].ways = ways
+                let e = DiagnosticEngine(link: SimELM(vehicle: v, profile: .genuine15, seed: 1), catalog: Self.catalog, timeScale: 0.02)
+                let r = try await e.fullScan(vehicle: p) { _ in }, d = Diagnosis(r), t = "\(home) \(ways)"
+                let codes = Set(r.modules.first { $0.zone == "engine" }?.dtcs.map(\.raw.code) ?? []), said = d.missing.contains { $0.contains("ქარხნული") }
+                XCTAssertEqual(codes, ways.isEmpty ? ["P0340"] : ["P0340", "P0560"], t); XCTAssertEqual(said, ways.isEmpty, t)
+                if !ways.isEmpty {
+                    XCTAssertTrue(d.conclusions.contains { $0.codes.contains("P0560") }, t)
+                    XCTAssertTrue(d.conclusions.first { $0.codes.contains("P0340") }?.steps.first?.contains("P0560") == true, t)
+                }
+                let live = try await e.poll(try await e.saeCommands()); XCTAssertGreaterThan(live.count, 7, t)
+                await e.disconnect()
+            }
+        }
+    }
+    /// J1850: ქარხნულ სიას აპი საერთოდ ვერ კითხულობს და ეს ანგარიშში უნდა ეწეროს; UDS-ზე კი — არა
+    func testUnreadFactoryListIsDeclaredOnlyWhenTrue() async throws {
+        for (home, style, unread) in [(OBDProtocol.j1850pwm, SimECU.Style.obdOnly, true), (.can11_500, .uds, false), (.can11_500, .obdOnly, true)] {
+            let a = home.isCAN ? ECUAddress(req: 0x7E0, resp: 0x7E8) : ECUAddress(req: 0x10, resp: 0x10), x = SimECU(name: "ძრავა", address: a, style: style, obd: true)
+            x.pids = [0x0C: [0, 0], 0x05: [120]]
+            let e = DiagnosticEngine(link: SimELM(vehicle: SimVehicle(proto: home, ecus: [x]), profile: .genuine22, seed: 1), catalog: Self.catalog, timeScale: 0.02)
+            let r = try await e.fullScan(vehicle: VehicleProfile(make: "Ford", model: "Focus", year: 2004)) { _ in }
+            XCTAssertEqual(r.modules.first { $0.zone == "engine" }?.factoryUnread == true, unread, "\(home) \(style)")
+            XCTAssertEqual(Diagnosis(r).missing.contains { $0.contains("ქარხნული კოდების სია") }, unread, "\(home) \(style)")
+            await e.disconnect()
+        }
+    }
     func testChassisCodesNameTheRightWheel() throws {
         func one(_ code: String, _ make: String?, _ model: String = "", _ year: Int? = nil, ftb: UInt8? = nil) throws -> (DTCInfo, Conclusion) {
             let raw = RawDTC(code: code, raw: code, ftb: ftb, states: [.confirmed, .active]), car = VehicleProfile(make: make ?? "", model: model, year: year)

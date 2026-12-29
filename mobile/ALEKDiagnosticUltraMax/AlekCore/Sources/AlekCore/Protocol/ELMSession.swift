@@ -11,7 +11,10 @@ public struct ECUAddress: Hashable, Sendable, Codable {
     public var respExt: UInt8?
     /// ბლოკი, რომელსაც ერთბაიტიანი მისამართი აქვს (req) და CAN-ის ჩვეულებრივი წესით არ იკითხება.
     /// fast, slow — K-Line; tp20 — VW-ის ჯგუფის TP 2.0 არხი CAN-ზე; vpw — GM-ის J1850 VPW
-    public enum Line: String, Sendable, Codable { case fast, slow, tp20, vpw }
+    public enum Line: String, Sendable, Codable { case fast, slow, tp20, vpw
+        /// ძრავის ბლოკი უკვე გახსნილ OBD კავშირში: მხოლოდ სათაურია მისი საკუთარი
+        case home
+    }
     public var line: Line?
     /// შეცდომები VAG-ის ხუთნიშნა ნომრებითაა და არა P/C/B/U კოდით
     public var vag: Bool?
@@ -256,6 +259,7 @@ public actor ELMSession {
         guard let kind = a.line, openUnit != a else { return }
         if kind == .tp20 { return try await openTP(a) }
         if kind == .vpw { return try await openVPW(a) }
+        if kind == .home { return try await openHome(a) }
         // სათაურების გარეშე გრძელი K-Line პასუხი ვერ გაიშიფრება
         guard info.headers else { throw ELMFault.unknownCommand }
         try await closeUnit()
@@ -278,11 +282,21 @@ public actor ELMSession {
             if attempt == 1 { info.unsupported.insert(start); throw ELMFault.unknownCommand }
         }
     }
+    /// OBD-ს კავშირი რჩება, იცვლება მხოლოდ სათაური: ზოგი ძრავის ბლოკი თავის მისამართზე ხელახალ გახსნას არ პასუხობს.
+    /// ISO 9141-ის კადრს სხვა სათაური აქვს და იქ ეს გზა არ არსებობს.
+    private func openHome(_ a: ECUAddress) async throws {
+        guard info.headers, home.isKWP else { throw ELMFault.busInit }
+        try await leaveLine()
+        let h = "81" + String(format: "%02X", Int(a.req & 0xFF)) + "F1"
+        guard try await at("ATSH" + h, key: "ATSH") else { throw ELMFault.unknownCommand }
+        touched = true; header = h; openUnit = a
+        if st != "64" { try await at("ATST64", key: "ATST"); st = "64" }
+    }
     func closeUnit() async throws {
         guard let o = openUnit else { return }
         openUnit = nil
         if o.line == .tp20 { return try await closeTP() }
-        if o.line == .vpw { return }
+        if o.line == .vpw || o.line == .home { return }
         do { _ = try await channel.send("82", timeout: 3) } catch ELMFault.linkClosed { throw ELMFault.linkClosed } catch {}     // StopCommunication
         try await at("ATPC", key: "ATPC")
     }

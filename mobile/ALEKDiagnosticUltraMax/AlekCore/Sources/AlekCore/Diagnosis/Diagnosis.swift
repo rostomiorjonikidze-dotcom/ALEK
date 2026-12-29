@@ -69,6 +69,13 @@ public struct Diagnosis: Sendable, Equatable {
         if r.unchecked.contains(where: { $0.zone == "brakes" }) || f.codes.contains(where: { ["brakes", "steering", "airbag"].contains($0.zone) && $0.live }) {
             for i in conclusions.indices where conclusions[i].drive == .ok { conclusions[i].drive = .careful }
         }
+        // კვების ხარვეზი სხვა კოდებსაც იწვევს: ნაწილის ყიდვამდე ჯერ ბატარეა და კლემები მოწმდება
+        if let v = f.codes.first(where: { ["P0560", "P0561", "P0562", "P0563"].contains($0.code) }) {
+            let power: Set<String> = ["battery", "charging", "overcharge"]
+            for i in conclusions.indices where !power.contains(conclusions[i].id) && !conclusions[i].codes.contains(v.full) && conclusions[i].level != .confirmed {
+                conclusions[i].steps.insert("ჯერ ბატარეა, კლემები და გენერატორი შეამოწმე: ბლოკს ძაბვის შეცდომაც აქვს (\(v.code)), არასწორი ძაბვა კი სხვა კოდებსაც იწვევს.", at: 0)
+            }
+        }
         missing = f.missing
         suggestTest = f.wantsTest && r.obdResponds
     }
@@ -166,6 +173,8 @@ struct Facts {
     var missing: [String] {
         var m: [String] = []
         if let u = r.uncheckedKA { m.append(u) }
+        let half = r.modules.filter { $0.factoryUnread == true }.map(\.titleKA)
+        if !half.isEmpty { m.append("ქარხნული კოდების სია ვერ წაიკითხა (" + half.prefix(3).joined(separator: ", ") + "): მასში სხვა შეცდომაც შეიძლება იყოს") }
         if r.obdResponds, s.isEmpty { m.append("სენსორების ჩვენებები არ წაიკითხა") } else if r.obdResponds, !running { m.append("ძრავა გამორთული იყო: დამუხტვა, ნარევი და წნევები ვერ გაიზომა") }
         else if r.obdResponds, !warm { m.append("ძრავა ცივი იყო: ნარევის და თერმოსტატის შემოწმებას გამთბარი ძრავა სჭირდება") }
         if diesel != true, absurd(1) { m.append("ბლოკი საწვავის კორექციას არალოგიკურად აჩვენებს, ამიტომ ნარევი ვერ შეფასდა") }

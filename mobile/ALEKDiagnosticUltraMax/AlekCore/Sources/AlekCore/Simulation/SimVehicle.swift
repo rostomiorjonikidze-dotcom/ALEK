@@ -52,6 +52,12 @@ public final class SimECU: @unchecked Sendable {
     public var clearable = true
     public var vagNumbers = false                          // 17/18 სია VAG-ის ნომრებითაა, OBD კი — SAE კოდებით
     public var functionalOnly = false                      // პირად მისამართზე დუმს
+    /// კოდები, რომლებსაც ბლოკი მხოლოდ ქარხნულ სიაში (17/18) იძლევა და OBD-ზე (03/07) არა
+    public var factory: [SimDTC] = []
+    /// K-Line ძრავის ბლოკი: რომელი გზით იძლევა ქარხნულ სიას
+    public var ways: Set<ECUAddress.Line> = [.home, .fast, .slow]
+    /// 5-ბოდიანი გახსნის მისამართი, თუ ის სხვაა (VAG-ის ძრავა: 01)
+    public var slowID: UInt32?
     public var pin = 7                                     // K-Line: დიაგნოსტიკური კონექტორის კონტაქტი
     public private(set) var session: UInt8 = 0x01
     public private(set) var cleared = 0
@@ -151,7 +157,7 @@ public final class SimECU: @unchecked Sendable {
             guard style == .kwp else { return neg(0x11) }
             guard s == 0x17 ? q.count == 3 : q.count == 4 else { return neg(0x12) }
             if let n = needsSession, session != n { return neg(0x80) }
-            let l = stored + pending
+            let l = stored + pending + factory
             var r: [UInt8] = [s + 0x40, UInt8(l.count)]
             for d in l { r += vagNumbers ? d.vag : d.bytes; r.append(d.status) }
             return ok(r)
@@ -177,7 +183,7 @@ public final class SimECU: @unchecked Sendable {
         return r
     }
 
-    private func wipe() { cleared += 1; if clearable { stored = []; pending = []; freeze = nil } }
+    private func wipe() { cleared += 1; if clearable { stored = []; pending = []; factory = []; freeze = nil } }
 }
 
 public final class SimVehicle: @unchecked Sendable {

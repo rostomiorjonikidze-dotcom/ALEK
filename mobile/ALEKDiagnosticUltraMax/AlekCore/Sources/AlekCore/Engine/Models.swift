@@ -59,6 +59,8 @@ public struct ModuleReport: Codable, Identifiable, Sendable, Equatable {
     public init(id: String, address: ECUAddress, titleKA: String, zone: String, proto: ECUCandidate.Proto, reachable: Bool, dtcRead: Bool) {
         self.id = id; self.address = address; self.titleKA = titleKA; self.zone = zone; self.proto = proto; self.reachable = reachable; self.dtcRead = dtcRead
     }
+    /// ბლოკმა სტანდარტული OBD კოდები მოგვცა, ქარხნული სია კი არა: მასში სხვა კოდიც შეიძლება იყოს
+    public var factoryUnread: Bool?
     static let missing = "none-"
     /// ბლოკის მისამართი უცნობია: ის ანგარიშში მხოლოდ იმიტომაა, რომ „არ შემოწმებულა“ გამოჩნდეს
     /// სადგომი მუხრუჭის ან ღვედის ბლოკი ABS-სა და ბალიშებს ვერ ცვლის: მხოლოდ მისი პასუხით ზონა შემოწმებული არ არის

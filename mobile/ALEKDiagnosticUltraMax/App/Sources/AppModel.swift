@@ -38,6 +38,9 @@ final class AppModel {
 
     private(set) var progress: ScanProgress?
     private(set) var report: ScanReport?
+    /// ბოლო დიაგნოსტიკის მიმოწერა ადაპტერთან: კავშირის გაწყვეტის შემდეგაც რჩება
+    private(set) var scanLog: [ELMChannel.LogLine] = []
+    private(set) var scanLogDemo = false
     private var scanTask: Task<Void, Never>?
     private var scanID = 0
     private var scanAfterConnect = false
@@ -223,13 +226,18 @@ final class AppModel {
                     Task { @MainActor [weak self] in if let self, self.scanID == id, self.progress != nil, p.fraction >= (self.progress?.fraction ?? 0) { self.progress = p } }
                 }
                 if let pkg { r = pkg.apply(to: r) }
+                await keepLog(e, demo: r.simulation)
                 finish(r)
             } catch is CancellationError { progress = nil } catch {
+                await keepLog(e, demo: simulation)
                 progress = nil
                 if !Task.isCancelled { show("დიაგნოსტიკა ვერ დასრულდა", error) }
             }
         }
     }
+
+    private func keepLog(_ e: DiagnosticEngine, demo: Bool) async { let l = await e.channel.log; if !l.isEmpty { scanLog = l; scanLogDemo = demo } }
+    func shareLog(_ l: [ELMChannel.LogLine], demo: Bool) { share(name: "ALEK_ჟურნალი.txt") { Data(ELMChannel.text(l, simulation: demo).utf8) } }
 
     func cancelScan() { scanTask?.cancel(); progress = nil; scanID += 1 }
     func dropPendingScan() { if link != .connecting { scanAfterConnect = false } }

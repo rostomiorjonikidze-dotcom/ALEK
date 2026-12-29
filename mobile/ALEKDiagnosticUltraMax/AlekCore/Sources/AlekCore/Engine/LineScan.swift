@@ -146,22 +146,38 @@ extension DiagnosticEngine {
         return m
     }
 
-    /// ძრავის ქარხნული სია: OBD მხოლოდ გამონაბოლქვთან დაკავშირებულ კოდებს იძლევა
+    /// ძრავის ქარხნული სია: OBD მხოლოდ გამონაბოლქვთან დაკავშირებულ კოდებს იძლევა.
+    /// ბლოკი მას ან უკვე გახსნილ OBD კავშირში იძლევა, ან საკუთარ მისამართზე ხელახლა გახსნის შემდეგ (სწრაფი ან 5-ბოდიანი). წინასწარ უცნობია, რომელი გზა იმუშავებს.
     func lineEngine(_ m: inout ModuleReport, car: VehicleProfile) async throws {
         guard m.address.req <= 0xFF, let u = UInt8(exactly: m.address.req) else { return }
-        var a = ECUAddress.line(u, .fast)
-        if Catalog.vagOwn.contains(car.make) { a.vag = true }
-        guard try await opens(a) == true, let r = try await readDTC(a, .kwp) else { return }
-        // VAG: ზოგი ძრავის ბლოკი სიას SAE-ს კოდებით იძლევა. თუ OBD-მ სწორედ ეს კოდი უკვე აჩვენა, ნომრად აღარ ვკითხულობთ
+        let own = Catalog.vagOwn.contains(car.make), obd = Set(m.dtcs.map(\.raw.code))
         func sae(_ d: RawDTC) -> String { let v = UInt16(d.raw, radix: 16) ?? 0; return DTCCodec.code(UInt8(v >> 8), UInt8(v & 255)) }
-        let known = Set(m.dtcs.map(\.raw.code)), plain = a.vag == true && r.dtcs.contains { known.contains(sae($0)) } && !r.dtcs.contains { known.contains($0.code) }
-        for x in r.dtcs {
+        var list: [RawDTC] = [], read = false
+        for k in [ECUAddress.Line.home, .fast, .slow] {
+            var a = own && k == .slow ? ECUAddress.vagLine(0x01, unit: u) : .line(u, k)
+            if own { a.vag = true }
+            guard try await opens(a) == true else { continue }
+            let r = try await readDTC(a, .kwp)
+            forget(a)
+            guard let r else { continue }
+            read = true
+            for d in r.dtcs where !list.contains(where: { $0.raw == d.raw }) { list.append(d) }
+            // OBD-ს კოდი ამ სიაშიც უნდა იყოს; თუ არ არის, სია შეიძლება სრული არ იყოს და შემდეგ გზასაც ვცდით
+            if !list.isEmpty, obd.isSubset(of: Set(list.flatMap { [$0.code, sae($0)] })) { break }
+        }
+        m.factoryUnread = read ? nil : true
+        guard read else { if m.noteKA.isEmpty { m.noteKA = Self.factoryNote }; return }
+        if m.noteKA == Self.factoryNote { m.noteKA = "" }
+        // VAG: ზოგი ძრავის ბლოკი სიას SAE-ს კოდებით იძლევა. თუ OBD-მ სწორედ ეს კოდი უკვე აჩვენა, ნომრად აღარ ვკითხულობთ
+        let plain = own && list.contains { obd.contains(sae($0)) } && !list.contains { obd.contains($0.code) }
+        for x in list {
             let d = plain ? RawDTC(code: sae(x), raw: x.raw, status: x.status, states: x.states, symptom: x.symptom) : x
-            if let i = m.dtcs.firstIndex(where: { $0.raw.code == d.code }) { let o = m.dtcs[i].raw; m.dtcs[i].raw = RawDTC(code: o.code, raw: o.raw, ftb: o.ftb, status: d.status, states: o.states.union(d.states), symptom: d.symptom) } else { m.dtcs.append(FoundDTC(raw: d, info: try catalog.dtc(d, make: car.make, vehicle: car, address: a, zone: m.zone))) }
+            if let i = m.dtcs.firstIndex(where: { $0.raw.code == d.code }) { let o = m.dtcs[i].raw; m.dtcs[i].raw = RawDTC(code: o.code, raw: o.raw, ftb: o.ftb, status: d.status, states: o.states.union(d.states), symptom: d.symptom) } else { m.dtcs.append(FoundDTC(raw: d, info: try catalog.dtc(d, make: car.make, vehicle: car, address: m.address, zone: m.zone))) }
         }
         m.dtcRead = true
         m.dtcs.sort { ($0.health.rank, $1.raw.code) > ($1.health.rank, $0.raw.code) }
     }
+    static let factoryNote = "ბლოკმა მხოლოდ სტანდარტული OBD კოდები გასცა, ქარხნული სია კი ვერ წაიკითხა. მასში სხვა შეცდომაც შეიძლება იყოს."
 
     /// K-Line-ის ყველა მისამართის გადარჩევა. კავშირი მხოლოდ იხსნება და იხურება.
     public func sweepLine(progress: (@Sendable (Double, Int) -> Void)? = nil) async throws -> [ECUAddress] {
