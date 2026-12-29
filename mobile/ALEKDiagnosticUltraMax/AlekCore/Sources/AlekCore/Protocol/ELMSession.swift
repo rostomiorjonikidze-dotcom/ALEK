@@ -115,19 +115,22 @@ public actor ELMSession {
         let k = key ?? String(cmd.prefix { !$0.isNumber })
         if info.unsupported.contains(k) { return false }
         for attempt in 0..<2 {
-            do {
-                let r = try await channel.send(cmd, timeout: timeout).text.uppercased()
-                if r.contains("OK") { return true }
-                if r.contains("?") {
-                    if attempt == 0 { continue }          // ერთი „?“ შეიძლება ხმაური იყოს
-                    info.unsupported.insert(k); return false
-                }
-                return true
-            } catch ELMFault.timeout { if attempt == 1 { throw ELMFault.timeout } }
+            let r = try await query(cmd, timeout: timeout).uppercased()
+            if r.contains("OK") { return true }
+            if r.contains("?") {
+                if attempt == 0 { continue }          // ერთი „?“ შეიძლება ხმაური იყოს
+                info.unsupported.insert(k); return false
+            }
+            return true
         }
         return false
     }
 
+    /// ადაპტერის ბრძანება, რომლის გამეორებაც უსაფრთხოა: დაგვიანებული პასუხი მთელ დიაგნოსტიკას არ უნდა აჩერებდეს
+    private func query(_ cmd: String, timeout: Double) async throws -> String {
+        for _ in 0..<2 { do { return try await channel.send(cmd, timeout: timeout).text } catch ELMFault.timeout {} }
+        return try await channel.send(cmd, timeout: timeout).text
+    }
     public func raw(_ cmd: String, timeout: Double = 5) async throws -> String { try await exclusive { try await self.channel.send(cmd, timeout: timeout).text } }
 
     // MARK: ადაპტერის მომზადება
@@ -163,7 +166,7 @@ public actor ELMSession {
 
     public func readVoltage() async throws -> Double? { try await exclusive { try await self.voltageNow() } }
     private func voltageNow() async throws -> Double? {
-        let t = try await channel.send("ATRV", timeout: 2).text.uppercased().replacingOccurrences(of: "V", with: "").trimmingCharacters(in: .whitespaces)
+        let t = try await query("ATRV", timeout: 2).uppercased().replacingOccurrences(of: "V", with: "").trimmingCharacters(in: .whitespaces)
         guard let v = Double(t), v > 0.5, v < 40 else { return nil }
         info.voltage = v
         return v
@@ -211,10 +214,10 @@ public actor ELMSession {
 
     private func currentProtocol() async throws -> OBDProtocol? {
         if info.supports("ATDPN") {
-            let t = try await channel.send("ATDPN", timeout: 2).text.uppercased().trimmingCharacters(in: .whitespaces)
+            let t = try await query("ATDPN", timeout: 2).uppercased().trimmingCharacters(in: .whitespaces)
             if t.contains("?") { info.unsupported.insert("ATDPN") } else if let c = t.last, let n = Int(String(c), radix: 16), let p = OBDProtocol(rawValue: n), p != .auto { return p }
         }
-        let t = try await channel.send("ATDP", timeout: 2).text.uppercased()
+        let t = try await query("ATDP", timeout: 2).uppercased()
         if t.contains("15765") {
             let ext = t.contains("29"), slow = t.contains("250")
             return ext ? (slow ? .can29_250 : .can29_500) : (slow ? .can11_250 : .can11_500)

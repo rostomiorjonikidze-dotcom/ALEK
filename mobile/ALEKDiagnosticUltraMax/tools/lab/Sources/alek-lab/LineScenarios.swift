@@ -11,6 +11,8 @@ enum LineScenarios {
         for x in ["147", "156", "GT"] {
             for s in 0..<24 { j.append(job("Alfa Romeo", x, 2003 + s % 6, s, pins: [[7], [7, 1], [7, 3], [7, 1, 3]][s % 4], codes)) }
             for s in 0..<24 {
+                var q = FaultPlan(); q.lateAtCommands = [10 + s * 6, 60 + s * 5]; q.lateBy = [0.05, 0.1, 0.16, 0.22][s % 4]
+                j.append(job("Alfa Romeo", x, 2006, 200 + s, pins: [7, 1, 3], codes, plan: q))
                 var p = FaultPlan(); let k = 14 + s * 4
                 switch s % 6 { case 0: p.dropLinkAtCommands = [k]; case 1: p.resetAtCommands = [k, k + 30]; case 2: p.silentAtCommands = [k, k + 1]; case 3: p.corruptRate = 0.1; case 4: p.loseFrameRate = 0.1; default: p.busErrorRate = 0.05 }
                 j.append(job("Alfa Romeo", x, 2006, 100 + s, pins: [7, 1, 3], codes, plan: p, strict: s % 6 == 0))

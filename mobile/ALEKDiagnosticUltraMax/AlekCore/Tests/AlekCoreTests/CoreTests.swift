@@ -283,6 +283,52 @@ final class CoreTests: XCTestCase {
             XCTAssertEqual(s.injected, 1); XCTAssertEqual(r.reachable.count, v.ecus.count, "ბრძანება \(i)")
         }
     }
+    /// ნელი ადაპტერი: პასუხი ლოდინის დროზე გვიან მოდის. ის სხვა მოთხოვნის პასუხად არ უნდა ჩაითვალოს და კოდი არ უნდა დაიკარგოს.
+    func testLateReplyIsNotTakenForTheNextOne() async throws {
+        let (v, p, s0, e0) = try demo(); let r0 = try await e0.fullScan(vehicle: p) { _ in }, n = s0.commands
+        func codes(_ r: ScanReport) -> [String: [String]] { Dictionary(r.modules.filter(\.reachable).map { ($0.address.label, $0.dtcs.map(\.raw.code).sorted()) }, uniquingKeysWith: { a, _ in a }) }
+        let want = codes(r0); XCTAssertEqual(want.count, v.ecus.count)
+        let bad = await withTaskGroup(of: String?.self) { g in
+            for (k, at) in stride(from: 6, to: n, by: max(1, n / 60)).enumerated() {
+                g.addTask {
+                    var plan = FaultPlan(); plan.lateAtCommands = [at]; plan.lateBy = [0.05, 0.13, 0.18][k % 3]
+                    guard let (_, _, s, x) = try? self.demo(plan: plan), let r = try? await x.fullScan(vehicle: p, progress: { _ in }) else { return "\(at): დიაგნოსტიკა ჩავარდა" }
+                    let live = (try? await x.poll(try await x.saeCommands()).count) ?? 0
+                    await x.disconnect()
+                    let got = codes(r)
+                    return s.injected == 1 && got == want && live > 7 ? nil : "\(at) \(plan.lateBy): \(s.history[max(0, at - 1)]) \(want.filter { got[$0.key] != $0.value }) → \(got.filter { want[$0.key] != $0.value }) სენსორი \(live)"
+                }
+            }
+            var l: [String] = []; for await x in g { if let x { l.append(x) } }; return l
+        }
+        XCTAssertEqual(bad, [])
+    }
+    /// დაგვიანების შემდეგ პასუხები ერთი ბრძანებით ირეოდა: სენსორის ნაცვლად წინა ბრძანების „OK“ იკითხებოდა. თითო ბრძანება და სხვადასხვა დაგვიანება.
+    func testLateReplyDoesNotShiftSensors() async throws {
+        let units: [(UInt32, UInt32)] = [(0x763, 0x4E3), (0x7E0, 0x7E8), (0x750, 0x758)], cat = self.cat
+        @Sendable func run(_ plan: FaultPlan) async throws -> (from: Int, to: Int, bad: [String]) {
+            let ecus = units.map { u -> SimECU in
+                let e = SimECU(name: "ბლოკი", address: ECUAddress(req: u.0, resp: u.1), style: .uds, obd: u.0 == 0x7E0); e.pids = [0x0C: [0, 0]]
+                for d in UInt8(1)...8 { e.data[[0x22, 0x20, d]] = [d, UInt8(u.0 & 0xFF)] }
+                return e
+            }
+            let s = SimELM(vehicle: SimVehicle(proto: .can11_500, ecus: ecus), plan: plan, seed: 1), e = DiagnosticEngine(link: s, catalog: cat, timeScale: 0.02)
+            try await e.connect(); try await e.detect()
+            let from = s.commands; var bad: [String] = []
+            for u in units { for d in UInt8(1)...8 {
+                do { let x = try await e.ask([0x22, 0x20, d], ECUAddress(req: u.0, resp: u.1)); if x != [0x62, 0x20, d, d, UInt8(u.0 & 0xFF)] { bad.append("\(u.0) \(d): \(x)") } } catch { bad.append("\(u.0) \(d): \(error)") }
+            } }
+            await e.disconnect(); return (from, s.commands, bad)
+        }
+        let r0 = try await run(FaultPlan()); XCTAssertEqual(r0.bad, []); XCTAssertGreaterThan(r0.to - r0.from, 30)
+        for by in [0.06, 0.12, 0.18, 0.24] {
+            let bad = await withTaskGroup(of: [String].self) { g in
+                for at in stride(from: r0.from + 1, through: r0.to - 2, by: 2) { g.addTask { var p = FaultPlan(); p.lateAtCommands = [at, at + 1]; p.lateBy = by; return ((try? await run(p).bad) ?? ["ჩავარდა"]).map { "\(at): \($0)" } } }
+                var l: [String] = []; for await x in g { l += x }; return l
+            }
+            XCTAssertEqual(bad, [], "\(by)")
+        }
+    }
     func testLineSweepAndLostLink() async throws {
         let (_, _, _, e) = alfa(pins: [7, 1, 3]); _ = try await e.connect(); _ = try await e.detect()
         let f = try await e.sweepLine(); XCTAssertEqual(f, [.line(0x10, .fast), .line(0x28, .fast), .line(0x58, .fast)])
@@ -409,7 +455,7 @@ final class CoreTests: XCTestCase {
     }
     func testMemoryOfLongLog() async throws {
         let (_, _, _, e) = try demo(); _ = try await e.connect()
-        for _ in 0..<6000 { _ = try await e.channel.send("ATRV", timeout: 1) }
+        for _ in 0..<6000 { _ = try await e.channel.send("ATRV", timeout: 10) }
         let n = await e.channel.log.count; XCTAssertLessThanOrEqual(n, ELMChannel.logLimit)
     }
 

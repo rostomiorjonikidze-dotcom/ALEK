@@ -31,6 +31,9 @@ public struct AdapterProfile: Sendable, Equatable {
 public struct FaultPlan: Sendable, Equatable {
     public var dropLinkAtCommands: Set<Int> = []
     public var silentAtCommands: Set<Int> = []      // ადაპტერი არ პასუხობს
+    /// პასუხი სწორია, მაგრამ აპის ლოდინის დროზე გვიან მოდის. ადაპტერი ამ დროს სხვა ბრძანებას არ იღებს და შემდეგ რიგში მდგომებს ასრულებს.
+    public var lateAtCommands: Set<Int> = []
+    public var lateBy = 0.0                         // წამი, ნამდვილი დრო
     public var resetAtCommands: Set<Int> = []       // კვების ვარდნა: ბანერი პასუხის ნაცვლად
     public var corruptRate = 0.0                    // კადრის ხაზის დაზიანების ალბათობა
     public var loseFrameRate = 0.0
@@ -72,7 +75,7 @@ public final class SimELM: ByteLink, @unchecked Sendable {
 
     private func reset() {
         echo = true; lf = profile.linefeeds; spaces = true; headers = false; caf = true
-        sp = .auto; active = .auto; header = 0x7DF; headerSet = false; priority = 0x18; cra = nil; cf = nil; cm = nil; cea = nil; fcMode = 0; fcHeader = nil; fcData = []; iia = 0x33; unit = nil; cfc = true; pb = ""; raw20 = nil
+        sp = .auto; active = .auto; header = 0x7DF; headerSet = false; priority = 0x18; cra = nil; cf = nil; cm = nil; cea = nil; fcMode = 0; fcHeader = nil; fcData = []; iia = 0x33; unit = nil; cfc = true; pb = ""; raw20 = nil; held = nil
     }
 
     /// ATFI / ATSI: მისამართი სათაურიდან ან ATIIA-დან; 33 — საერთო OBD მისამართი
@@ -116,10 +119,15 @@ public final class SimELM: ByteLink, @unchecked Sendable {
         if profile.latency > 0 { q.asyncAfter(deadline: .now() + profile.latency) { parts.forEach { c?.yield(.data($0)) } } } else { parts.forEach { c?.yield(.data($0)) } }
     }
 
-    private func execute(_ line: String) {
+    private var held: [String]?, last = ""      // დაკავებული ადაპტერის რიგი; ბოლო ბრძანება
+    private func execute(_ line0: String) {
         guard opened else { return }
+        if held != nil { held!.append(line0); return }
+        // ნამდვილი ELM327 ცარიელ Enter-ზე ბოლო ბრძანებას იმეორებს
+        let again = line0.allSatisfy { $0 == " " }, line = again ? last : line0
         let cmd = line.uppercased().filter { $0 != " " }
         if cmd.isEmpty { emit("\r>"); return }
+        last = line
         commands += 1
         history.append(cmd); if history.count > 4000 { history.removeFirst(2000) }
         if plan.dropLinkAtCommands.contains(commands) { injected += 1; opened = false; out?.yield(.closed("sim")); out?.finish(); out = nil; return }
@@ -128,7 +136,13 @@ public final class SimELM: ByteLink, @unchecked Sendable {
         let e = echo || profile.echoStuck ? line + nl : ""
         if plan.resetAtCommands.contains(commands), !cmd.hasPrefix("AT") { injected += 1; reset(); emit(e + nl + nl + "ELM327 v1.5" + nl + nl + ">"); return }
         let body = cmd.hasPrefix("AT") || cmd.hasPrefix("ST") ? at(cmd) : obd(cmd)
-        emit(e + body.map { $0 + nl }.joined() + nl + ">")
+        let reply = e + body.map { $0 + nl }.joined() + nl + ">"
+        guard !again, plan.lateAtCommands.contains(commands) else { emit(reply); return }
+        injected += 1; held = []
+        q.asyncAfter(deadline: .now() + plan.lateBy) { [weak self] in
+            guard let self, let l = self.held else { return }
+            self.held = nil; self.emit(reply); l.forEach { self.execute($0) }
+        }
     }
 
     private func at(_ c: String) -> [String] {

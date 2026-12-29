@@ -14,6 +14,7 @@ public actor ELMChannel {
     private var buffer: [UInt8] = []
     private var waiter: CheckedContinuation<String, Error>?
     private var ticket = 0
+    private var owed = 0, synced = true, asked = false       // რამდენ სტრიქონს აკლია „>“; პასუხები ბრძანებებს ემთხვევა თუ არა
     private var pump: Task<Void, Never>?
     private var closed = true
     /// კავშირის ნომერი: ძველი კავშირის დაგვიანებული „დახურვა“ ახალს არ უნდა შეეხოს
@@ -39,7 +40,7 @@ public actor ELMChannel {
         pump?.cancel()
         buffer.removeAll(); waiter = nil
         let stream = try await link.open()
-        closed = false
+        closed = false; owed = 0; synced = true; asked = false
         generation += 1
         let g = generation
         pump = Task { [weak self] in
@@ -74,7 +75,7 @@ public actor ELMChannel {
         for b in d where b != 0 {            // ELM327-ის ცნობილი NUL ბაიტები იგნორირდება
             if b == 0x3E {                    // „>“
                 let s = String(decoding: buffer, as: UTF8.self)
-                buffer.removeAll(keepingCapacity: true)
+                buffer.removeAll(keepingCapacity: true); owed = max(0, owed - 1)
                 if let w = waiter { waiter = nil; w.resume(returning: s) }
             } else {
                 buffer.append(b)
@@ -108,6 +109,7 @@ public actor ELMChannel {
         await lock()
         defer { unlock() }
         guard !closed else { throw ELMFault.linkClosed }
+        if !synced { await resync(); guard !closed else { throw ELMFault.linkClosed }; guard synced else { throw ELMFault.timeout } }
         commandCount += 1
         let start = Date()
         note(true, command)
@@ -115,20 +117,38 @@ public actor ELMChannel {
             let raw = try await exchange(Array(command.utf8) + [13], timeout: timeout)
             let t = Self.strip(raw, echo: command)
             note(false, t)
+            // ადაპტერი ყოველთვის რაღაცას წერს. ცარიელი პასუხი ნიშნავს, რომ წინა ბრძანების ნარჩენი წავიკითხეთ
+            if t.isEmpty, command.contains(where: { $0 != " " }) { throw ELMFault.timeout }
             return Reply(text: t, elapsed: Date().timeIntervalSince(start))
         } catch ELMFault.timeout {
-            note(false, "— დრო ამოიწურა —")
-            // ხელახალი სინქრონიზაცია: ნებისმიერი სიმბოლო აწყვეტინებს მიმდინარე ოპერაციას
-            if !closed { _ = try? await exchange([13], timeout: 1.5) }
+            note(false, "— პასუხი დროზე არ მოვიდა —")
+            await resync()
             throw ELMFault.timeout
         }
+    }
+
+    /// დაგვიანებული პასუხი შემდეგი ბრძანების პასუხად არ უნდა ჩაითვალოს. ყოველ გაგზავნილ სტრიქონს ერთი „>“ მოჰყვება: ველოდებით, სანამ ყველა ვალი დაიხურება.
+    /// შეწყვეტილი ბრძანების „>“ შეიძლება საერთოდ არ მოვიდეს, ამიტომ ადაპტერს სახელსაც ვეკითხებით: სახელი მოვიდა, ე.ი. ძველი პასუხები დამთავრდა.
+    private func resync() async {
+        guard !closed else { return }
+        var r: String?
+        if synced { synced = false; r = try? await exchange([13], timeout: 1.5); if r != nil, owed == 0 { synced = true; return } }
+        if !asked, !closed { asked = true; r = try? await exchange(Array("ATI".utf8) + [13], timeout: 1.5) }
+        for _ in 0..<4 where !closed {
+            if let t = r?.uppercased() {
+                if t.contains("ELM") || t.contains("OBD") { while owed > 0, !closed, (try? await exchange([], timeout: 0.3)) != nil {}; owed = 0 }
+                if owed == 0 { synced = true; asked = false; return }
+            }
+            r = try? await exchange([], timeout: 1)
+        }
+        asked = false
     }
 
     private func exchange(_ bytes: [UInt8], timeout: Double) async throws -> String {
         buffer.removeAll(keepingCapacity: true)
         ticket += 1
         let t = ticket
-        bytesOut += bytes.count
+        bytesOut += bytes.count; if bytes.last == 13 { owed += 1 }
         let ns = UInt64(max(0.005, timeout * timeScale) * 1e9)
         let timer = Task { [weak self] in
             try? await Task.sleep(nanoseconds: ns)
@@ -139,6 +159,7 @@ public actor ELMChannel {
         return try await withCheckedThrowingContinuation { c in
             waiter = c
             Task { [weak self] in
+                guard !bytes.isEmpty else { return }          // მხოლოდ ლოდინი
                 do { try await link.write(bytes) } catch { await self?.failWrite(t) }
             }
         }
