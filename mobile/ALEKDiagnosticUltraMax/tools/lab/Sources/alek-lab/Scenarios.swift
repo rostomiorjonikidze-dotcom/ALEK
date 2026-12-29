@@ -207,6 +207,8 @@ enum Scenarios {
                 j.append(scan(id: "silent/\(m)/\(x)/\(s)", group: "ადაპტერი დუმს", make: m, model: x, year: y, adapter: ad[s % 3], plan: p, strict: false, codes: codes))
                 p = FaultPlan(); p.lateAtCommands = [12 + s * 8, 13 + s * 8, 70 + s * 9]; p.lateBy = [0.05, 0.1, 0.16, 0.22][s % 4]
                 j.append(scan(id: "late/\(m)/\(x)/\(s)", group: "დაგვიანებული პასუხი", make: m, model: x, year: y, adapter: ad[s % 3], plan: p, codes: codes))
+                p = FaultPlan(); p.hangAtCommands = [18 + s * 23]
+                j.append(scan(id: "hang/\(m)/\(x)/\(s)", group: "ადაპტერი გაიჭედა", make: m, model: x, year: y, adapter: ad[s % 3], plan: p, codes: codes))
             }
             for s in 0..<6 { j.append(scan(id: "blank/\(m)/\(x)/\(s)", group: "ავტომობილი არჩეული არ არის", make: m, model: x, year: y, adapter: ad[s % 3], blankProfile: true, codes: codes)) }
         }

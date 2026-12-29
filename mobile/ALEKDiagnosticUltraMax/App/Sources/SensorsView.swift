@@ -66,8 +66,18 @@ struct SensorsTab: View {
             EmptyState(icon: "star", title: "რჩეული ცარიელია", text: "გახსენი სენსორი და დაამატე რჩეულში.")
         } else if filter == .extended, ext.isEmpty { extended } else {
             if filter == .extended, let related { Text("სიგნალები მონათესავე მოდელიდანაა (\(related)): მნიშვნელობა შესაძლოა არ ემთხვეოდეს.").font(.body).card() }
-            if feed.readings.isEmpty { ProgressView("იკითხება…").controlSize(.large).padding(40) }
-            SensorGrid(feed: feed, only: filter == .favorites ? Set(Favorites.list(favorites)) : nil)
+            let only = shown
+            if only?.isEmpty ?? feed.readings.isEmpty { ProgressView("იკითხება…").controlSize(.large).padding(40) }
+            SensorGrid(feed: feed, only: only)
+        }
+    }
+
+    /// გადართვისას წინა სიის ჩვენებები წამით რჩება: ქარხნულში მხოლოდ ქარხნული უნდა ჩანდეს
+    private var shown: Set<String>? {
+        switch filter {
+        case .favorites: return Set(Favorites.list(favorites)).intersection(feed.readings.map(\.id))
+        case .extended: let c = Set(ext.map(\.id)); return Set(feed.readings.map(\.id).filter { c.contains(String($0.prefix { $0 != "." })) })
+        case .key, .all: return nil
         }
     }
 

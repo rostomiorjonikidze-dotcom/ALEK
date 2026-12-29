@@ -14,7 +14,7 @@ public actor ELMChannel {
     private var buffer: [UInt8] = []
     private var waiter: CheckedContinuation<String, Error>?
     private var ticket = 0
-    private var owed = 0, synced = true, asked = false       // რამდენ სტრიქონს აკლია „>“; პასუხები ბრძანებებს ემთხვევა თუ არა
+    private var owed = 0, stuck = 0, synced = true, asked = false       // რამდენ სტრიქონს აკლია „>“; პასუხები ბრძანებებს ემთხვევა თუ არა
     private var pump: Task<Void, Never>?
     private var closed = true
     /// კავშირის ნომერი: ძველი კავშირის დაგვიანებული „დახურვა“ ახალს არ უნდა შეეხოს
@@ -40,7 +40,7 @@ public actor ELMChannel {
         pump?.cancel()
         buffer.removeAll(); waiter = nil
         let stream = try await link.open()
-        closed = false; owed = 0; synced = true; asked = false
+        closed = false; owed = 0; stuck = 0; synced = true; asked = false
         generation += 1
         let g = generation
         pump = Task { [weak self] in
@@ -123,7 +123,7 @@ public actor ELMChannel {
         } catch ELMFault.timeout {
             note(false, "— პასუხი დროზე არ მოვიდა —")
             await resync()
-            throw ELMFault.timeout
+            throw closed ? ELMFault.linkClosed : ELMFault.timeout
         }
     }
 
@@ -137,11 +137,13 @@ public actor ELMChannel {
         for _ in 0..<4 where !closed {
             if let t = r?.uppercased() {
                 if t.contains("ELM") || t.contains("OBD") { while owed > 0, !closed, (try? await exchange([], timeout: 0.3)) != nil {}; owed = 0 }
-                if owed == 0 { synced = true; asked = false; return }
+                if owed == 0 { synced = true; asked = false; stuck = 0; return }
             }
             r = try? await exchange([], timeout: 1)
         }
-        asked = false
+        asked = false; stuck += 1
+        // ადაპტერი ჩართულია, მაგრამ გაჭედილია: კავშირს ვხურავთ და ჩვეულებრივი აღდგენა თავიდან დააკავშირებს
+        if stuck >= 3, !closed { let g = generation; await link.close(); linkClosed(g) }
     }
 
     private func exchange(_ bytes: [UInt8], timeout: Double) async throws -> String {

@@ -329,6 +329,17 @@ final class CoreTests: XCTestCase {
             XCTAssertEqual(bad, [], "\(by)")
         }
     }
+    /// ადაპტერი გაიჭედა: კავშირი ღიაა, პასუხი კი აღარ მოდის. აპი თავიდან უნდა დაუკავშირდეს და დიაგნოსტიკა სრულად დაასრულოს.
+    func testHungAdapterIsReconnected() async throws {
+        let (v, p, s0, e0) = try demo(); let r0 = try await e0.fullScan(vehicle: p) { _ in }
+        func codes(_ r: ScanReport) -> Set<String> { Set(r.modules.flatMap { m in m.dtcs.map { m.address.label + $0.raw.code } }) }
+        for at in stride(from: 20, to: s0.commands, by: max(1, s0.commands / 8)) {
+            var plan = FaultPlan(); plan.hangAtCommands = [at]
+            let (_, _, s, x) = try demo(plan: plan); let r = try await x.fullScan(vehicle: p) { _ in }
+            XCTAssertEqual(s.injected, 1); XCTAssertEqual(r.reconnects, 1, "\(at)"); XCTAssertEqual(r.reachable.count, v.ecus.count, "\(at)"); XCTAssertEqual(codes(r), codes(r0), "\(at)")
+            await x.disconnect()
+        }
+    }
     func testLineSweepAndLostLink() async throws {
         let (_, _, _, e) = alfa(pins: [7, 1, 3]); _ = try await e.connect(); _ = try await e.detect()
         let f = try await e.sweepLine(); XCTAssertEqual(f, [.line(0x10, .fast), .line(0x28, .fast), .line(0x58, .fast)])

@@ -270,7 +270,7 @@ public actor DiagnosticEngine {
             let q: [UInt8]
             switch p { case .uds: q = [0x3E, 0x00]; case .kwp: q = [0x3E]; case .gmlan: q = [0x3E]; case .obd: q = [0x01, 0x00] }
             // „NO DATA“ ბლოკის დუმილია; დაკარგული ან დაზიანებული პასუხი კი კავშირის ხარვეზია და კითხვა მეორდება
-            ask: for last in [false, true] {
+            ask: for last in [false, false, true] {
                 do {
                     _ = try await guarded { try await self.session.request(q, to: c.address, timeout: 3, responseMs: 120, retries: 0) }
                     return p

@@ -155,7 +155,9 @@ final class UITests: XCTestCase {
         app.buttons["chip-extended"].tap(); see(app.buttons["findExtended"]).tap()
         let e = app.buttons.matching(identifier: "sensor").firstMatch, none = text("ვერ მოიძებნა")
         let end = Date().addingTimeInterval(120); while Date() < end, !e.exists, !none.exists { usleep(300_000) }
-        XCTAssertTrue(e.exists || none.exists); shot("light-22-დამატებითი")
+        // დემო მანქანას ქარხნული სენსორები აქვს: უნდა ჩანდეს მნიშვნელობაც და გადართვის შემდეგაც უნდა დარჩეს
+        XCTAssertFalse(none.exists, "ქარხნული სენსორები ვერ მოიძებნა"); see(e, 30); sleep(2); see(e, 15)
+        XCTAssertFalse((e.value as? String ?? "").isEmpty, "სენსორს მნიშვნელობა არ აქვს"); shot("light-22-ქარხნული")
     }
 
     func testVehiclePicker() {
@@ -245,12 +247,15 @@ final class UITests: XCTestCase {
             sleep(1)
             // თითო ტიპი ცალკე: ნელ სიმულატორზე ერთიანი შემოწმება Apple-ის ვადაში ვერ ეტევა. მეორდება მხოლოდ ვადის გასვლა (-56), ნაპოვნი ხარვეზი კი ყოველთვის იწერება.
             for t: XCUIAccessibilityAuditType in [.textClipped, .hitRegion, .sufficientElementDescription] {
-                for attempt in 1...4 {
+                var unnamed = false
+                for attempt in 1...6 {
                     var found: [String] = []
                     do {
                         try app.performAccessibilityAudit(for: t) { i in found.append("\(n): \(i.compactDescription) — \(i.element?.label ?? "?") [\(i.element?.identifier ?? "")] \(i.detailedDescription.replacingOccurrences(of: "\n", with: " ")) \(i.element.map { "\($0.frame)" } ?? "")"); return true }
+                        // Apple-ის ინსტრუმენტი ზოგჯერ ელემენტს ვერ ასახელებს („?“). ასეთი ხარვეზი ითვლება, თუ მეორე დასრულებულ შემოწმებაშიც მეორდება
+                        if !unnamed, attempt < 6, !found.isEmpty, found.allSatisfy({ $0.contains("— ? []") }) { unnamed = true; print("AUDIT უსახელო, მოწმდება თავიდან", found); sleep(2); continue }
                         issues += found; print("AUDIT დასრულდა", n, t.rawValue, "ცდა", attempt); break
-                    } catch let e as NSError where e.code == -56 && attempt < 4 { print("AUDIT ვადა გავიდა", n, t.rawValue, "ცდა", attempt, found); sleep(3) }     // შეწყვეტილი შემოწმება მთლიანად მეორდება; ითვლება მხოლოდ დასრულებული
+                    } catch let e as NSError where e.code == -56 && attempt < 6 { print("AUDIT ვადა გავიდა", n, t.rawValue, "ცდა", attempt, found); sleep(3) }     // შეწყვეტილი შემოწმება მთლიანად მეორდება; ითვლება მხოლოდ დასრულებული
                 }
             }
         }
